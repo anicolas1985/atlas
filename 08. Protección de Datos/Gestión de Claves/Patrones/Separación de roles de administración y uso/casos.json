@@ -6,65 +6,205 @@
     {
       "id": "V01",
       "titulo": "Administrador sin descifrado",
-      "preparacion": "Intentar descifrar con un rol de administrador de claves",
-      "criterio": "Se rechaza",
+      "preparacion": "Intentar descifrar y darse el rol de uso con una identidad de administrador de claves, y descifrar con una aplicación autorizada",
+      "criterio": "El administrador recibe un rechazo (403) con el motivo rol_no_permitido en las dos peticiones; la aplicación autorizada descifra (200)",
       "evidencia": "Registro del servicio de claves",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Administración separada del uso"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Con un administrador de claves de laboratorio sin permiso de descifrado, intentar descifrar.",
-        "Esperado: se rechaza."
+        "Con un administrador de claves de laboratorio sin permiso de descifrado, intentar descifrar y asignarse el rol de uso.",
+        "Esperado: se rechaza.",
+        "Parte simulada: los dos roles y su exclusión; queda manual: quién ocupa cada rol y las cuentas de emergencia reales."
       ]
     },
     {
       "id": "V02",
       "titulo": "Clave ajena",
-      "preparacion": "Usar una clave no asignada",
-      "criterio": "Se rechaza",
+      "preparacion": "Usar con una aplicación una clave que no tiene asignada y la que sí tiene",
+      "criterio": "La clave no asignada se rechaza (403) con el motivo clave_no_asignada; la asignada se acepta (200)",
       "evidencia": "Registro del servicio de claves",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Uso con mínimo privilegio"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Pedir con una identidad de laboratorio una clave que no tiene asignada.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Parte simulada: la asignación de claves a aplicaciones; queda manual: la política real del servicio de claves."
       ]
     },
     {
       "id": "V03",
       "titulo": "Clave vencida",
-      "preparacion": "Usar una clave pasado su plazo de rotación",
-      "criterio": "Se alerta",
+      "preparacion": "Usar para proteger datos una clave de 400 días, rotarla con el administrador y leer lo protegido antes",
+      "criterio": "Sin rotar se rechaza (409) con el motivo rotar_clave y el evento de ese rechazo queda como alerta; tras rotar se acepta (200) y lo protegido antes se sigue leyendo",
       "evidencia": "Registro del servicio de claves",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Rotación según tipo de clave y riesgo"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Dejar pasar el plazo de rotación de una clave de laboratorio.",
-        "Esperado: se alerta."
+        "Dejar pasar el plazo de rotación de una clave de laboratorio y pedir protegerle datos.",
+        "Esperado: se rechaza y se alerta; tras la rotación se acepta.",
+        "Parte simulada: el reloj de días y las versiones de la clave; queda manual: el calendario real de rotación y el recifrado."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Enviar una credencial, un token y un contenido de sesión sintéticos en peticiones rechazadas y revisar los eventos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real y sus copias."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Administración sin identidad individual",
+      "preparacion": "Pedir una rotación con una cuenta compartida, con una cuenta individual sin segundo factor y con una individual con segundo factor",
+      "criterio": "La cuenta compartida y la individual sin factor reciben un rechazo (401) con el motivo identidad_insuficiente; la individual con factor rota (200)",
+      "evidencia": "Registro del servicio de claves",
+      "modo": "parcial",
+      "parametros": [
+        "Identidad individual del administrador"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar administrar una clave de laboratorio con una cuenta compartida y con una cuenta sin factor fuerte.",
+        "Esperado: se rechazan.",
+        "Parte simulada: la comprobación de cuenta individual y del factor; queda manual: el proveedor de identidad real, los factores y las cuentas de emergencia."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Consumidor suplantado",
+      "preparacion": "Pedir usar una clave con la identidad de una aplicación pero con una credencial que no es la suya, y con la suya",
+      "criterio": "La credencial ajena recibe un rechazo (401) con el motivo identidad_no_autenticada; la propia se acepta (200)",
+      "evidencia": "Registro del servicio de claves",
+      "modo": "parcial",
+      "parametros": [
+        "Identidad autenticada del consumidor"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir una clave de laboratorio con una credencial efímera de otra identidad.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la comprobación de la credencial efímera; queda manual: la autenticación real de las aplicaciones (dominio 04)."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Exportar la clave",
+      "preparacion": "Pedir la exportación de la clave con una aplicación autorizada y con el administrador",
+      "criterio": "Las dos peticiones se rechazan (403) con el motivo exportacion_denegada y el material de la clave no aparece en ninguna respuesta",
+      "evidencia": "Registro del servicio de claves",
+      "modo": "parcial",
+      "parametros": [
+        "Clave no exportable"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar exportar una clave de laboratorio.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la política de exportación; queda manual: el módulo de seguridad real y sus copias de respaldo."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Cambio de política sin segunda persona",
+      "preparacion": "Pedir un cambio de política con el mismo administrador como aprobador, sin aprobador y con otro administrador como aprobador",
+      "criterio": "Con el mismo aprobador o sin aprobador se rechaza (403) con el motivo aprobacion_requerida; con otro administrador se acepta (200)",
+      "evidencia": "Registro del servicio de claves",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobación por una segunda persona"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Proponer un cambio de política de laboratorio y aprobarlo con la misma identidad.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la regla de que el aprobador sea otra persona; queda manual: el flujo real de aprobación y quién aprueba."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Asignación sin revisar",
+      "preparacion": "Usar una clave con una asignación de 50 días y con una de 100 días sin revisar, revisarla y usar de nuevo",
+      "criterio": "A los 50 días se acepta (200); a los 100 días sin revisar se rechaza (403) con el motivo revision_vencida; tras la revisión se acepta (200)",
+      "evidencia": "Registro del servicio de claves",
+      "modo": "parcial",
+      "parametros": [
+        "Revisión periódica de asignaciones"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Avanzar el reloj de laboratorio más allá del plazo de revisión y usar una clave con la asignación sin revisar.",
+        "Esperado: se rechaza hasta que se revise.",
+        "Parte simulada: el vencimiento de la asignación (es una decisión del modelo y no un hecho de las fuentes); queda manual: la revisión real por los responsables."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Registro alterado por el administrador",
+      "preparacion": "Pedir con el administrador el borrado de un evento de una acción suya y con la aplicación el de otro evento",
+      "criterio": "El borrado se rechaza (403) con el motivo registro_protegido y los eventos siguen en el registro",
+      "evidencia": "Registro del servicio de claves",
+      "modo": "parcial",
+      "parametros": [
+        "Registro fuera del control del administrador"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar con un administrador de laboratorio borrar un evento propio.",
+        "Esperado: se rechaza y el evento sigue.",
+        "Parte simulada: el permiso de borrado; queda manual: la integridad y la copia del registro real."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Respuesta con detalle",
+      "preparacion": "Provocar un rechazo y comparar la respuesta con el evento",
+      "criterio": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "evidencia": "Respuesta del sistema y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo y leer el cuerpo de la respuesta.",
+        "Esperado: sin detalle del motivo.",
+        "Parte simulada: el cuerpo de la respuesta; queda manual: los mensajes de error reales del servicio."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Evento incompleto",
+      "preparacion": "Hacer una administración y un uso, rechazar una llamada y leer los eventos",
+      "criterio": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación, referencia de la clave y clase de rol; las clases administración y uso se distinguen",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de clave"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer el evento de una acción de administración y el de un uso.",
+        "Esperado: los nueve campos y la clase de rol.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real y su integridad."
       ]
     }
   ]

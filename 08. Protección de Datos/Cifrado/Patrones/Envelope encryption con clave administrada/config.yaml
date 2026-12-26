@@ -5,8 +5,20 @@ environment: synthetic_lab
 encryption:
   algorithm: AES-GCM-example
   nonce: unique-per-key
+  max_invocations_per_key: 4294967296
   key_scope: per-purpose
+  data_key: per-object
+  data_key_storage: memory-only
+  wrapped_key_context: required
   key_material_logging: deny
+kms:
+  master_key_export: deny
+  caller_auth: required
+  rotation_days: 365
+  admin_use_separation: required
+  destroy_wait_days: 7
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -15,6 +27,8 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - operation
+  - key_ref
   exclude:
   - credentials
   - tokens

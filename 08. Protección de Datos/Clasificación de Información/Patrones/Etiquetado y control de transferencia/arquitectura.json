@@ -17,17 +17,28 @@
       ]
     },
     {
+      "id": "ADM",
+      "nombre": "Administración de la política",
+      "tipo": "gobierno",
+      "nodos": [
+        {
+          "id": "ADN",
+          "nombre": "👤 Responsable de datos<br/>cambia taxonomía y política"
+        }
+      ]
+    },
+    {
       "id": "CLA",
       "nombre": "Motor de clasificación",
       "tipo": "borde",
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Motor de clasificación<br/>taxonomía, finalidad"
+          "nombre": "🛡 Motor de clasificación<br/>taxonomía, finalidad"
         },
         {
           "id": "POL",
-          "nombre": "⚖️ Política de transferencia<br/>por etiqueta y destino",
+          "nombre": "⚖ Política de transferencia<br/>por etiqueta y destino",
           "forma": "decision"
         }
       ]
@@ -39,7 +50,7 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Punto de salida<br/>decide la transferencia",
+          "nombre": "⚙ Punto de salida<br/>decide la transferencia",
           "forma": "datos"
         },
         {
@@ -48,7 +59,7 @@
         },
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -62,9 +73,38 @@
       "etiqueta": "registrar dataset y etiqueta",
       "vista": "eti",
       "interfaz": "Alta en catálogo",
-      "campos": "dataset_id, clasificación",
-      "validacion": "El dueño del dato define la etiqueta",
+      "campos": "dataset_id, clasificación, solicitante, aprobador",
       "clasificacion": "🔒 interno",
+      "validacion": "El dueño del dato define la etiqueta; una etiqueta más baja la aprueba una segunda persona",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se baja la etiqueta de un dataset para que pueda salir",
+          "mitigacion": "Una baja de la etiqueta la aprueba una segunda persona, distinta de quien la pide",
+          "parametros": [
+            "Reclasificación a la baja aprobada"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se asigna una etiqueta que no existe en la taxonomía aprobada",
+          "mitigacion": "Solo se admiten los valores de la taxonomía aprobada",
+          "parametros": [
+            "Etiqueta solo de la taxonomía aprobada"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No queda rastro de quién etiquetó o cambió la etiqueta",
+          "mitigacion": "Evento del cambio de etiqueta con sujeto, dataset y valor",
+          "parametros": [
+            "Campos del evento de decisión"
+          ],
+          "caso": "V11"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -107,8 +147,9 @@
       "vista": "eva",
       "interfaz": "Evaluación de política",
       "campos": "etiqueta, destino",
-      "validacion": "Denegar por defecto",
       "clasificacion": "🔒 interno",
+      "validacion": "Denegar por defecto",
+      "sin_stride": "El flujo ocurre dentro del motor de clasificación: ambos extremos están en la misma zona, no cruza un límite de confianza y lleva solo la etiqueta y el destino, no el contenido del dataset. Lo que puede fallar al evaluar, que la política decida mal, se prueba en F02 (V02, V03, V07 y V13) y que alguien cambie la política, en F08 (V12). El riesgo residual es que un defecto del propio motor deje pasar una combinación de etiqueta y destino que ninguna fila describe.",
       "confidencial": false
     },
     {
@@ -136,9 +177,27 @@
           "amenaza": "Excepciones que no vencen",
           "mitigacion": "Excepción con dueño y vencimiento",
           "parametros": [
-            "Transferencia externa por política"
+            "Vencimiento de la excepción"
           ],
-          "caso": "V03"
+          "caso": "V08"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Un destino que no está aprobado recibe datos como si lo estuviera",
+          "mitigacion": "Solo los destinos de una lista aprobada reciben datos no públicos",
+          "parametros": [
+            "Destinos aprobados"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "El catálogo no responde y el punto de salida transfiere sin poder verificar la etiqueta",
+          "mitigacion": "Si el catálogo no responde no se transfiere",
+          "parametros": [
+            "Catálogo no disponible: no se transfiere"
+          ],
+          "caso": "V13"
         }
       ],
       "confidencial": false
@@ -150,9 +209,29 @@
       "etiqueta": "excepción para transferir",
       "vista": "sal",
       "interfaz": "Solicitud de excepción",
-      "campos": "dataset, destino, motivo",
-      "validacion": "Excepción con vencimiento",
+      "campos": "dataset, destino, motivo, aprobador, vencimiento",
       "clasificacion": "🔒 interno",
+      "validacion": "Excepción con vencimiento",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Quien pide una excepción se la aprueba a sí mismo",
+          "mitigacion": "La aprobación es del dueño del dato, distinto de quien la pide",
+          "parametros": [
+            "Excepciones autorizadas por el dueño"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una excepción se concede por un plazo que supera el máximo o sin plazo",
+          "mitigacion": "Vencimiento obligatorio y máximo",
+          "parametros": [
+            "Vencimiento de la excepción"
+          ],
+          "caso": "V08"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -171,9 +250,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al usuario"
           ],
-          "caso": "V04"
+          "caso": "V10"
         }
       ],
       "confidencial": false
@@ -186,18 +265,18 @@
       "vista": "sal",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política, dataset_ref, label, destination_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión, con el dataset, la etiqueta y el destino",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V04"
+          "caso": "V11"
         },
         {
           "categoria": "I",
@@ -210,13 +289,46 @@
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "ADN",
+      "a": "POL",
+      "etiqueta": "cambiar taxonomía o política",
+      "vista": "adm",
+      "interfaz": "Consola o API de administración de la política",
+      "campos": "policy_ref, cambio, aprobador",
+      "clasificacion": "🔒 interno",
+      "validacion": "Un cambio de la taxonomía o de la política lo aprueba otra persona y deja un evento",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "La taxonomía o la política se relaja sin aprobación y el punto de salida deja pasar lo que antes bloqueaba",
+          "mitigacion": "El cambio lo aprueba una persona distinta de quien lo pide",
+          "parametros": [
+            "Cambio de política aprobado y registrado"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No queda rastro de quién cambió la política ni quién la aprobó",
+          "mitigacion": "Evento del cambio con sujeto y política",
+          "parametros": [
+            "Cambio de política aprobado y registrado",
+            "Campos del evento de decisión"
+          ],
+          "caso": "V12"
+        }
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
       "id": "eti",
       "titulo": "1. Se etiqueta el dataset",
-      "texto": "El dueño asigna la clasificación y el catálogo la conserva con el dataset."
+      "texto": "El dueño asigna la clasificación, de una taxonomía aprobada, y el catálogo la conserva con el dataset; una baja de la etiqueta la aprueba otra persona."
     },
     {
       "id": "eva",
@@ -227,6 +339,11 @@
       "id": "sal",
       "titulo": "3. El punto de salida aplica la decisión",
       "texto": "Permite, bloquea o exige una excepción aprobada; todo se registra."
+    },
+    {
+      "id": "adm",
+      "titulo": "4. Se administra la política",
+      "texto": "Un cambio de la taxonomía o de la política lo aprueba otra persona y deja un evento."
     }
   ]
 }

@@ -6,6 +6,13 @@ database:
   reader_write: deny
   tls_peer_verification: required
   parameterized: true
+  writer_ddl: deny
+  reader_scope: needed-tables-only
+  credentials: per-service-role
+  schema_change_approval: second-person
+  dynamic_identifiers: allowlist
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,7 +21,11 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - operation
+  - db_role
+  - query_ref
   exclude:
   - credentials
   - tokens
   - session_contents
+  - sensitive_values

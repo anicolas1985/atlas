@@ -12,6 +12,22 @@
         {
           "nombre": "Rol de lectura sin escritura",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Rol de escritura sin cambios de esquema",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Rol de lectura limitado a sus tablas",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Credencial propia por servicio y rol",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Cambios de esquema aprobados",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
@@ -31,6 +47,14 @@
         {
           "nombre": "Consultas parametrizadas",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Identificadores dinámicos por lista permitida",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
@@ -46,6 +70,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de consulta",
+          "enlace": "Validacion.md#v11"
         }
       ]
     }
@@ -58,13 +86,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6: Least Privilege",
+          "clausula": "AC-6: aplicar el mínimo privilegio, con solo los accesos autorizados que sean necesarios para las tareas asignadas, también a procesos que actúan en nombre de usuarios (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-3: Access Enforcement",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP SQL Injection Prevention Cheat Sheet",
+          "clausula": "las cuentas que solo necesitan leer reciben solo permiso de lectura sobre las tablas que necesitan; no se asigna acceso de DBA ni de administrador a las cuentas de la aplicación (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -81,13 +114,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-8: Transmission Confidentiality and Integrity",
+          "clausula": "SC-8: proteger la confidencialidad y la integridad de la información transmitida; la guía dice que la protección lógica se logra con cifrado (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-23: Session Authenticity",
+          "clausula": "SC-23: proteger la autenticidad de las sesiones de comunicación; la guía incluye la protección contra ataques de intermediario (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Database Security Cheat Sheet",
+          "clausula": "configurar la base para aceptar solo conexiones cifradas, instalar un certificado digital de confianza en el servidor, y que la aplicación cliente conecte con TLS 1.2 o superior y verifique que el certificado sea correcto (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -104,8 +142,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-10: Information Input Validation",
+          "clausula": "SI-10: comprobar la validez de las entradas; la guía advierte que las entradas de un atacante pueden construir mensajes estructurados como consultas. Cobertura parcial: trata de validar entradas y no nombra las sentencias preparadas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP SQL Injection Prevention Cheat Sheet",
+          "clausula": "la defensa principal es definir la estructura de la consulta por separado de los valores y enlazar los valores mediante la API de la base; concatenar valores no confiables antes de preparar la consulta anula la protección (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "marco": "OWASP Query Parameterization Cheat Sheet",
+          "clausula": "la parametrización debe hacerse en el servidor: muchas bibliotecas del lado del cliente arman la consulta por concatenación y envían SQL en bruto (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -117,21 +165,192 @@
     },
     {
       "nombre": "Datos excluidos del registro",
-      "valor": "credenciales y tokens",
+      "valor": "credenciales, tokens y valores sensibles",
       "componente": "Registro protegido",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: contenido de los registros de auditoría: qué ocurrió, cuándo, dónde, fuente, resultado e identidad asociada; la guía pide considerar que el registro puede revelar información de personas. Cobertura parcial: dice qué contiene un registro y no qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "los tokens de acceso, los valores de identificación de sesión, las contraseñas y los datos personales sensibles no se registran directamente: se eliminan, enmascaran, sanean, resumen o cifran (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
-      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens, valores de las consultas ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos y de datos de clientes.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Rol de escritura sin cambios de esquema",
+      "valor": "sin DDL",
+      "componente": "Control de roles SQL",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: aplicar el mínimo privilegio; la guía pide considerar crear roles y cuentas adicionales para lograrlo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP SQL Injection Prevention Cheat Sheet",
+          "clausula": "rara vez, o nunca, se concede a las cuentas de la base acceso de creación o de borrado; no se asigna acceso de DBA ni de administrador a las cuentas de la aplicación (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "marco": "OWASP Database Security Cheat Sheet",
+          "clausula": "no se concede a la cuenta de la aplicación derecho administrativo sobre la instancia, y la cuenta no debería ser la propietaria de la base porque eso puede llevar a escalada de privilegios; la mayoría de las aplicaciones solo necesita SELECT, UPDATE y DELETE (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el rol de escritura puede insertar, actualizar y borrar en sus tablas, y no puede crear, alterar ni borrar objetos ni cambiar permisos",
+      "riesgo_laxo": "Una inyección en una escritura cambia la estructura o los permisos de la base.",
+      "riesgo_estricto": "Los despliegues que cambian el esquema necesitan un camino aparte de migración."
+    },
+    {
+      "nombre": "Rol de lectura limitado a sus tablas",
+      "valor": "solo las tablas o vistas necesarias",
+      "componente": "Control de roles SQL",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: aplicar el mínimo privilegio, con solo los accesos autorizados que sean necesarios para las tareas asignadas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP SQL Injection Prevention Cheat Sheet",
+          "clausula": "si una cuenta solo necesita parte de una tabla, conviene una vista que limite ese acceso y conceder acceso a la vista y no a la tabla subyacente; las vistas permiten limitar la lectura a ciertos campos (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "marco": "OWASP Database Security Cheat Sheet",
+          "clausula": "las aplicaciones de seguridad crítica aplican permisos más granulares: por tabla, por columna, por fila y mediante vistas restringidas, con acceso bloqueado a las tablas subyacentes (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "el rol de lectura solo puede leer las tablas o vistas que su función necesita",
+      "riesgo_laxo": "Una cuenta comprometida lee todo lo que la base guarda.",
+      "riesgo_estricto": "Permisos por tabla o vista aumentan el mantenimiento de cada cambio de esquema."
+    },
+    {
+      "nombre": "Credencial propia por servicio y rol",
+      "valor": "una por servicio y rol, fuera del código",
+      "componente": "Control de roles SQL",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5: gestionar los autenticadores: verificar la identidad de quien recibe el autenticador, cambiar los de fábrica antes del primer uso, protegerlos de la divulgación y revocarlos; la guía dice no compartir autenticadores con otros. El refuerzo IA-5(7) pide que no haya autenticadores estáticos sin cifrar embebidos en aplicaciones ni en almacenamiento estático (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Database Security Cheat Sheet",
+          "clausula": "las cuentas de la base deberían tener contraseñas fuertes y únicas, ser usadas por una sola aplicación o servicio y tener los permisos mínimos; las credenciales no se guardan nunca en el código fuente sino en un archivo de configuración fuera de la raíz web, con permisos de lectura solo para quien lo necesita y fuera de los repositorios (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "cada servicio usa su propia credencial para cada rol, y la credencial de administración, distinta de las de lectura y escritura, la presenta solo el servicio de migraciones; dónde se guarda y quién puede leerla queda como práctica manual",
+      "riesgo_laxo": "Una credencial compartida permite que un servicio comprometido use los roles de otro.",
+      "riesgo_estricto": "Más credenciales que guardar y rotar."
+    },
+    {
+      "nombre": "Cambios de esquema aprobados",
+      "valor": "rol de administración con aprobación",
+      "componente": "Control de roles SQL",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: revisar los cambios propuestos a la configuración controlada y aprobarlos o rechazarlos con consideración explícita del impacto en seguridad y privacidad; la guía incluye los cambios a los ajustes de configuración. Cobertura parcial: no trata de esquemas de base de datos ni de quién aprueba (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-5: definir, documentar, aprobar y hacer cumplir las restricciones de acceso lógico y físico asociadas a los cambios al sistema; la guía dice que solo personas calificadas y autorizadas inician cambios. Cobertura parcial: no menciona bases de datos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "un cambio de esquema lo ejecuta el rol de administración y lo aprueba una persona distinta de quien lo escribió",
+      "riesgo_laxo": "Un cambio sin revisión altera estructura o permisos sin que nadie lo vea.",
+      "riesgo_estricto": "La aprobación demora los despliegues y exige tener quien apruebe."
+    },
+    {
+      "nombre": "Identificadores dinámicos por lista permitida",
+      "valor": "lista permitida",
+      "componente": "Servicio de lectura",
+      "fundamento": [
+        {
+          "marco": "OWASP SQL Injection Prevention Cheat Sheet",
+          "clausula": "los marcadores de parámetro representan valores y no nombres de tablas, columnas ni palabras como ASC y DESC; cuando el usuario elige entre estructuras, su elección se asigna a un conjunto pequeño de valores fijos de la aplicación y se rechaza cualquier otro; escapar entradas a mano es propenso a errores y se desaconseja (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-10: comprobar la validez de las entradas, incluidos los valores aceptables. Cobertura parcial: no menciona identificadores de consultas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "los nombres de columna, de tabla y el orden que elige el usuario se toman de una lista permitida de valores fijos",
+      "riesgo_laxo": "Un identificador elegido por el usuario cambia la estructura de la consulta.",
+      "riesgo_estricto": "Una lista permitida exige actualizarla con cada columna nueva."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "solo el código de motivo",
+      "componente": "Servicio de lectura",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir sin revelar información explotable, y mostrarlos solo a quien defina la organización. Cobertura parcial: trata de errores de sistemas y no de respuestas de un servicio de consultas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "el origen recibe el identificador, la decisión y un código de motivo; el detalle (mensajes de la base, esquema) queda solo en el registro",
+      "riesgo_laxo": "Un mensaje de error de la base revela tablas, columnas y la estructura de la consulta.",
+      "riesgo_estricto": "Un mensaje demasiado genérico dificulta corregir una llamada; se compensa con un código de motivo documentado."
+    },
+    {
+      "nombre": "Campos del evento de consulta",
+      "valor": "nueve campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: el registro establece qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados. Cobertura parcial: no fija nueve campos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría con el contenido definido en AU-3 para los tipos de evento definidos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "cada decisión deja un evento con marca de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación, rol de base y referencia de la consulta (no los valores)",
+      "riesgo_laxo": "Sin esos campos no se puede reconstruir qué rol hizo qué consulta ni por qué se rechazó.",
+      "riesgo_estricto": "Más campos exigen más cuidado para no registrar valores de clientes."
     }
   ]
 }

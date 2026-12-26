@@ -1,17 +1,41 @@
 {
   "historia": {
-    "problema": "Un certificado de un servicio crítico caduca un sábado porque la renovación dependía de una persona. El servicio cae. En otro caso, alguien obtiene un certificado para un dominio que no controla porque la emisión no verificaba el desafío.",
-    "idea": "El cliente ACME crea una orden y demuestra control del identificador (por ejemplo, por DNS). La CA emite según su política y el cliente guarda la clave privada solo localmente. La renovación se dispara antes del vencimiento y según el riesgo, y el endpoint comprueba que clave y certificado correspondan."
+    "problema": "Un certificado de un servicio crítico caduca un sábado porque la renovación dependía de una persona. El servicio cae. En otro caso, alguien obtiene un certificado para un dominio que no controla porque la emisión no verificaba el desafío, o porque una respuesta DNS falsificada lo daba por cumplido.",
+    "idea": "El cliente ACME firma cada petición con la clave de su cuenta, crea una orden y demuestra el control del identificador, por ejemplo por DNS, con un token que elige la CA y consultas que validan DNSSEC y solo salen hacia destinos públicos. La CA emite según una política de dominios aprobados y el endpoint genera y guarda la clave privada solo localmente. La renovación empieza con margen y alerta si falla, y el endpoint comprueba la cadena y que clave y certificado correspondan."
   },
   "etapas": [
     {
       "nombre": "1 · Demostrar control",
-      "pregunta": "¿Quién controla el dominio?",
-      "si_falla": "emisión a impostores.",
+      "pregunta": "¿Quién pide y quién controla el dominio?",
+      "si_falla": "emisión a impostores, peticiones repetidas o saturación.",
       "controles": [
+        {
+          "nombre": "Petición firmada con nonce de un solo uso",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Límite de peticiones por cuenta",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Política de emisión por dominios aprobados",
+          "enlace": "Validacion.md#v14"
+        },
         {
           "nombre": "Desafío de control del identificador",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Token del desafío elegido por la CA con 128 bits",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Consultas DNS de validación con DNSSEC",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Validación solo hacia destinos públicos",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
@@ -23,6 +47,18 @@
         {
           "nombre": "Clave privada local protegida",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Clave de cuenta distinta de la del certificado",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Cadena PEM solo con certificados",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Correspondencia entre clave y certificado",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
@@ -34,6 +70,10 @@
         {
           "nombre": "Renovación anticipada",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Margen de renovación",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
@@ -45,6 +85,25 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de emisión",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "Error sin contenido del servidor validado",
+          "enlace": "Validacion.md#v17"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Administrar",
+      "pregunta": "¿Quién cambia la política?",
+      "si_falla": "emisión ampliada sin rastro.",
+      "controles": [
+        {
+          "nombre": "Cambio de política aprobado y registrado",
+          "enlace": "Validacion.md#v15"
         }
       ]
     }
@@ -58,21 +117,73 @@
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "La clave privada se copia o se envía a otros",
-          "enlace": "Validacion.md#v03"
-        },
-        {
           "nombre": "El certificado caduca sin renovarse",
           "enlace": "Validacion.md#v02"
         },
         {
-          "nombre": "Se instala un certificado que no corresponde a la clave",
+          "nombre": "La clave privada se copia o se envía a otros",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Se usa la clave de la cuenta como clave del certificado",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Una petición firmada se repite",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "El cliente influye en el token del desafío",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Una respuesta DNS falsificada gana el desafío",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "La CA consulta un servicio interno",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Las órdenes saturan la CA",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "La cadena descargada trae una clave privada",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Se instala un certificado que no corresponde a la clave",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "La renovación empieza tarde",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Se emite para un dominio no aprobado",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "La política se amplía sin aprobación",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "No se puede demostrar qué se emitió",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "La respuesta revela contenido del servidor validado",
+          "enlace": "Validacion.md#v17"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; RFC 8555, NIST SP 800-57 y la hoja de registros de OWASP con su texto)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · SC-17",
@@ -84,6 +195,46 @@
         },
         {
           "nombre": "NIST SP 800-53 Rev.5 · SC-13",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-23",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-20",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-21",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

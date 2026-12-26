@@ -18,11 +18,16 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ KMS y HSM<br/>política por clave, rol, contexto"
+          "nombre": "🛡 KMS y HSM<br/>política por clave, rol, contexto"
         },
         {
           "id": "ADM",
-          "nombre": "🧑‍🔧 Rol de administración<br/>crea y rota claves",
+          "nombre": "🧑🔧 Rol de administración<br/>crea y rota claves",
+          "forma": "actor"
+        },
+        {
+          "id": "APR",
+          "nombre": "🧑💼 Aprobador de cambios<br/>segunda persona",
           "forma": "actor"
         },
         {
@@ -39,7 +44,7 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Operación criptográfica<br/>resultado y auditoría",
+          "nombre": "⚙ Operación criptográfica<br/>resultado y auditoría",
           "forma": "datos"
         },
         {
@@ -49,7 +54,7 @@
         },
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -63,10 +68,62 @@
       "etiqueta": "administrar claves",
       "vista": "adm",
       "interfaz": "Gestión de claves",
-      "campos": "key_id, acción",
-      "validacion": "El administrador no tiene permiso de descifrado",
+      "campos": "key_id, acción, solicitante, justificación",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "validacion": "El administrador no tiene permiso de descifrado; cada acción se atribuye a una identidad individual autenticada con un factor fuerte.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un administrador de claves se otorga permiso de descifrar",
+          "mitigacion": "Separación de administración y uso: la política rechaza dar el rol de uso a quien tiene el de administración",
+          "parametros": [
+            "Administración separada del uso"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Una cuenta de administración compartida o sin autenticación fuerte impide saber quién actuó",
+          "mitigacion": "Cuenta individual con autenticación fuerte para cada acción de administración",
+          "parametros": [
+            "Identidad individual del administrador"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Claves sin rotar durante años amplían lo que expone un compromiso",
+          "mitigacion": "Rotación según tipo y riesgo, con un plazo máximo",
+          "parametros": [
+            "Rotación según tipo de clave y riesgo"
+          ],
+          "caso": "V03"
+        }
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F08",
+      "de": "APR",
+      "a": "B",
+      "etiqueta": "aprobar el cambio",
+      "vista": "adm",
+      "interfaz": "Aprobación de cambios de política",
+      "campos": "change_id, approver_ref, decisión",
+      "clasificacion": "🔒 interno",
+      "validacion": "El aprobador es una persona distinta de quien pidió el cambio; sin aprobación la política no cambia.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Quien pide un cambio de política también lo aprueba y se otorga acceso sin que intervenga otra persona",
+          "mitigacion": "Todo cambio de política exige la aprobación de una segunda persona",
+          "parametros": [
+            "Aprobación por una segunda persona"
+          ],
+          "caso": "V08"
+        }
+      ],
+      "confidencial": true
     },
     {
       "id": "F01",
@@ -81,21 +138,21 @@
       "stride": [
         {
           "categoria": "E",
-          "amenaza": "Un administrador de claves se otorga permiso de descifrar",
-          "mitigacion": "Separación de administración y uso",
-          "parametros": [
-            "Administración separada del uso"
-          ],
-          "caso": "V01"
-        },
-        {
-          "categoria": "E",
           "amenaza": "Un consumidor con permisos de más",
           "mitigacion": "Uso con mínimo privilegio por clave",
           "parametros": [
             "Uso con mínimo privilegio"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Otro servicio se hace pasar por el consumidor autorizado y usa su clave",
+          "mitigacion": "El servicio autentica al consumidor antes de evaluar la política",
+          "parametros": [
+            "Identidad autenticada del consumidor"
+          ],
+          "caso": "V06"
         }
       ],
       "confidencial": false
@@ -108,8 +165,19 @@
       "vista": "uso",
       "interfaz": "Autorización",
       "campos": "rol, operación, key_id",
-      "validacion": "Solo cifrar o descifrar con su clave",
       "clasificacion": "🔒 interno",
+      "validacion": "Solo cifrar o descifrar con su clave, y solo con una asignación de rol revisada dentro del plazo.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una persona que cambió de función conserva roles y acumula permisos",
+          "mitigacion": "Revisión periódica de las asignaciones de rol y retiro del acceso al cambiar de función",
+          "parametros": [
+            "Revisión periódica de asignaciones"
+          ],
+          "caso": "V09"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -126,20 +194,11 @@
         {
           "categoria": "R",
           "amenaza": "No se distingue quién administró y quién usó",
-          "mitigacion": "Auditoría separada por operación",
+          "mitigacion": "Cada evento lleva la clase de rol (administración o uso) y la operación",
           "parametros": [
-            "Administración separada del uso"
+            "Campos del evento de clave"
           ],
-          "caso": "V01"
-        },
-        {
-          "categoria": "D",
-          "amenaza": "Claves sin rotar durante años",
-          "mitigacion": "Rotación según tipo y riesgo",
-          "parametros": [
-            "Rotación según tipo de clave y riesgo"
-          ],
-          "caso": "V03"
+          "caso": "V12"
         }
       ],
       "confidencial": false
@@ -152,9 +211,20 @@
       "vista": "ope",
       "interfaz": "Operación en HSM",
       "campos": "operación, key_id",
-      "validacion": "La clave no se exporta",
-      "clasificacion": "🔒 interno",
-      "confidencial": false
+      "clasificacion": "🔒 confidencial",
+      "validacion": "La clave no se exporta; el resultado vuelve sin el material de la clave.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La clave sale del módulo y se usa fuera del control del servicio",
+          "mitigacion": "Las operaciones ocurren dentro del módulo y la clave no se exporta",
+          "parametros": [
+            "Clave no exportable"
+          ],
+          "caso": "V07"
+        }
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
@@ -172,9 +242,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V11"
         }
       ],
       "confidencial": false
@@ -187,18 +257,18 @@
       "vista": "ope",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política, operation, key_id, role_class",
       "clasificacion": "🔒 interno",
-      "validacion": "El registro valida identidad, integridad y minimización.",
+      "validacion": "El registro valida identidad, integridad y minimización; el administrador no escribe ni borra eventos.",
       "stride": [
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión, con versión de política",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de clave"
           ],
-          "caso": "V04"
+          "caso": "V12"
         },
         {
           "categoria": "I",
@@ -208,6 +278,15 @@
             "Datos excluidos del registro"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un administrador altera o borra los eventos de sus propias acciones",
+          "mitigacion": "El rol de administración no tiene acceso de escritura ni de borrado sobre el registro",
+          "parametros": [
+            "Registro fuera del control del administrador"
+          ],
+          "caso": "V10"
         }
       ],
       "confidencial": false
@@ -217,7 +296,7 @@
     {
       "id": "adm",
       "titulo": "1. Se administran las claves",
-      "texto": "El rol administrador crea, rota y deshabilita claves, pero no puede usarlas para descifrar."
+      "texto": "El rol administrador crea, rota y deshabilita claves, pero no puede usarlas para descifrar; los cambios de política los aprueba otra persona."
     },
     {
       "id": "uso",
@@ -227,7 +306,7 @@
     {
       "id": "ope",
       "titulo": "3. La operación ocurre dentro del HSM",
-      "texto": "La clave no sale del módulo; cada operación se registra."
+      "texto": "La clave no sale del módulo; cada operación se registra y el administrador no toca el registro."
     }
   ]
 }

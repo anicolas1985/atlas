@@ -15,6 +15,13 @@
       "fuente": "SC-13"
     },
     {
+      "descripcion": "Tope de cifrados por clave",
+      "ruta": "encryption.max_invocations_per_key",
+      "operador": "le",
+      "valor": 4294967296,
+      "fuente": "SP 800-38D"
+    },
+    {
       "descripcion": "Clave administrada por propósito",
       "ruta": "encryption.key_scope",
       "operador": "eq",
@@ -26,6 +33,83 @@
       "ruta": "encryption.key_material_logging",
       "operador": "eq",
       "valor": "deny",
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "Clave de datos por objeto",
+      "ruta": "encryption.data_key",
+      "operador": "eq",
+      "valor": "per-object"
+    },
+    {
+      "descripcion": "Clave de datos en claro solo en memoria",
+      "ruta": "encryption.data_key_storage",
+      "operador": "eq",
+      "valor": "memory-only"
+    },
+    {
+      "descripcion": "Contexto de la clave envuelta",
+      "ruta": "encryption.wrapped_key_context",
+      "operador": "eq",
+      "valor": "required"
+    },
+    {
+      "descripcion": "Clave maestra no exportable",
+      "ruta": "kms.master_key_export",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "SC-12"
+    },
+    {
+      "descripcion": "Identidad autorizada para usar la clave",
+      "ruta": "kms.caller_auth",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "AC-3"
+    },
+    {
+      "descripcion": "Rotación de la clave maestra",
+      "ruta": "kms.rotation_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        730
+      ]
+    },
+    {
+      "descripcion": "Administración separada del uso",
+      "ruta": "kms.admin_use_separation",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Espera para destruir la clave",
+      "ruta": "kms.destroy_wait_days",
+      "operador": "ge",
+      "valor": 1
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "Campos del evento de clave",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "operation",
+        "key_ref"
+      ],
       "fuente": "AU-3"
     },
     {

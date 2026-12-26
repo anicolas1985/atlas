@@ -18,7 +18,7 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Servicio de tokenización<br/>identidad, propósito, bóveda"
+          "nombre": "🛡 Servicio de tokenización<br/>identidad, propósito, bóveda"
         },
         {
           "id": "PER",
@@ -27,7 +27,12 @@
         },
         {
           "id": "BOV",
-          "nombre": "🗄️ Bóveda de valores originales",
+          "nombre": "🗄 Bóveda de valores originales",
+          "forma": "datos"
+        },
+        {
+          "id": "KEY",
+          "nombre": "🗝 Clave de la bóveda<br/>fuera de la bóveda",
           "forma": "datos"
         }
       ]
@@ -39,12 +44,43 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Consumidor de token<br/>solo recibe tokens",
+          "nombre": "⚙ Consumidor de token<br/>solo recibe tokens",
           "forma": "datos"
-        },
+        }
+      ]
+    },
+    {
+      "id": "DES",
+      "nombre": "Destino autorizado",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "DST",
+          "nombre": "🔓 Solicitante autorizado<br/>recibe el valor original",
+          "forma": "actor"
+        }
+      ]
+    },
+    {
+      "id": "ADM",
+      "nombre": "Administración de permisos",
+      "tipo": "gobierno",
+      "nodos": [
+        {
+          "id": "ADN",
+          "nombre": "🧑🔧 Administrador de permisos<br/>asigna, no destokeniza",
+          "forma": "actor"
+        }
+      ]
+    },
+    {
+      "id": "REG",
+      "nombre": "Registro",
+      "tipo": "observabilidad",
+      "nodos": [
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -60,25 +96,25 @@
       "interfaz": "API autenticada",
       "campos": "value, context, request_id",
       "clasificacion": "🔒 confidencial",
-      "validacion": "La bóveda verifica identidad, propósito y alcance, y cifra la asociación bajo una clave controlada.",
+      "validacion": "El servicio autentica a quien llama y exige un canal cifrado; la bóveda verifica identidad, propósito y alcance, y cifra la asociación bajo una clave controlada.",
       "stride": [
         {
-          "categoria": "I",
-          "amenaza": "La asociación valor y token queda accesible",
-          "mitigacion": "Acceso restringido a la bóveda",
+          "categoria": "S",
+          "amenaza": "Otra aplicación se hace pasar por el originador y obtiene tokens de valores ajenos",
+          "mitigacion": "El servicio autentica a quien llama antes de tokenizar",
           "parametros": [
-            "Acceso a la bóveda restringido"
+            "Identidad autenticada del solicitante"
           ],
-          "caso": "V03"
+          "caso": "V09"
         },
         {
-          "categoria": "E",
-          "amenaza": "Un consumidor destokeniza sin permiso",
-          "mitigacion": "Rol de destokenización separado",
+          "categoria": "I",
+          "amenaza": "El valor sensible viaja por un canal sin protección y se intercepta",
+          "mitigacion": "Solo se acepta el valor por un canal cifrado y autenticado",
           "parametros": [
-            "Rol de destokenización separado"
+            "Canal cifrado y autenticado"
           ],
-          "caso": "V01"
+          "caso": "V11"
         }
       ],
       "confidencial": true
@@ -91,8 +127,42 @@
       "vista": "tok",
       "interfaz": "Almacenamiento seguro",
       "campos": "valor cifrado, token",
-      "validacion": "La bóveda está aislada y cifrada",
       "clasificacion": "🔒 confidencial",
+      "validacion": "La bóveda está aislada y cifrada; solo el servicio la lee.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La asociación valor y token queda accesible",
+          "mitigacion": "Acceso a la bóveda solo para el servicio, con cifrado y registro",
+          "parametros": [
+            "Acceso a la bóveda restringido"
+          ],
+          "caso": "V03"
+        }
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "KEY",
+      "etiqueta": "usar la clave de la bóveda",
+      "vista": "tok",
+      "interfaz": "Operación de clave",
+      "campos": "key_ref, operación",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "La clave de la bóveda se guarda fuera de ella y el servicio la usa sin exportarla.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La clave de la bóveda queda junto a ella y quien lee la bóveda descifra todas las asociaciones",
+          "mitigacion": "Guardar la clave en otro sistema, separada de la bóveda",
+          "parametros": [
+            "Clave de la bóveda separada"
+          ],
+          "caso": "V10"
+        }
+      ],
       "confidencial": true
     },
     {
@@ -109,7 +179,7 @@
         {
           "categoria": "E",
           "amenaza": "Un token se usa para otro propósito",
-          "mitigacion": "Alcance por propósito",
+          "mitigacion": "Token válido solo para el propósito con el que se emitió",
           "parametros": [
             "Alcance del token por propósito"
           ],
@@ -118,11 +188,20 @@
         {
           "categoria": "I",
           "amenaza": "El token revela el valor original",
-          "mitigacion": "Token sin relación derivable",
+          "mitigacion": "Token sin relación derivable con el valor: se asigna al azar y se guarda en la bóveda",
           "parametros": [
-            "Alcance del token por propósito"
+            "Token no derivable del valor"
           ],
-          "caso": "V02"
+          "caso": "V05"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Un valor original se confunde con un token y circula sin protección",
+          "mitigacion": "Los tokens se distinguen de los valores originales con un mecanismo comprobable",
+          "parametros": [
+            "Token distinguible del valor"
+          ],
+          "caso": "V15"
         }
       ],
       "confidencial": false
@@ -135,9 +214,84 @@
       "vista": "des",
       "interfaz": "Solicitud de destokenización",
       "campos": "token, finalidad",
-      "validacion": "Solo roles con permiso y finalidad",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "Solo roles con permiso y finalidad; el número de solicitudes por identidad tiene un tope.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un consumidor destokeniza sin permiso",
+          "mitigacion": "Rol de destokenización distinto del de tokenizar y consumir",
+          "parametros": [
+            "Rol de destokenización separado"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un permiso dado para una finalidad se usa para otra",
+          "mitigacion": "El permiso lleva la finalidad y el servicio la comprueba en cada solicitud",
+          "parametros": [
+            "Permiso de destokenización por finalidad"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Una identidad con permiso destokeniza en masa y se lleva el catálogo de valores",
+          "mitigacion": "Tope de destokenizaciones por identidad y por hora, con alerta",
+          "parametros": [
+            "Límite de destokenizaciones por identidad"
+          ],
+          "caso": "V07"
+        }
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F09",
+      "de": "B",
+      "a": "DST",
+      "etiqueta": "entregar el valor original",
+      "vista": "des",
+      "interfaz": "Respuesta de destokenización",
+      "campos": "valor original, finalidad, destino",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El valor original solo se entrega a un destino aprobado y por un canal cifrado.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "El valor original sale hacia un destino que no está aprobado",
+          "mitigacion": "Entrega solo a destinos aprobados",
+          "parametros": [
+            "Valor original solo a destinos aprobados"
+          ],
+          "caso": "V12"
+        }
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F08",
+      "de": "ADN",
+      "a": "B",
+      "etiqueta": "asignar el permiso de destokenización",
+      "vista": "adm",
+      "interfaz": "Consola o API de administración de permisos",
+      "campos": "objetivo, finalidad, approver_ref",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "validacion": "Quien asigna permisos no puede recibirlos para sí; cada asignación queda en el registro.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Quien administra los permisos se asigna el de destokenizar",
+          "mitigacion": "Roles separados: quien administra permisos no destokeniza",
+          "parametros": [
+            "Administración separada de la destokenización"
+          ],
+          "caso": "V08"
+        }
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
@@ -155,9 +309,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V13"
         }
       ],
       "confidencial": false
@@ -170,23 +324,23 @@
       "vista": "des",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política, operation, purpose_ref, token_ref",
       "clasificacion": "🔒 interno",
-      "validacion": "El registro valida identidad, integridad y minimización.",
+      "validacion": "El registro valida identidad, integridad y minimización; no recibe valores originales.",
       "stride": [
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión, con la operación, la finalidad y una referencia opaca del token",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de destokenización"
           ],
-          "caso": "V04"
+          "caso": "V14"
         },
         {
           "categoria": "I",
           "amenaza": "El registro guarda credenciales o tokens",
-          "mitigacion": "Excluir credenciales y tokens",
+          "mitigacion": "Excluir credenciales, tokens de acceso y valores sensibles",
           "parametros": [
             "Datos excluidos del registro"
           ],
@@ -200,17 +354,22 @@
     {
       "id": "tok",
       "titulo": "1. Se tokeniza el dato sensible",
-      "texto": "El originador envía el dato y recibe un token sin valor intrínseco; el original queda en la bóveda."
+      "texto": "El originador envía el dato por un canal cifrado y recibe un token sin valor intrínseco; el original queda en la bóveda, cifrado con una clave guardada aparte."
     },
     {
       "id": "uso",
       "titulo": "2. El consumidor trabaja con el token",
-      "texto": "Los sistemas posteriores usan solo el token y no ven el dato original."
+      "texto": "Los sistemas posteriores usan solo el token, válido para su propósito, y no ven el dato original."
     },
     {
       "id": "des",
       "titulo": "3. Destokenizar exige permiso",
-      "texto": "Un permiso explícito por finalidad y un registro de cada recuperación."
+      "texto": "Un permiso explícito por finalidad, un tope por identidad, un destino aprobado y un registro de cada recuperación."
+    },
+    {
+      "id": "adm",
+      "titulo": "4. Se administran los permisos",
+      "texto": "Un rol distinto del que destokeniza asigna y retira los permisos."
     }
   ]
 }

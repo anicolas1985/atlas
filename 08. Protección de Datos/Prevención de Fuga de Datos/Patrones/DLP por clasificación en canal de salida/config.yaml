@@ -6,6 +6,15 @@ dlp:
   restricted_external: deny
   exceptions: owner-authorized
   content_retention: minimized
+  unlabeled: treat-as-restricted
+  uninspectable: block
+  content_finding: overrides-label
+  destinations: approved-list
+  exception_max_days: 30
+  rule_change: approved-and-logged
+  on_control_failure: fail-closed
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,6 +23,9 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - rule_ref
+  - object_hash
+  - destination_ref
   exclude:
   - credentials
   - tokens

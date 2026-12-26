@@ -11,7 +11,7 @@
         },
         {
           "id": "ETI",
-          "nombre": "🏷️ Etiqueta del dato",
+          "nombre": "🏷 Etiqueta del dato",
           "forma": "datos"
         }
       ]
@@ -23,7 +23,7 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Punto de control DLP<br/>etiqueta, destino, regla"
+          "nombre": "🛡 Punto de control DLP<br/>etiqueta, destino, regla"
         },
         {
           "id": "INS",
@@ -37,18 +37,36 @@
       ]
     },
     {
+      "id": "ADM",
+      "nombre": "Administración de reglas",
+      "tipo": "gobierno",
+      "nodos": [
+        {
+          "id": "ADN",
+          "nombre": "👤 Administrador de DLP<br/>cambia reglas y destinos"
+        }
+      ]
+    },
+    {
+      "id": "REG",
+      "nombre": "Registro",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄 Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
       "id": "DES",
       "nombre": "Destino externo",
       "tipo": "terceros",
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Destino externo<br/>solo recibe lo permitido",
-          "forma": "datos"
-        },
-        {
-          "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "⚙ Destino externo<br/>solo recibe lo permitido",
           "forma": "datos"
         }
       ]
@@ -63,8 +81,19 @@
       "vista": "sal",
       "interfaz": "Metadato",
       "campos": "clasificación",
-      "validacion": "La etiqueta viaja con el dato",
       "clasificacion": "🔒 interno",
+      "validacion": "La etiqueta viaja con el dato; un dato sin etiqueta se trata como restringido",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Quien envía quita o baja la etiqueta del dato para evadir el control",
+          "mitigacion": "Un dato sin etiqueta se trata como restringido hasta que se clasifique",
+          "parametros": [
+            "Dato sin etiqueta tratado como restringido"
+          ],
+          "caso": "V05"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -95,6 +124,24 @@
             "Excepciones autorizadas por el dueño"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El dato se cifra o se comprime para que la inspección no lo vea",
+          "mitigacion": "Lo que no se puede inspeccionar hacia el exterior se bloquea",
+          "parametros": [
+            "Contenido no inspeccionable bloqueado"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "El punto de control falla y los envíos pasan sin revisión",
+          "mitigacion": "Fallo cerrado para lo restringido",
+          "parametros": [
+            "Fallo cerrado para lo restringido"
+          ],
+          "caso": "V13"
         }
       ],
       "confidencial": false
@@ -107,8 +154,19 @@
       "vista": "ins",
       "interfaz": "Inspección",
       "campos": "patrones, clasificación",
-      "validacion": "Un hallazgo sin etiqueta también bloquea",
       "clasificacion": "🔒 interno",
+      "validacion": "Un hallazgo sin etiqueta también bloquea; el hallazgo prevalece sobre una etiqueta más baja",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una etiqueta más baja que el contenido real deja pasar el dato",
+          "mitigacion": "El hallazgo de contenido prevalece sobre la etiqueta",
+          "parametros": [
+            "Hallazgo de contenido prevalece sobre la etiqueta"
+          ],
+          "caso": "V07"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -136,9 +194,18 @@
           "amenaza": "No se puede explicar un bloqueo",
           "mitigacion": "Regla y decisión registradas",
           "parametros": [
-            "Restringido hacia el exterior denegado"
+            "Campos del evento de decisión"
           ],
-          "caso": "V01"
+          "caso": "V11"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Un destino que no está aprobado recibe datos como si lo estuviera",
+          "mitigacion": "Solo los destinos de una lista aprobada reciben datos no públicos",
+          "parametros": [
+            "Destinos aprobados"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": false
@@ -150,9 +217,29 @@
       "etiqueta": "excepción con motivo",
       "vista": "dec",
       "interfaz": "Solicitud de excepción",
-      "campos": "usuario, destino, motivo",
-      "validacion": "La excepción vence",
+      "campos": "usuario, destino, motivo, aprobador, vencimiento",
       "clasificacion": "🔒 interno",
+      "validacion": "La excepción la autoriza el dueño del dato, que no es quien la pide, y vence",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Quien pide una excepción se la aprueba a sí mismo",
+          "mitigacion": "La aprobación es del dueño del dato, distinto de quien la pide",
+          "parametros": [
+            "Excepciones autorizadas por el dueño"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una excepción sin vencimiento queda como permiso permanente",
+          "mitigacion": "Vencimiento obligatorio y máximo",
+          "parametros": [
+            "Vencimiento de la excepción"
+          ],
+          "caso": "V09"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -168,12 +255,12 @@
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "La respuesta revela por qué falló la validación",
+          "amenaza": "La respuesta revela por qué se bloqueó",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al usuario"
           ],
-          "caso": "V04"
+          "caso": "V10"
         }
       ],
       "confidencial": false
@@ -186,18 +273,18 @@
       "vista": "dec",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política, rule_ref, object_hash, destination_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión, con la regla, la huella y el destino",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V04"
+          "caso": "V11"
         },
         {
           "categoria": "I",
@@ -207,6 +294,39 @@
             "Datos excluidos del registro"
           ],
           "caso": "V04"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "ADN",
+      "a": "B",
+      "etiqueta": "cambiar reglas o destinos",
+      "vista": "adm",
+      "interfaz": "Consola o API de administración de DLP",
+      "campos": "rule_ref, cambio, aprobador, destino",
+      "clasificacion": "🔒 interno",
+      "validacion": "Un cambio de regla o de lista de destinos lo aprueba otra persona y deja un evento",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una regla se relaja o se desactiva sin aprobación",
+          "mitigacion": "El cambio lo aprueba una persona distinta de quien lo pide",
+          "parametros": [
+            "Cambio de reglas aprobado y registrado"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No queda rastro de quién cambió la regla ni quién la aprobó",
+          "mitigacion": "Evento del cambio con sujeto y regla",
+          "parametros": [
+            "Cambio de reglas aprobado y registrado",
+            "Campos del evento de decisión"
+          ],
+          "caso": "V12"
         }
       ],
       "confidencial": false
@@ -227,6 +347,11 @@
       "id": "dec",
       "titulo": "3. Permite, bloquea o escala",
       "texto": "Un bloqueo informa al usuario y una excepción exige aprobación y vencimiento."
+    },
+    {
+      "id": "adm",
+      "titulo": "4. Se administran las reglas",
+      "texto": "Un cambio de regla o de destinos lo aprueba otra persona y deja un evento."
     }
   ]
 }

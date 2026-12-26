@@ -4,8 +4,8 @@
   "pattern": "Emisión y renovación ACME",
   "capability": "Certificados Digitales",
   "source": {
-    "url": "https://www.rfc-editor.org/rfc/rfc8555.html",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://www.rfc-editor.org/rfc/rfc8555",
+    "mapping": "RFC 8555 (ACME) y NIST SP 800-57 Parte 1 Rev.5 con su texto, en hosts que no figuran en sources.json; NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; hoja de registros de OWASP con su texto; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
   "flows": [
@@ -13,83 +13,238 @@
       "id": "F01",
       "from": "Cliente ACME",
       "to": "CA",
-      "interface": "HTTPS ACME con orden y challenge",
+      "interface": "HTTPS ACME con orden y desafío",
       "example": {
-        "identifier": "svc.example.invalid",
+        "identifier": "svc.lab.example",
         "order_ref": "O-01",
-        "csr": "base64-example",
-        "challenge": "dns-01"
+        "csr": "csr-sintetico",
+        "challenge": "dns-01",
+        "nonce": "n-01"
       },
       "validate_at": "CA",
-      "validation": "CA verifica control de identificador y política de emisión; cliente protege clave privada"
+      "validation": "La CA verifica la firma de la cuenta y el nonce, el control del identificador y la política de emisión; el cliente protege la clave privada."
+    },
+    {
+      "id": "F05",
+      "from": "CA",
+      "to": "Desafío de dominio",
+      "interface": "Desafío ACME",
+      "example": {
+        "token": "tok-sintetico",
+        "dominio": "svc.lab.example",
+        "valor": "digest-sintetico"
+      },
+      "validate_at": "CA",
+      "validation": "La CA valida control del dominio antes de emitir, con un token propio, consultas DNS verificadas y solo hacia destinos públicos."
+    },
+    {
+      "id": "F06",
+      "from": "CA",
+      "to": "Registro de transparencia",
+      "interface": "Registro público",
+      "example": {
+        "certificado": "C-01",
+        "SCT": "sct-sintetico"
+      },
+      "validate_at": "Registro de transparencia",
+      "validation": "Todo certificado queda en transparencia"
     },
     {
       "id": "F02",
       "from": "CA",
       "to": "Endpoint TLS",
-      "interface": "Descarga de certificado y despliegue",
+      "interface": "Descarga y despliegue del certificado",
       "example": {
         "cert_ref": "C-01",
-        "san": "svc.example.invalid",
-        "not_after": "2030-03-01T00:00:00Z",
-        "chain": "public-example"
+        "san": "svc.lab.example",
+        "not_after": "2030-04-01T00:00:00Z",
+        "chain": "cadena-sintetica"
       },
       "validate_at": "Endpoint TLS",
-      "validation": "Endpoint comprueba correspondencia clave/certificado; cliente TLS valida cadena y nombre"
+      "validation": "El endpoint comprueba la correspondencia clave y certificado y que la cadena solo tenga certificados; los clientes validan la cadena."
+    },
+    {
+      "id": "F07",
+      "from": "Endpoint TLS",
+      "to": "Monitor de vencimiento",
+      "interface": "Evento programado",
+      "example": {
+        "vencimiento": "2030-04-01T00:00:00Z",
+        "umbral": "0.33"
+      },
+      "validate_at": "Monitor de vencimiento",
+      "validation": "Se renueva antes del vencimiento, no después"
     },
     {
       "id": "F03",
       "from": "CA",
       "to": "Cliente ACME",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "decision": "deny",
+        "reason_code": "desafio_no_cumplido"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Cliente ACME",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "CA",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
-        "decision": "deny",
-        "policy_version": "example-v1"
+        "actor_ref": "account-ref-01",
+        "decision": "allow",
+        "policy_version": "example-v1",
+        "order_ref": "O-01",
+        "identifier_ref": "svc.lab.example",
+        "cert_ref": "C-01"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F09",
+      "from": "Endpoint TLS",
+      "to": "Cliente ACME",
+      "interface": "Generación local de la solicitud",
+      "example": {
+        "csr": "csr-sintetico",
+        "san": "svc.lab.example"
+      },
+      "validate_at": "Cliente ACME",
+      "validation": "Solo viaja la solicitud con la clave pública; la clave privada se genera y queda en el endpoint."
+    },
+    {
+      "id": "F08",
+      "from": "Administrador de PKI",
+      "to": "CA",
+      "interface": "Consola o API de administración de la CA",
+      "example": {
+        "policy_ref": "P-01",
+        "cambio": "agregar_dominio",
+        "aprobador": "synthetic-approver",
+        "dominio": "partner.lab.example"
+      },
+      "validate_at": "CA",
+      "validation": "Un cambio de dominios o de desafíos permitidos lo aprueba otra persona y deja un evento."
     }
   ],
   "configuration": {
     "status": "conceptual configuration not vendor syntax",
     "location": "CA",
     "parameters": {
-      "challenge": "dns-01-example",
-      "renew_before": "validity-and-risk-based",
-      "private_key": "local-protected"
+      "challenge": "dns-01",
+      "private_key": "local-protected",
+      "request_auth": "signed-with-nonce",
+      "dns_validation": "dnssec-resolver",
+      "issuance_policy": "approved-domains"
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Crear una orden y finalizarla sin publicar el registro del desafío, y después publicarlo con el valor correcto y finalizar de nuevo",
+      "expected": "Sin el registro, la CA rechaza (403) con el motivo desafio_no_cumplido; con el valor correcto emite (200)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "CSR o challenge no demuestra control del identificador",
-      "expected": "No emitir certificado",
+      "stimulus": "Emitir un certificado de 90 días, pasar al día 61 con una falla de renovación y comparar con un sistema que renueva solo al vencimiento",
+      "expected": "Se alerta (503, motivo renovacion_fallida, alerta verdadera) mientras el certificado sigue vigente",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Enviar una orden que incluye una clave privada sintética generada en la prueba y revisar el estado de la CA",
+      "expected": "La CA rechaza (400) con el motivo clave_privada_recibida y el valor no aparece en su estado ni en sus eventos",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Pedir una orden con una credencial, un token y un contenido de sesión sintéticos, una aceptada y una rechazada, y revisar los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Pedir una orden cuyo CSR trae la clave pública de la cuenta y otra con una clave distinta",
+      "expected": "La primera se rechaza (400) con el motivo clave_de_cuenta_reutilizada; la segunda se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Enviar una orden firmada, repetir la misma petición con el mismo nonce y enviar otra firmada con una clave que no es de la cuenta",
+      "expected": "La repetición se rechaza (400, badNonce) y la firma ajena (401, firma_invalida); la primera se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Crear dos órdenes, una con un token propuesto por el cliente, y medir la longitud de los tokens",
+      "expected": "Los tokens tienen al menos 128 bits, son distintos entre sí y el propuesto por el cliente se ignora",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Publicar el registro correcto en una zona firmada, una vez como respuesta con firma y otra como respuesta sin firma",
+      "expected": "La respuesta con firma emite (200); la respuesta sin firma se rechaza (403) con el motivo dnssec_invalido",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Pedir la validación hacia un destino público, hacia uno interno y hacia uno público que redirige a uno interno",
+      "expected": "El público se acepta (200); el interno y la redirección al interno se rechazan (403) con el motivo destino_no_publico",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Enviar 101 órdenes firmadas de una misma cuenta en un día",
+      "expected": "Antes de la orden 101, la CA responde (429) con el motivo rateLimited",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Desplegar una cadena PEM sintética que incluye un bloque PRIVATE KEY y otra con solo certificados",
+      "expected": "La primera se rechaza (422) con el motivo cadena_invalida; la segunda se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Desplegar un certificado con la clave local que corresponde y con otra clave",
+      "expected": "El que corresponde se acepta (200); el otro se rechaza (422) con el motivo clave_no_corresponde",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Emitir un certificado de 90 días y consultar al monitor en el día 50 y en el día 61",
+      "expected": "El día 50 no renueva (200, no_aun) y el día 61 renueva (200, renovado)",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Pedir una orden para un dominio aprobado y otra para uno que no está en la política",
+      "expected": "La aprobada se acepta (200); la otra se rechaza (403) con el motivo identificador_no_aprobado",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Cambiar la política sin aprobación, con la misma persona como aprobadora y con otra, y pedir una orden para el dominio nuevo en cada caso",
+      "expected": "Sin aprobación y con auto aprobación se rechaza (403) con el motivo cambio_sin_aprobacion y el dominio sigue rechazado; con otra persona se acepta (200) y queda un evento del cambio",
+      "status": "not_run"
+    },
+    {
+      "id": "V16",
+      "stimulus": "Emitir un certificado, rechazar otra orden y leer los dos eventos",
+      "expected": "El evento de la emisión lleva los nueve campos y el del rechazo al menos los seis básicos y el identificador",
+      "status": "not_run"
+    },
+    {
+      "id": "V17",
+      "stimulus": "Provocar un desafío fallido cuyo servidor validado responde con un marcador sintético y leer la respuesta y el evento",
+      "expected": "La respuesta trae solo correlation_id, decisión y reason_code; el marcador no aparece en la respuesta",
       "status": "not_run"
     }
   ]

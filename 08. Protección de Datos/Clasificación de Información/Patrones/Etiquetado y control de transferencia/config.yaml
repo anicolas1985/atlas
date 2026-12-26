@@ -6,6 +6,19 @@ classification:
   label_authority: data-owner
   unknown_label: review
   external_transfer: policy-based
+  label_values: approved-taxonomy
+  taxonomy:
+  - public
+  - internal
+  - restricted
+  downgrade: second-person-approved
+  destinations: approved-list
+  exception_authority: owner-distinct-from-requester
+  exception_max_days: 30
+  policy_change: approved-and-logged
+  on_catalog_failure: fail-closed
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,6 +27,9 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - dataset_ref
+  - label
+  - destination_ref
   exclude:
   - credentials
   - tokens

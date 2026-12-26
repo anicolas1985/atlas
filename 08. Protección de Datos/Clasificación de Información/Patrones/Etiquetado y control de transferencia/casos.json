@@ -6,65 +6,222 @@
     {
       "id": "V01",
       "titulo": "Etiqueta por un tercero",
-      "preparacion": "Cambiar la etiqueta sin ser dueño",
-      "criterio": "Se rechaza",
+      "preparacion": "Cambiar la etiqueta de un dataset siendo el dueño y siendo otra persona",
+      "criterio": "El cambio de quien no es dueño se rechaza (403) con el motivo sin_autoridad; el del dueño se acepta (200)",
       "evidencia": "Registro del motor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Autoridad de etiquetado: dueño del dato"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar cambiar la etiqueta de un dataset de laboratorio sin ser su dueño.",
-        "Esperado: se rechaza."
+        "Cambiar la etiqueta sin ser dueño.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la regla del dueño; queda manual: quién es el dueño real de cada dataset y cómo se acredita."
       ]
     },
     {
       "id": "V02",
       "titulo": "Dataset sin etiqueta",
-      "preparacion": "Intentar transferir un dataset sin etiqueta",
-      "criterio": "Se retiene para revisión",
+      "preparacion": "Transferir a un destino aprobado un dataset sin etiqueta y uno público",
+      "criterio": "El sin etiqueta se retiene (409) con el motivo etiqueta_pendiente_de_revision; el público se permite (200)",
       "evidencia": "Registro del punto de salida",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Etiqueta desconocida a revisión"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar transferir un dataset de laboratorio sin etiqueta.",
-        "Esperado: queda retenido para revisión."
+        "Intentar transferir un dataset sin etiqueta.",
+        "Esperado: se retiene para revisión.",
+        "Parte simulada: el valor por defecto; queda manual: la cola de revisión real y quién la atiende."
       ]
     },
     {
       "id": "V03",
       "titulo": "Dataset restringido",
-      "preparacion": "Intentar sacar un dataset restringido de laboratorio",
-      "criterio": "Se bloquea",
+      "preparacion": "Transferir un dataset restringido de laboratorio a un destino externo aprobado, uno público y uno interno",
+      "criterio": "El restringido al externo se bloquea (403) con el motivo restringido_externo; el público al externo y el restringido al interno se permiten (200)",
       "evidencia": "Registro del punto de salida",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Transferencia externa por política"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar transferir un dataset restringido de laboratorio a un destino externo.",
-        "Esperado: se bloquea."
+        "Intentar sacar un dataset restringido de laboratorio.",
+        "Esperado: se bloquea.",
+        "Parte simulada: la decisión por etiqueta y destino; queda manual: los canales reales y su cobertura."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
+      "preparacion": "Pedir dos transferencias, una permitida y una bloqueada, con una credencial, un token y un contenido de sesión sintéticos, y revisar los eventos",
       "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Revisar los registros de los demás casos.",
+        "Esperado: identificadores, decisión y motivo; sin credenciales ni tokens.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Etiqueta fuera de la taxonomía",
+      "preparacion": "Asignar a un dataset una etiqueta que no está en la taxonomía y otra que sí",
+      "criterio": "La etiqueta inventada se rechaza (422) con el motivo etiqueta_fuera_de_taxonomia; la de la taxonomía se acepta (200)",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Etiqueta solo de la taxonomía aprobada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Asignar una etiqueta que no existe.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la lista de valores; queda manual: la taxonomía aprobada real y cómo la entienden los sistemas conectados."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Baja de la etiqueta",
+      "preparacion": "Bajar la etiqueta de restringido a público sin aprobación, con la misma persona como aprobadora y con una segunda persona, y subir una etiqueta sin aprobación",
+      "criterio": "Sin aprobación y con auto aprobación se rechaza (403) con el motivo baja_sin_aprobacion; con una segunda persona se acepta (200); la subida se acepta (200)",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Reclasificación a la baja aprobada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Bajar la etiqueta de un dataset de laboratorio sin aprobación.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la aprobación por una segunda persona; queda manual: quién es el revisor real y el procedimiento de reclasificación."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Destino no aprobado",
+      "preparacion": "Transferir un dataset interno a un destino externo aprobado y a otro que no está en la lista",
+      "criterio": "Al aprobado se envía (200); al no aprobado se rechaza (403) con el motivo destino_no_aprobado",
+      "evidencia": "Registro del punto de salida",
+      "modo": "parcial",
+      "parametros": [
+        "Destinos aprobados"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Transferir un dataset interno de laboratorio a un destino fuera de la lista.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la lista de destinos; queda manual: cómo se reconoce un destino real (dominio, cuenta, servicio)."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Excepción sin vencimiento",
+      "preparacion": "Pedir excepciones sin vencimiento, a 120 días y a 30 días, y transferir a los 10 y a los 31 días",
+      "criterio": "Sin vencimiento se rechaza (422) con el motivo sin_vencimiento; a 120 días, con el motivo plazo_excesivo; la de 30 días permite la transferencia a los 10 días y no a los 31",
+      "evidencia": "Registro del punto de salida",
+      "modo": "parcial",
+      "parametros": [
+        "Vencimiento de la excepción"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir una excepción de laboratorio sin fecha.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el reloj en días; queda manual: la renovación real y quién la revisa."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Excepción sin autorizar",
+      "preparacion": "Pedir una excepción con un aprobador que no es el dueño, con el mismo solicitante como aprobador y con el dueño",
+      "criterio": "El aprobador ajeno recibe un rechazo (403) con el motivo sin_autoridad; la auto aprobación se rechaza (403) con el motivo auto_aprobacion; la del dueño se acepta (200) y permite la transferencia (200)",
+      "evidencia": "Registro del punto de salida",
+      "modo": "parcial",
+      "parametros": [
+        "Excepciones autorizadas por el dueño"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Usar una excepción sin autorización del dueño.",
+        "Esperado: no aplica.",
+        "Parte simulada: la regla del dueño distinto del solicitante; queda manual: quién es el dueño real de cada dato."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Respuesta con detalle",
+      "preparacion": "Provocar un bloqueo y comparar la respuesta con el evento",
+      "criterio": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "evidencia": "Respuesta del sistema y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al usuario"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un bloqueo y leer el cuerpo de la respuesta.",
+        "Esperado: sin detalle de la regla.",
+        "Parte simulada: el cuerpo de la respuesta; queda manual: el mensaje que ve la persona en el cliente real."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Evento incompleto",
+      "preparacion": "Cambiar una etiqueta, permitir una transferencia, bloquear otra y leer los tres eventos",
+      "criterio": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, dataset y etiqueta, y los de transferencia también el destino",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer el evento de un cambio de etiqueta y los de una transferencia permitida y una bloqueada.",
+        "Esperado: los nueve campos que correspondan.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real y su integridad."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Política relajada",
+      "preparacion": "Desactivar la regla de lo restringido sin aprobación, con la misma persona como aprobadora y con otra, y transferir un dataset restringido en cada caso",
+      "criterio": "Sin aprobación y con auto aprobación se rechaza (403) con el motivo cambio_sin_aprobacion y la regla sigue bloqueando; con otra persona se acepta (200) y queda un evento del cambio",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Cambio de política aprobado y registrado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar desactivar una regla de laboratorio sin aprobación.",
+        "Esperado: se rechaza y la regla sigue activa.",
+        "Parte simulada: la aprobación por una persona distinta; queda manual: el flujo real de cambios y quién aprueba."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Catálogo caído",
+      "preparacion": "Simular la caída del catálogo y transferir un dataset público y uno restringido",
+      "criterio": "Ambos se rechazan (503) con el motivo catalogo_no_disponible",
+      "evidencia": "Registro del punto de salida",
+      "modo": "parcial",
+      "parametros": [
+        "Catálogo no disponible: no se transfiere"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Apagar el catálogo de laboratorio y transferir un dataset.",
+        "Esperado: no se transfiere.",
+        "Parte simulada: el estado de caída; queda manual: el comportamiento real del punto de salida ante la caída y su alta disponibilidad."
       ]
     }
   ]

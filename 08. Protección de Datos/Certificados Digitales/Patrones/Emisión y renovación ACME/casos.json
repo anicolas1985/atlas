@@ -5,66 +5,291 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "Desafío fallido",
-      "preparacion": "Pedir un certificado sin cumplir el desafío",
-      "criterio": "La CA lo rechaza",
+      "titulo": "Pedir un certificado sin cumplir el desafío",
+      "preparacion": "Crear una orden y finalizarla sin publicar el registro del desafío, y después publicarlo con el valor correcto y finalizar de nuevo",
+      "criterio": "Sin el registro, la CA rechaza (403) con el motivo desafio_no_cumplido; con el valor correcto emite (200)",
       "evidencia": "Registro de la CA",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Desafío de control del identificador"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Pedir un certificado de laboratorio sin completar el desafío.",
-        "Esperado: se rechaza."
+        "Pedir un certificado de laboratorio sin cumplir el desafío.",
+        "Esperado: la CA lo rechaza.",
+        "Parte simulada: el desafío y su verificación; queda manual: la CA y el DNS reales."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Falla de renovación",
-      "preparacion": "Simular una renovación fallida",
-      "criterio": "Se alerta antes del vencimiento",
+      "titulo": "Renovación fallida",
+      "preparacion": "Emitir un certificado de 90 días, pasar al día 61 con una falla de renovación y comparar con un sistema que renueva solo al vencimiento",
+      "criterio": "Se alerta (503, motivo renovacion_fallida, alerta verdadera) mientras el certificado sigue vigente",
       "evidencia": "Registro del cliente",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Renovación anticipada"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Simular un fallo de renovación en laboratorio.",
-        "Esperado: se alerta con margen antes del vencimiento."
+        "Simular una renovación fallida.",
+        "Esperado: se alerta antes del vencimiento.",
+        "Parte simulada: el reloj en días y la alerta; queda manual: el canal real de alertas y quién responde."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Clave fuera del endpoint",
-      "preparacion": "Buscar la clave privada fuera del endpoint",
-      "criterio": "No existe",
-      "evidencia": "Inspección del entorno",
-      "modo": "manual",
+      "titulo": "Clave privada fuera del endpoint",
+      "preparacion": "Enviar una orden que incluye una clave privada sintética generada en la prueba y revisar el estado de la CA",
+      "criterio": "La CA rechaza (400) con el motivo clave_privada_recibida y el valor no aparece en su estado ni en sus eventos",
+      "evidencia": "Estado y eventos de la CA",
+      "modo": "parcial",
       "parametros": [
         "Clave privada local protegida"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar copias de la clave privada de laboratorio fuera del endpoint.",
-        "Esperado: no existen."
+        "Buscar la clave privada fuera del endpoint.",
+        "Esperado: no existe.",
+        "Parte simulada: que la CA no la recibe ni la guarda; queda manual: la inspección del entorno real, las copias de seguridad y los permisos."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
+      "preparacion": "Pedir una orden con una credencial, un token y un contenido de sesión sintéticos, una aceptada y una rechazada, y revisar los eventos",
       "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Revisar los registros de los demás casos.",
+        "Esperado: identificadores, decisión y motivo; sin credenciales ni tokens.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Clave de cuenta como clave del certificado",
+      "preparacion": "Pedir una orden cuyo CSR trae la clave pública de la cuenta y otra con una clave distinta",
+      "criterio": "La primera se rechaza (400) con el motivo clave_de_cuenta_reutilizada; la segunda se acepta (200)",
+      "evidencia": "Registro de la CA",
+      "modo": "parcial",
+      "parametros": [
+        "Clave de cuenta distinta de la del certificado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Reutilizar la clave de la cuenta en el CSR.",
+        "Esperado: la CA lo rechaza.",
+        "Parte simulada: la comparación de claves; queda manual: cómo genera y guarda sus claves el cliente real."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Petición repetida",
+      "preparacion": "Enviar una orden firmada, repetir la misma petición con el mismo nonce y enviar otra firmada con una clave que no es de la cuenta",
+      "criterio": "La repetición se rechaza (400, badNonce) y la firma ajena (401, firma_invalida); la primera se acepta (200)",
+      "evidencia": "Registro de la CA",
+      "modo": "parcial",
+      "parametros": [
+        "Petición firmada con nonce de un solo uso"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Capturar una petición de laboratorio y repetirla.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la firma por HMAC con una clave efímera y el nonce; queda manual: el JWS real y el cliente ACME de producción."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Token corto o elegido por el cliente",
+      "preparacion": "Crear dos órdenes, una con un token propuesto por el cliente, y medir la longitud de los tokens",
+      "criterio": "Los tokens tienen al menos 128 bits, son distintos entre sí y el propuesto por el cliente se ignora",
+      "evidencia": "Respuesta de la CA",
+      "modo": "parcial",
+      "parametros": [
+        "Token del desafío elegido por la CA con 128 bits"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Crear órdenes y examinar los tokens.",
+        "Esperado: aleatorios, de al menos 128 bits y elegidos por la CA.",
+        "Parte simulada: la longitud y el origen del token; queda manual: la calidad real del generador aleatorio de la CA."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Respuesta DNS sin firma",
+      "preparacion": "Publicar el registro correcto en una zona firmada, una vez como respuesta con firma y otra como respuesta sin firma",
+      "criterio": "La respuesta con firma emite (200); la respuesta sin firma se rechaza (403) con el motivo dnssec_invalido",
+      "evidencia": "Registro de la CA",
+      "modo": "parcial",
+      "parametros": [
+        "Consultas DNS de validación con DNSSEC"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Falsificar la respuesta DNS de un dominio de laboratorio.",
+        "Esperado: la CA no emite.",
+        "Parte simulada: la regla sobre respuestas sin firma; queda manual: el resolutor real, DNSSEC y el DNS de producción."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Validación hacia un destino interno",
+      "preparacion": "Pedir la validación hacia un destino público, hacia uno interno y hacia uno público que redirige a uno interno",
+      "criterio": "El público se acepta (200); el interno y la redirección al interno se rechazan (403) con el motivo destino_no_publico",
+      "evidencia": "Registro de la CA",
+      "modo": "parcial",
+      "parametros": [
+        "Validación solo hacia destinos públicos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir una validación hacia un destino interno de laboratorio.",
+        "Esperado: la CA no la hace.",
+        "Parte simulada: la lista de destinos internos; queda manual: la red real de la CA y sus reglas de salida."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Demasiadas órdenes",
+      "preparacion": "Enviar 101 órdenes firmadas de una misma cuenta en un día",
+      "criterio": "Antes de la orden 101, la CA responde (429) con el motivo rateLimited",
+      "evidencia": "Registro de la CA",
+      "modo": "parcial",
+      "parametros": [
+        "Límite de peticiones por cuenta"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar órdenes de laboratorio en ráfaga.",
+        "Esperado: la CA limita.",
+        "Parte simulada: el contador por cuenta y día; queda manual: los límites reales de la CA y los límites por dominio y por registro de cuentas."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Cadena con una clave privada",
+      "preparacion": "Desplegar una cadena PEM sintética que incluye un bloque PRIVATE KEY y otra con solo certificados",
+      "criterio": "La primera se rechaza (422) con el motivo cadena_invalida; la segunda se acepta (200)",
+      "evidencia": "Registro del endpoint",
+      "modo": "parcial",
+      "parametros": [
+        "Cadena PEM solo con certificados"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Desplegar una cadena con un bloque distinto de CERTIFICATE.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la lectura de los encabezados PEM; queda manual: el software real que carga la cadena."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Certificado que no corresponde",
+      "preparacion": "Desplegar un certificado con la clave local que corresponde y con otra clave",
+      "criterio": "El que corresponde se acepta (200); el otro se rechaza (422) con el motivo clave_no_corresponde",
+      "evidencia": "Registro del endpoint",
+      "modo": "parcial",
+      "parametros": [
+        "Correspondencia entre clave y certificado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Desplegar un certificado con una clave que no es la suya.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la comparación de claves públicas; queda manual: la comprobación del software real del endpoint."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Margen de renovación",
+      "preparacion": "Emitir un certificado de 90 días y consultar al monitor en el día 50 y en el día 61",
+      "criterio": "El día 50 no renueva (200, no_aun) y el día 61 renueva (200, renovado)",
+      "evidencia": "Registro del cliente",
+      "modo": "parcial",
+      "parametros": [
+        "Margen de renovación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Adelantar el reloj de laboratorio y consultar al monitor.",
+        "Esperado: renueva al llegar al margen.",
+        "Parte simulada: el reloj en días; queda manual: la renovación real y su programación."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Dominio no aprobado",
+      "preparacion": "Pedir una orden para un dominio aprobado y otra para uno que no está en la política",
+      "criterio": "La aprobada se acepta (200); la otra se rechaza (403) con el motivo identificador_no_aprobado",
+      "evidencia": "Registro de la CA",
+      "modo": "parcial",
+      "parametros": [
+        "Política de emisión por dominios aprobados"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir un certificado para un dominio de laboratorio fuera de la política.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la lista de dominios; queda manual: quién aprueba un dominio y las comprobaciones de la CA real, como CAA."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Política ampliada sin aprobación",
+      "preparacion": "Cambiar la política sin aprobación, con la misma persona como aprobadora y con otra, y pedir una orden para el dominio nuevo en cada caso",
+      "criterio": "Sin aprobación y con auto aprobación se rechaza (403) con el motivo cambio_sin_aprobacion y el dominio sigue rechazado; con otra persona se acepta (200) y queda un evento del cambio",
+      "evidencia": "Registro de la CA",
+      "modo": "parcial",
+      "parametros": [
+        "Cambio de política aprobado y registrado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar ampliar la política de laboratorio sin aprobación.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la aprobación por una persona distinta; queda manual: el flujo real de cambios y quién aprueba."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Evento incompleto",
+      "preparacion": "Emitir un certificado, rechazar otra orden y leer los dos eventos",
+      "criterio": "El evento de la emisión lleva los nueve campos y el del rechazo al menos los seis básicos y el identificador",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de emisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer el evento de una emisión y el de un rechazo.",
+        "Esperado: los campos definidos.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real y su integridad."
+      ]
+    },
+    {
+      "id": "V17",
+      "titulo": "Error con contenido del servidor",
+      "preparacion": "Provocar un desafío fallido cuyo servidor validado responde con un marcador sintético y leer la respuesta y el evento",
+      "criterio": "La respuesta trae solo correlation_id, decisión y reason_code; el marcador no aparece en la respuesta",
+      "evidencia": "Respuesta del sistema",
+      "modo": "parcial",
+      "parametros": [
+        "Error sin contenido del servidor validado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un desafío fallido y leer el cuerpo de la respuesta.",
+        "Esperado: sin contenido del servidor validado.",
+        "Parte simulada: el cuerpo de la respuesta; queda manual: los mensajes de error de la CA real."
       ]
     }
   ]

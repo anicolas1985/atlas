@@ -11,8 +11,7 @@
       "descripcion": "Etiqueta desconocida a revisión",
       "ruta": "classification.unknown_label",
       "operador": "eq",
-      "valor": "review",
-      "fuente": "RA-2"
+      "valor": "review"
     },
     {
       "descripcion": "Transferencia externa por política",
@@ -20,6 +19,91 @@
       "operador": "eq",
       "valor": "policy-based",
       "fuente": "AC-4"
+    },
+    {
+      "descripcion": "Etiqueta solo de la taxonomía aprobada",
+      "ruta": "classification.label_values",
+      "operador": "eq",
+      "valor": "approved-taxonomy",
+      "fuente": "AC-16"
+    },
+    {
+      "descripcion": "La taxonomía conserva los tres valores del laboratorio",
+      "ruta": "classification.taxonomy",
+      "operador": "contiene_todos",
+      "valor": [
+        "public",
+        "internal",
+        "restricted"
+      ]
+    },
+    {
+      "descripcion": "Reclasificación a la baja aprobada",
+      "ruta": "classification.downgrade",
+      "operador": "eq",
+      "valor": "second-person-approved",
+      "fuente": "AC-16(9)"
+    },
+    {
+      "descripcion": "Destinos aprobados",
+      "ruta": "classification.destinations",
+      "operador": "eq",
+      "valor": "approved-list",
+      "fuente": "CA-3"
+    },
+    {
+      "descripcion": "Excepciones autorizadas por el dueño",
+      "ruta": "classification.exception_authority",
+      "operador": "eq",
+      "valor": "owner-distinct-from-requester",
+      "fuente": "AC-4"
+    },
+    {
+      "descripcion": "Vencimiento de la excepción",
+      "ruta": "classification.exception_max_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        90
+      ]
+    },
+    {
+      "descripcion": "Cambio de política aprobado y registrado",
+      "ruta": "classification.policy_change",
+      "operador": "eq",
+      "valor": "approved-and-logged",
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "Catálogo no disponible: no se transfiere",
+      "ruta": "classification.on_catalog_failure",
+      "operador": "eq",
+      "valor": "fail-closed",
+      "fuente": "SC-7(18)"
+    },
+    {
+      "descripcion": "Respuesta mínima al usuario",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "Campos del evento de decisión",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "dataset_ref",
+        "label",
+        "destination_ref"
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro excluye credenciales y tokens",

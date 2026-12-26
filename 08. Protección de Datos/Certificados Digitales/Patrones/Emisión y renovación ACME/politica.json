@@ -12,7 +12,22 @@
       "ruta": "acme.renew_before",
       "operador": "eq",
       "valor": "validity-and-risk-based",
-      "fuente": "SC-17"
+      "fuente": "IA-5"
+    },
+    {
+      "descripcion": "Alerta de la renovación fallida",
+      "ruta": "acme.renewal_failure_alert",
+      "operador": "eq",
+      "valor": "alert-before-expiry"
+    },
+    {
+      "descripcion": "Margen de renovación",
+      "ruta": "acme.renew_at_remaining_fraction",
+      "operador": "entre",
+      "valor": [
+        0.1,
+        0.5
+      ]
     },
     {
       "descripcion": "Clave privada local protegida",
@@ -20,6 +35,102 @@
       "operador": "eq",
       "valor": "local-protected",
       "fuente": "SC-12"
+    },
+    {
+      "descripcion": "Clave de cuenta distinta de la del certificado",
+      "ruta": "acme.account_key",
+      "operador": "eq",
+      "valor": "separate-from-certificate-key"
+    },
+    {
+      "descripcion": "Petición firmada con nonce de un solo uso",
+      "ruta": "acme.request_auth",
+      "operador": "eq",
+      "valor": "signed-with-nonce"
+    },
+    {
+      "descripcion": "Token del desafío con 128 bits como mínimo",
+      "ruta": "acme.token_min_bits",
+      "operador": "ge",
+      "valor": 128
+    },
+    {
+      "descripcion": "Token elegido por la CA",
+      "ruta": "acme.token_source",
+      "operador": "eq",
+      "valor": "ca-random"
+    },
+    {
+      "descripcion": "Consultas DNS de validación con DNSSEC",
+      "ruta": "acme.dns_validation",
+      "operador": "eq",
+      "valor": "dnssec-resolver"
+    },
+    {
+      "descripcion": "Validación solo hacia destinos públicos",
+      "ruta": "acme.validation_targets",
+      "operador": "eq",
+      "valor": "public-only"
+    },
+    {
+      "descripcion": "Límite de peticiones por cuenta",
+      "ruta": "acme.rate_limit_per_account_per_day",
+      "operador": "entre",
+      "valor": [
+        1,
+        100
+      ],
+      "fuente": "SC-5"
+    },
+    {
+      "descripcion": "Cadena PEM solo con certificados",
+      "ruta": "acme.chain_check",
+      "operador": "eq",
+      "valor": "certificates-only"
+    },
+    {
+      "descripcion": "Correspondencia entre clave y certificado",
+      "ruta": "acme.key_cert_match",
+      "operador": "eq",
+      "valor": "verify-before-deploy"
+    },
+    {
+      "descripcion": "Política de emisión por dominios aprobados",
+      "ruta": "acme.issuance_policy",
+      "operador": "eq",
+      "valor": "approved-domains",
+      "fuente": "SC-17"
+    },
+    {
+      "descripcion": "Cambio de política aprobado y registrado",
+      "ruta": "acme.policy_change",
+      "operador": "eq",
+      "valor": "approved-and-logged",
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "Error sin contenido del servidor validado",
+      "ruta": "acme.error_detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "Campos del evento de emisión",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "order_ref",
+        "identifier_ref",
+        "cert_ref"
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro excluye credenciales y tokens",

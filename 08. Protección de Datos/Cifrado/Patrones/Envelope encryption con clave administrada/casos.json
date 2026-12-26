@@ -6,81 +6,256 @@
     {
       "id": "V01",
       "titulo": "Dato alterado",
-      "preparacion": "Modificar un byte del dato cifrado de laboratorio",
-      "criterio": "El descifrado falla",
+      "preparacion": "Modificar un byte del dato cifrado de laboratorio y descifrar",
+      "criterio": "El descifrado falla (422) con el motivo autenticacion_fallida y no devuelve el dato; el original se descifra (200)",
       "evidencia": "Registro de la aplicación",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Algoritmo autenticado"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Alterar el cifrado o sus datos asociados en una copia de laboratorio.",
-        "Esperado: la autenticación falla y no se usa el dato."
+        "Esperado: la autenticación falla y no se usa el dato.",
+        "Parte simulada: el modelo de cifrado autenticado y su verificación; queda manual: la biblioteca real y su modo de operación."
       ]
     },
     {
       "id": "V02",
       "titulo": "Nonce repetido",
-      "preparacion": "Cifrar dos datos con el mismo nonce y clave",
-      "criterio": "La biblioteca lo impide o lo detecta",
+      "preparacion": "Cifrar dos datos con la misma clave y llegar al tope de usos de la clave",
+      "criterio": "Los dos nonces son distintos y al llegar al tope se rechaza (409) con el motivo limite_de_usos",
       "evidencia": "Registro de la biblioteca",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Nonce único por clave"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Intentar cifrar dos datos de laboratorio con el mismo nonce y clave.",
-        "Esperado: se impide o se detecta."
+        "Esperado: se impide o se detecta.",
+        "Parte simulada: nonce por contador y tope de usos; queda manual: el generador de nonces de la biblioteca real."
       ]
     },
     {
       "id": "V03",
       "titulo": "Propósito distinto",
-      "preparacion": "Usar una clave para otro propósito",
-      "criterio": "Se rechaza",
+      "preparacion": "Pedir una clave de datos para otro propósito que el de la clave",
+      "criterio": "Se rechaza (403) con el motivo proposito_distinto; el propósito correcto se acepta (200)",
       "evidencia": "Registro del servicio de claves",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Clave administrada por propósito"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Pedir con una identidad de laboratorio una clave de otro propósito.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Parte simulada: la política de la clave por propósito; queda manual: la política del servicio de claves real."
       ]
     },
     {
       "id": "V04",
       "titulo": "Búsqueda en registros",
-      "preparacion": "Buscar claves y datos en claro en los registros de laboratorio",
-      "criterio": "No aparecen",
+      "preparacion": "Cifrar y desenvolver con una clave de laboratorio y buscar la clave de datos y la clave maestra en los eventos",
+      "criterio": "Ni la clave de datos ni la clave maestra aparecen en los eventos",
       "evidencia": "Registros de la aplicación",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Material de claves fuera de los registros"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar material de claves en los registros de laboratorio.",
-        "Esperado: no aparece."
+        "Esperado: no aparece.",
+        "Parte simulada: los eventos del modelo; queda manual: los registros reales de la aplicación y del servicio."
       ]
     },
     {
       "id": "V05",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
+      "preparacion": "Enviar una credencial, un token y un contenido de sesión sintéticos en dos operaciones rechazadas y revisar los eventos",
       "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real y sus copias."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Clave de datos compartida",
+      "preparacion": "Pedir claves de datos para dos objetos distintos con la misma clave maestra",
+      "criterio": "Cada objeto recibe una clave de datos distinta",
+      "evidencia": "Registro del servicio de claves",
+      "modo": "parcial",
+      "parametros": [
+        "Clave de datos por objeto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir dos claves de datos de laboratorio para objetos distintos.",
+        "Esperado: son distintas.",
+        "Parte simulada: la generación por objeto; queda manual: el generador de claves real."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Exportar la clave maestra",
+      "preparacion": "Pedir al servicio la exportación de la clave maestra",
+      "criterio": "Se rechaza (403) con el motivo exportacion_denegada y la clave maestra no aparece en la respuesta",
+      "evidencia": "Registro del servicio de claves",
+      "modo": "parcial",
+      "parametros": [
+        "Clave maestra no exportable"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar exportar la clave maestra de laboratorio.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la política de exportación; queda manual: el almacén real de claves y su módulo de seguridad."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Clave de datos en disco",
+      "preparacion": "Cifrar un dato y revisar lo que la biblioteca dejó en disco, en la caché y en los eventos",
+      "criterio": "La clave de datos en claro no está en el disco, en la caché ni en los eventos",
+      "evidencia": "Revisión de la aplicación",
+      "modo": "parcial",
+      "parametros": [
+        "Clave de datos en claro solo en memoria"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar la clave de datos en claro en disco, caché y registros tras cifrar.",
+        "Esperado: no aparece.",
+        "Parte simulada: el almacenamiento del modelo; queda manual: volcados de memoria, intercambio y archivos temporales reales."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Clave envuelta de otro objeto",
+      "preparacion": "Desenvolver la clave de datos de un objeto con el contexto de otro y con el suyo",
+      "criterio": "Con el contexto de otro objeto se rechaza (403) con el motivo contexto_distinto; con el propio se acepta (200)",
+      "evidencia": "Registro del servicio de claves",
+      "modo": "parcial",
+      "parametros": [
+        "Contexto de la clave envuelta"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Sustituir la clave envuelta de un objeto de laboratorio por la de otro y desenvolverla.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el ligado al contexto; queda manual: cómo el servicio real expresa ese contexto."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Identidad ajena",
+      "preparacion": "Pedir y desenvolver una clave de datos con una identidad autorizada y con una que no lo está",
+      "criterio": "La identidad no autorizada recibe un rechazo (403) con el motivo sin_autorizacion; la autorizada se acepta (200)",
+      "evidencia": "Registro del servicio de claves",
+      "modo": "parcial",
+      "parametros": [
+        "Identidad autorizada para usar la clave"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir una clave de datos con una identidad de laboratorio sin autorización.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la lista de identidades autorizadas; queda manual: la autenticación real de las aplicaciones."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Clave maestra sin rotar",
+      "preparacion": "Pedir una clave de datos a los 400 días de la clave maestra, rotarla y desenvolver una clave envuelta antes de la rotación",
+      "criterio": "Sin rotar se rechaza (409) con el motivo rotar_clave; tras rotar se acepta (200) y la clave envuelta anterior sigue desenvolviéndose",
+      "evidencia": "Registro del servicio de claves",
+      "modo": "parcial",
+      "parametros": [
+        "Rotación de la clave maestra"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Avanzar el reloj de laboratorio y pedir una clave de datos con la clave maestra vencida.",
+        "Esperado: se exige rotar y lo cifrado antes se sigue leyendo.",
+        "Parte simulada: el reloj y las versiones de la clave; queda manual: el calendario y el reenvuelto real."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Administrador que descifra",
+      "preparacion": "Rotar la clave con el rol administrador, con la aplicación, y desenvolver una clave de datos con el administrador",
+      "criterio": "La aplicación no puede rotar (403) y el administrador no puede desenvolver (403) con el motivo rol_no_permitido; el administrador rota (200)",
+      "evidencia": "Registro del servicio de claves",
+      "modo": "parcial",
+      "parametros": [
+        "Administración separada del uso"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar descifrar con la identidad del administrador de laboratorio.",
+        "Esperado: se rechaza.",
+        "Parte simulada: los dos roles; queda manual: quién ocupa cada rol y las cuentas de emergencia reales."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Destrucción sin espera",
+      "preparacion": "Pedir destruir la clave maestra, desenvolver a los 3 días, cancelar, programar de nuevo y desenvolver a los 8 y a los 10 días",
+      "criterio": "Durante la espera (a los 3 y a los 8 días) la clave sigue desenvolviendo (200) y la destrucción se puede cancelar; a los 10 días la clave se destruye y desenvolver da 410 con el motivo clave_destruida",
+      "evidencia": "Registro del servicio de claves",
+      "modo": "parcial",
+      "parametros": [
+        "Espera para destruir la clave"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir destruir una clave de laboratorio y comprobar el plazo antes de que ocurra.",
+        "Esperado: espera y cancelación posibles.",
+        "Parte simulada: el plazo en días del reloj; queda manual: la destrucción real de todas las copias, también de las copias de respaldo."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Respuesta con detalle",
+      "preparacion": "Provocar un rechazo y comparar la respuesta con el evento",
+      "criterio": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "evidencia": "Respuesta del sistema y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo y leer el cuerpo de la respuesta.",
+        "Esperado: sin detalle del motivo.",
+        "Parte simulada: el cuerpo de la respuesta; queda manual: los mensajes de error reales del servicio."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Evento incompleto",
+      "preparacion": "Rechazar una llamada, aceptar otra y leer los dos eventos",
+      "criterio": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación y referencia de la clave",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de clave"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer el evento de una llamada aceptada y el de una rechazada.",
+        "Esperado: los ocho campos.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real y su integridad."
       ]
     }
   ]

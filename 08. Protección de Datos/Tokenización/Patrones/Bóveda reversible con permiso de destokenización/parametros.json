@@ -20,6 +20,46 @@
         {
           "nombre": "Acceso a la bóveda restringido",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Token no derivable del valor",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Permiso de destokenización por finalidad",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Límite de destokenizaciones por identidad",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Administración separada de la destokenización",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Identidad autenticada del solicitante",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Clave de la bóveda separada",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Canal cifrado y autenticado",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Valor original solo a destinos aprobados",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Token distinguible del valor",
+          "enlace": "Validacion.md#v15"
         }
       ]
     },
@@ -35,6 +75,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de destokenización",
+          "enlace": "Validacion.md#v14"
         }
       ]
     }
@@ -47,17 +91,22 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-5: Separation of Duties",
+          "clausula": "AC-5: definir autorizaciones de acceso que respalden la separación de funciones; la guía incluye repartir funciones entre personas o roles distintos. Cobertura parcial: no menciona la destokenización (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6: Least Privilege",
+          "clausula": "AC-6: aplicar el mínimo privilegio, con solo los accesos autorizados que sean necesarios para las tareas asignadas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "PCI SSC, PCI DSS Tokenization Guidelines (Information Supplement, agosto de 2011)",
+          "clausula": "apartado 2.1.2: recuperar el valor original a cambio de un token debería quedar restringido a personas, aplicaciones o sistemas expresamente autorizados; el apartado 2.2 añade que, para reducir la presencia del dato en un entorno, el comerciante no necesitaría ni tendría la capacidad de recuperar el valor una vez generado el token (lectura propia del PDF el 2026-12-26; norma de pago, no se marca como verificada; fuente no registrada: listings.pcisecuritystandards.org no figura en sources.json)",
+          "enlace": "https://listings.pcisecuritystandards.org/documents/Tokenization_Guidelines_Info_Supplement.pdf"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V01",
       "recomendado": "destokenizar requiere un permiso distinto del de tokenizar y consumir",
       "riesgo_laxo": "Quien usa el token puede recuperar el original.",
@@ -70,12 +119,17 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "PT-2: Authority to Process Personally Identifiable Information",
+          "clausula": "PT-3: restringir el tratamiento de la información personal a lo compatible con los propósitos identificados. Cobertura parcial: trata del tratamiento de información personal, no de la validez de un token (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PT-2: restringir el tratamiento de la información personal a lo autorizado. Cobertura parcial: no menciona tokens (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V02",
       "recomendado": "un token solo vale para el propósito para el que se emitió",
       "riesgo_laxo": "Un token se reutiliza en contextos no previstos.",
@@ -88,12 +142,12 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-28: Protection of Information at Rest",
+          "clausula": "SC-28: proteger la confidencialidad y la integridad de la información en reposo; la guía incluye bases de datos como componentes. Cobertura parcial: no dice quién puede leer una bóveda (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-3: Access Enforcement",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -106,21 +160,259 @@
     },
     {
       "nombre": "Datos excluidos del registro",
-      "valor": "credenciales y tokens",
+      "valor": "credenciales, tokens de acceso y valores sensibles",
       "componente": "Registro protegido",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: contenido de los registros de auditoría: qué ocurrió, cuándo, dónde, fuente, resultado e identidad asociada; la guía pide considerar que el registro puede revelar información de personas. Cobertura parcial: dice qué contiene un registro y no qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "los tokens de acceso, los valores de identificación de sesión, las contraseñas y los datos personales sensibles no se registran directamente: se eliminan, enmascaran, sanean, resumen o cifran (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
-      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens de acceso, valores originales ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos y de valores originales.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Token no derivable del valor",
+      "valor": "aleatorio, guardado en la bóveda",
+      "componente": "Servicio de tokenización",
+      "fundamento": [
+        {
+          "marco": "PCI SSC, PCI DSS Tokenization Guidelines (Information Supplement, agosto de 2011)",
+          "clausula": "apartado 2.1.1: sea cual sea el método de generación, recuperar el valor original no debe ser computacionalmente factible conociendo solo el token o varios tokens, y, como recomendación, el acceso a varios pares token y valor no debería permitir predecir otros valores; entre las formas de generación figura asignar un índice, un número de secuencia o un número aleatorio no derivado matemáticamente del valor. Un token generado con una función de resumen es fácil de reconstruir si el atacante tiene también la versión truncada del valor (lectura propia del PDF el 2026-12-26; norma de pago, no se marca como verificada; fuente no registrada: listings.pcisecuritystandards.org no figura en sources.json)",
+          "enlace": "https://listings.pcisecuritystandards.org/documents/Tokenization_Guidelines_Info_Supplement.pdf"
+        },
+        {
+          "marco": "OWASP Cryptographic Storage Cheat Sheet",
+          "clausula": "los valores que deben ser impredecibles (claves, IV, identificadores de sesión y tokens de restablecimiento) se generan con un generador de números pseudoaleatorios criptográficamente seguro. Cobertura parcial: no trata de tokens que sustituyen datos (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "el token se asigna al azar, no se calcula a partir del valor, y el mismo valor y propósito recuperan el mismo token",
+      "riesgo_laxo": "Un token derivado permite a quien tenga un valor candidato comprobar si existe y reconstruir los demás.",
+      "riesgo_estricto": "Un token solo aleatorio exige la bóveda para cada consulta y no sirve sin ella."
+    },
+    {
+      "nombre": "Permiso de destokenización por finalidad",
+      "valor": "finalidad obligatoria",
+      "componente": "Servicio de tokenización",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PT-3: restringir el tratamiento de la información personal a lo compatible con los propósitos identificados. Cobertura parcial: trata del tratamiento y no de permisos por solicitud (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico. Cobertura parcial: no menciona finalidades (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "cada solicitud de destokenización lleva una finalidad y solo se acepta si el permiso incluye esa finalidad",
+      "riesgo_laxo": "Un permiso amplio sirve para recuperar valores con cualquier fin.",
+      "riesgo_estricto": "Muchas finalidades multiplican los permisos que mantener."
+    },
+    {
+      "nombre": "Límite de destokenizaciones por identidad",
+      "valor": "20 por hora (laboratorio)",
+      "componente": "Servicio de tokenización",
+      "fundamento": [
+        {
+          "marco": "PCI SSC, PCI DSS Tokenization Guidelines (Information Supplement, agosto de 2011)",
+          "clausula": "apartado 2.3.3: el monitoreo debería ser suficiente para detectar y alertar sobre solicitudes de token a valor o de valor a token anómalas, y algunos sistemas pueden limitar o rechazar peticiones anormales para reducir la exposición. Cobertura parcial: no fija un número (lectura propia del PDF el 2026-12-26; norma de pago, no se marca como verificada; fuente no registrada: listings.pcisecuritystandards.org no figura en sources.json)",
+          "enlace": "https://listings.pcisecuritystandards.org/documents/Tokenization_Guidelines_Info_Supplement.pdf"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-6: revisar y analizar los registros de auditoría para detectar actividad inadecuada o inusual y reportar los hallazgos. Cobertura parcial: trata de revisión, no de un tope (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "un tope de destokenizaciones por identidad y por hora, con alerta al superarlo",
+      "riesgo_laxo": "Una identidad con permiso exfiltra todo el catálogo sin que nada lo frene.",
+      "riesgo_estricto": "Un tope bajo rechaza procesos legítimos por lote."
+    },
+    {
+      "nombre": "Administración separada de la destokenización",
+      "valor": "roles separados",
+      "componente": "Servicio de tokenización",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: la guía dice que la separación de funciones reduce el riesgo de actividad maliciosa sin colusión. Cobertura parcial: no menciona permisos de destokenización (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "quien asigna los permisos de destokenización no puede recibirlos",
+      "riesgo_laxo": "Un administrador se da el permiso y recupera valores sin que nadie más intervenga.",
+      "riesgo_estricto": "Separar roles retrasa una asignación urgente si falta quien administre."
+    },
+    {
+      "nombre": "Identidad autenticada del solicitante",
+      "valor": "autenticada y autorizada",
+      "componente": "Servicio de tokenización",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-9: identificar y autenticar de forma única a los servicios y aplicaciones antes de establecer comunicaciones con ellos; la guía incluye aplicaciones que consultan bases de datos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Authorization Cheat Sheet",
+          "clausula": "negar por defecto y validar el permiso en cada petición, venga de donde venga (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "quien pide tokenizar o destokenizar se autentica y está autorizado para esa operación",
+      "riesgo_laxo": "Una aplicación ajena tokeniza o destokeniza como si fuera la autorizada.",
+      "riesgo_estricto": "La autenticación de cada aplicación suma credenciales que rotar."
+    },
+    {
+      "nombre": "Clave de la bóveda separada",
+      "valor": "separada de la bóveda",
+      "componente": "Servicio de tokenización",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-12: establecer y gestionar las claves según los requisitos de la organización. Cobertura parcial: no dice dónde se guarda la clave de una bóveda (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Cryptographic Storage Cheat Sheet",
+          "clausula": "las claves de cifrado se guardan, si es posible, en un lugar distinto del de los datos cifrados, y la clave que cifra a otra clave (KEK) se guarda separada de la clave de datos y es al menos tan fuerte como ella (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "la clave que cifra la bóveda se guarda fuera de ella y quien lee la bóveda no obtiene la clave",
+      "riesgo_laxo": "Quien copia la bóveda descifra todas las asociaciones.",
+      "riesgo_estricto": "Una clave aparte exige otro sistema que operar y respaldar."
+    },
+    {
+      "nombre": "Canal cifrado y autenticado",
+      "valor": "cifrado y autenticado",
+      "componente": "Servicio de tokenización",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-8: proteger la confidencialidad y la integridad de la información transmitida; la guía dice que la protección lógica se logra con cifrado. Cobertura parcial: no nombra un protocolo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "el valor y la respuesta viajan solo por un canal cifrado y autenticado",
+      "riesgo_laxo": "Un atacante en la red lee valores originales y tokens.",
+      "riesgo_estricto": "Cifrar cada salto añade certificados que gestionar."
+    },
+    {
+      "nombre": "Valor original solo a destinos aprobados",
+      "valor": "solo destinos aprobados",
+      "componente": "Servicio de tokenización",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-4: hacer cumplir las autorizaciones aprobadas para controlar el flujo de información dentro del sistema y entre sistemas conectados; la guía lo distingue de quién accede a la información. Cobertura parcial: no habla de tokenización (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "el valor original solo se entrega a destinos de una lista aprobada",
+      "riesgo_laxo": "El valor recuperado llega a un sistema que no debía tenerlo.",
+      "riesgo_estricto": "Una lista cerrada de destinos exige actualizarla con cada sistema nuevo."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "solo el código de motivo",
+      "componente": "Servicio de tokenización",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir sin revelar información explotable, y mostrarlos solo a quien defina la organización. Cobertura parcial: trata de errores de sistemas y no de respuestas de un servicio de tokenización (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "el origen recibe el identificador, la decisión y un código de motivo; el detalle queda solo en el registro",
+      "riesgo_laxo": "La respuesta indica si falló la identidad, el propósito o la finalidad y ayuda a probar combinaciones.",
+      "riesgo_estricto": "Un mensaje demasiado genérico dificulta corregir una llamada; se compensa con un código de motivo documentado."
+    },
+    {
+      "nombre": "Campos del evento de destokenización",
+      "valor": "nueve campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: el registro establece qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados. Cobertura parcial: no fija nueve campos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría con el contenido definido en AU-3 para los tipos de evento definidos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "cada decisión deja un evento con marca de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación, finalidad y referencia opaca del token",
+      "riesgo_laxo": "Sin esos campos no se puede reconstruir quién destokenizó qué ni para qué.",
+      "riesgo_estricto": "Más campos exigen más cuidado para no registrar valores sensibles."
+    },
+    {
+      "nombre": "Token distinguible del valor",
+      "valor": "distinguible",
+      "componente": "Servicio de tokenización",
+      "fundamento": [
+        {
+          "marco": "PCI SSC, PCI DSS Tokenization Guidelines (Information Supplement, agosto de 2011)",
+          "clausula": "apartado 2.3.4: la solución debería incluir un mecanismo para distinguir los tokens de los valores reales, porque sin él se puede no notar que la tokenización no funciona, o confundir un valor con un token y dejarlo sin protección; algunos tokens imitan el formato del original y pueden requerir una herramienta para verificarlos (lectura propia del PDF el 2026-12-26; norma de pago, no se marca como verificada; fuente no registrada: listings.pcisecuritystandards.org no figura en sources.json)",
+          "enlace": "https://listings.pcisecuritystandards.org/documents/Tokenization_Guidelines_Info_Supplement.pdf"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V15",
+      "recomendado": "el servicio puede decir si un valor es un token y los tokens llevan un rasgo que los distingue de los valores originales",
+      "riesgo_laxo": "Valores originales circulan por sistemas que creen tener solo tokens.",
+      "riesgo_estricto": "Un token con rasgo visible revela que el dato está tokenizado; los formatos que imitan el original piden herramienta de verificación."
     }
   ]
 }

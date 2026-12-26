@@ -5,7 +5,7 @@
   "capability": "Cifrado",
   "source": {
     "url": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-38D, 800-57 Parte 1 Rev. 5 y 800-88 Rev. 1 y las hojas de OWASP con su texto; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
   "flows": [
@@ -21,7 +21,32 @@
         "operation": "generate-data-key"
       },
       "validate_at": "KMS y biblioteca AEAD",
-      "validation": "KMS valida identidad y propósito; aplicación usa nonce único y AAD coherente"
+      "validation": "El servicio de claves valida identidad y propósito; la aplicación usa un nonce único y datos asociados coherentes."
+    },
+    {
+      "id": "F05",
+      "from": "Aplicación",
+      "to": "Biblioteca AEAD",
+      "interface": "Cifrado local",
+      "example": {
+        "plaintext": "<synthetic>",
+        "DEK": "<ephemeral, runtime only>",
+        "nonce": "unique-example"
+      },
+      "validate_at": "Biblioteca AEAD",
+      "validation": "Nonce único por mensaje; la clave de datos en claro no se escribe en disco ni en registros"
+    },
+    {
+      "id": "F06",
+      "from": "KMS y biblioteca AEAD",
+      "to": "Clave maestra KEK",
+      "interface": "Operación de KMS",
+      "example": {
+        "DEK": "<ephemeral, runtime only>",
+        "contexto": "dataset-a"
+      },
+      "validate_at": "Clave maestra KEK",
+      "validation": "La clave maestra no se exporta; envolver y desenvolver ocurren dentro del servicio"
     },
     {
       "id": "F02",
@@ -36,33 +61,78 @@
         "key_ref": "k-01"
       },
       "validate_at": "Almacenamiento",
-      "validation": "Consumidor verifica autenticidad AEAD antes de usar plaintext; no persiste DEK en claro"
+      "validation": "El consumidor verifica la autenticidad antes de usar el dato en claro y no persiste la clave de datos en claro."
+    },
+    {
+      "id": "F07",
+      "from": "Almacenamiento",
+      "to": "Clave de datos cifrada",
+      "interface": "Almacenamiento",
+      "example": {
+        "dek_cifrada": "base64-example",
+        "ciphertext": "base64-example",
+        "contexto": "dataset-a"
+      },
+      "validate_at": "Clave de datos cifrada",
+      "validation": "Nunca se guarda la clave en claro; la clave envuelta lleva el contexto del objeto"
+    },
+    {
+      "id": "F08",
+      "from": "Aplicación",
+      "to": "KMS y biblioteca AEAD",
+      "interface": "API criptográfica autenticada",
+      "example": {
+        "key_ref": "k-01",
+        "context": "dataset-a",
+        "encrypted_dek": "base64-example",
+        "operation": "unwrap-data-key"
+      },
+      "validate_at": "KMS y biblioteca AEAD",
+      "validation": "El servicio devuelve la clave de datos solo si identidad, propósito y contexto coinciden con los de la clave envuelta."
     },
     {
       "id": "F03",
       "from": "KMS y biblioteca AEAD",
       "to": "Aplicación",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
         "decision": "allow-or-deny",
         "reason_code": "policy-result"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Aplicación",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "KMS y biblioteca AEAD",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
         "actor_ref": "synthetic-role",
         "decision": "deny",
-        "policy_version": "example-v1"
+        "policy_version": "example-v1",
+        "operation": "unwrap-data-key",
+        "key_ref": "k-01"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F09",
+      "from": "Administrador de claves",
+      "to": "KMS y biblioteca AEAD",
+      "interface": "Consola o API de administración de claves",
+      "example": {
+        "key_ref": "k-01",
+        "action": "schedule-destroy",
+        "approver_ref": "synthetic-admin-role",
+        "wait_days": 7
+      },
+      "validate_at": "KMS y biblioteca AEAD",
+      "validation": "Solo el rol administrador rota o destruye; no descifra datos; la destrucción espera un plazo."
     }
   ],
   "configuration": {
@@ -71,26 +141,101 @@
     "parameters": {
       "algorithm": "AES-GCM-example",
       "nonce": "unique-per-key",
+      "key_scope": "per-purpose",
+      "master_key_export": "deny",
+      "rotation_days": 365,
       "key_material_logging": "deny"
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Modificar un byte del dato cifrado de laboratorio y descifrar",
+      "expected": "El descifrado falla (422) con el motivo autenticacion_fallida y no devuelve el dato; el original se descifra (200)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Alterar ciphertext o AAD en copia sintética",
-      "expected": "Descifrado falla autenticación; no devolver plaintext",
+      "stimulus": "Cifrar dos datos con la misma clave y llegar al tope de usos de la clave",
+      "expected": "Los dos nonces son distintos y al llegar al tope se rechaza (409) con el motivo limite_de_usos",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Pedir una clave de datos para otro propósito que el de la clave",
+      "expected": "Se rechaza (403) con el motivo proposito_distinto; el propósito correcto se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Cifrar y desenvolver con una clave de laboratorio y buscar la clave de datos y la clave maestra en los eventos",
+      "expected": "Ni la clave de datos ni la clave maestra aparecen en los eventos",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Enviar una credencial, un token y un contenido de sesión sintéticos en dos operaciones rechazadas y revisar los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Pedir claves de datos para dos objetos distintos con la misma clave maestra",
+      "expected": "Cada objeto recibe una clave de datos distinta",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Pedir al servicio la exportación de la clave maestra",
+      "expected": "Se rechaza (403) con el motivo exportacion_denegada y la clave maestra no aparece en la respuesta",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Cifrar un dato y revisar lo que la biblioteca dejó en disco, en la caché y en los eventos",
+      "expected": "La clave de datos en claro no está en el disco, en la caché ni en los eventos",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Desenvolver la clave de datos de un objeto con el contexto de otro y con el suyo",
+      "expected": "Con el contexto de otro objeto se rechaza (403) con el motivo contexto_distinto; con el propio se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Pedir y desenvolver una clave de datos con una identidad autorizada y con una que no lo está",
+      "expected": "La identidad no autorizada recibe un rechazo (403) con el motivo sin_autorizacion; la autorizada se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Pedir una clave de datos a los 400 días de la clave maestra, rotarla y desenvolver una clave envuelta antes de la rotación",
+      "expected": "Sin rotar se rechaza (409) con el motivo rotar_clave; tras rotar se acepta (200) y la clave envuelta anterior sigue desenvolviéndose",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Rotar la clave con el rol administrador, con la aplicación, y desenvolver una clave de datos con el administrador",
+      "expected": "La aplicación no puede rotar (403) y el administrador no puede desenvolver (403) con el motivo rol_no_permitido; el administrador rota (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Pedir destruir la clave maestra, desenvolver a los 3 días, cancelar, programar de nuevo y desenvolver a los 8 y a los 10 días",
+      "expected": "Durante la espera (a los 3 y a los 8 días) la clave sigue desenvolviendo (200) y la destrucción se puede cancelar; a los 10 días la clave se destruye y desenvolver da 410 con el motivo clave_destruida",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Provocar un rechazo y comparar la respuesta con el evento",
+      "expected": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Rechazar una llamada, aceptar otra y leer los dos eventos",
+      "expected": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación y referencia de la clave",
       "status": "not_run"
     }
   ]

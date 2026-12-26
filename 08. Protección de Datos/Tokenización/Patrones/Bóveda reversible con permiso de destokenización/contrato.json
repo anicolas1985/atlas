@@ -5,7 +5,7 @@
   "capability": "Tokenización",
   "source": {
     "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; hojas de OWASP y suplemento PCI DSS Tokenization Guidelines (agosto de 2011) leídos en su texto, este último sin marcarse como verificado; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
   "flows": [
@@ -13,53 +13,120 @@
       "id": "F01",
       "from": "Aplicación originadora",
       "to": "Servicio de tokenización",
-      "interface": "HTTPS API autenticada",
+      "interface": "API autenticada",
       "example": {
-        "value": "synthetic-id-123",
-        "context": "purpose-a",
+        "value": "<synthetic>",
+        "context": "reportes",
         "request_id": "R-01"
       },
       "validate_at": "Servicio de tokenización",
-      "validation": "Bóveda verifica identidad, propósito y alcance; cifra asociación bajo clave controlada"
+      "validation": "El servicio autentica a quien llama y exige un canal cifrado; la bóveda verifica identidad, propósito y alcance, y cifra la asociación bajo una clave controlada."
+    },
+    {
+      "id": "F05",
+      "from": "Servicio de tokenización",
+      "to": "Bóveda de valores originales",
+      "interface": "Almacenamiento seguro",
+      "example": {
+        "valor cifrado": "base64-example",
+        "token": "tok_example"
+      },
+      "validate_at": "Bóveda de valores originales",
+      "validation": "La bóveda está aislada y cifrada; solo el servicio la lee."
+    },
+    {
+      "id": "F07",
+      "from": "Servicio de tokenización",
+      "to": "Clave de la bóveda",
+      "interface": "Operación de clave",
+      "example": {
+        "key_ref": "vault-key-01",
+        "operación": "encrypt-record"
+      },
+      "validate_at": "Clave de la bóveda",
+      "validation": "La clave de la bóveda se guarda fuera de ella y el servicio la usa sin exportarla."
     },
     {
       "id": "F02",
       "from": "Servicio de tokenización",
       "to": "Consumidor de token",
-      "interface": "HTTPS respuesta de token",
+      "interface": "Respuesta de token",
       "example": {
-        "token": "tok-example-01",
-        "context": "purpose-a",
-        "reversible": "true"
+        "token": "tok_example",
+        "context": "reportes",
+        "reversible": true
       },
       "validate_at": "Consumidor de token",
-      "validation": "Consumidor solo recibe token; destokenización requiere autorización distinta"
+      "validation": "El consumidor solo recibe el token; destokenizar requiere otra autorización."
+    },
+    {
+      "id": "F06",
+      "from": "Consumidor de token",
+      "to": "Permiso de destokenización",
+      "interface": "Solicitud de destokenización",
+      "example": {
+        "token": "tok_example",
+        "finalidad": "reclamo"
+      },
+      "validate_at": "Permiso de destokenización",
+      "validation": "Solo roles con permiso y finalidad; el número de solicitudes por identidad tiene un tope."
+    },
+    {
+      "id": "F09",
+      "from": "Servicio de tokenización",
+      "to": "Solicitante autorizado",
+      "interface": "Respuesta de destokenización",
+      "example": {
+        "valor original": "<synthetic>",
+        "finalidad": "reclamo",
+        "destino": "dst-a"
+      },
+      "validate_at": "Solicitante autorizado",
+      "validation": "El valor original solo se entrega a un destino aprobado y por un canal cifrado."
+    },
+    {
+      "id": "F08",
+      "from": "Administrador de permisos",
+      "to": "Servicio de tokenización",
+      "interface": "Consola o API de administración de permisos",
+      "example": {
+        "objetivo": "synthetic-service",
+        "finalidad": "reclamo",
+        "approver_ref": "synthetic-admin-2"
+      },
+      "validate_at": "Servicio de tokenización",
+      "validation": "Quien asigna permisos no puede recibirlos para sí; cada asignación queda en el registro."
     },
     {
       "id": "F03",
       "from": "Servicio de tokenización",
       "to": "Aplicación originadora",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "decisión": "deny",
+        "reason_code": "rol_no_permitido"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Aplicación originadora",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Servicio de tokenización",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
         "actor_ref": "synthetic-role",
-        "decision": "deny",
-        "policy_version": "example-v1"
+        "decisión": "deny",
+        "versión de política": "example-v1",
+        "operation": "detokenize",
+        "purpose_ref": "reclamo",
+        "token_ref": "ref-01"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización; no recibe valores originales."
     }
   ],
   "configuration": {
@@ -68,26 +135,101 @@
     "parameters": {
       "detokenize_role": "separate",
       "token_scope": "purpose-defined",
-      "mapping_access": "restricted"
+      "mapping_access": "restricted",
+      "detokenize_purpose": "required",
+      "detokenize_rate_per_hour": 20,
+      "vault_key": "separate-from-vault"
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Pedir el valor original con un consumidor sin el permiso de destokenización y con el rol autorizado",
+      "expected": "El consumidor recibe un rechazo (403) con el motivo rol_no_permitido; el rol autorizado recupera el valor (200)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Consumidor sin permiso solicita valor original",
-      "expected": "Denegar sin devolver asociación",
+      "stimulus": "Usar un token con el propósito con el que se emitió y con otro propósito",
+      "expected": "Con otro propósito se rechaza (403) con el motivo proposito_distinto; con el propio se acepta (200)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Intentar leer la bóveda con una cuenta de aplicación, con una de consumidor y con la cuenta del servicio",
+      "expected": "Las cuentas de aplicación y de consumidor reciben un rechazo (403) con el motivo acceso_denegado; la del servicio lee (200) y ve solo cifrado",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Provocar rechazos con una credencial, un token de acceso, un contenido de sesión y un valor sensible sintéticos y revisar los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens de acceso, contenido de sesión ni el valor sensible",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Tokenizar el mismo valor dos veces con el mismo propósito y una vez con otro, y comparar con un resumen del valor",
+      "expected": "El mismo valor y propósito dan el mismo token; otro propósito da otro token; ningún token es un resumen del valor",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Destokenizar con una finalidad incluida en el permiso y con otra que no lo está",
+      "expected": "La finalidad no incluida se rechaza (403) con el motivo finalidad_no_permitida; la incluida recupera el valor (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Destokenizar 21 tokens en una misma hora con una identidad autorizada",
+      "expected": "Las primeras 20 se aceptan (200); la 21 se rechaza (429) con el motivo limite_excedido",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Asignar con el administrador el permiso de destokenizar a sí mismo y a la identidad autorizada",
+      "expected": "A sí mismo se rechaza (403) con el motivo rol_no_permitido; a la identidad autorizada se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Tokenizar con una credencial que no es la de la identidad y con la suya",
+      "expected": "La credencial ajena recibe un rechazo (401) con el motivo identidad_no_autenticada; la propia se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Leer la bóveda con la cuenta del servicio y buscar en ella la clave y el valor original",
+      "expected": "Ni la clave ni el valor original aparecen en lo que se lee de la bóveda",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Tokenizar el valor por un canal en claro y por uno cifrado",
+      "expected": "El canal en claro se rechaza (426) con el motivo canal_no_protegido; el cifrado se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Destokenizar con una identidad autorizada hacia un destino aprobado y hacia otro que no lo está",
+      "expected": "El destino no aprobado se rechaza (403) con el motivo destino_no_aprobado; el aprobado recibe el valor (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Provocar un rechazo y comparar la respuesta con el evento",
+      "expected": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Tokenizar, destokenizar y destokenizar con una finalidad no permitida, y leer los eventos",
+      "expected": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación, finalidad y referencia opaca del token; la referencia no es el token",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Preguntar al servicio si un token y un valor original sintéticos son tokens",
+      "expected": "El token se reconoce como token y el valor original no",
       "status": "not_run"
     }
   ]

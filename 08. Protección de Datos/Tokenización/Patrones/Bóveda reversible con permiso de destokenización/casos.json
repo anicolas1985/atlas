@@ -6,65 +6,256 @@
     {
       "id": "V01",
       "titulo": "Consumidor sin permiso",
-      "preparacion": "Pedir el valor original sin permiso",
-      "criterio": "Se rechaza",
+      "preparacion": "Pedir el valor original con un consumidor sin el permiso de destokenización y con el rol autorizado",
+      "criterio": "El consumidor recibe un rechazo (403) con el motivo rol_no_permitido; el rol autorizado recupera el valor (200)",
       "evidencia": "Registro del servicio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Rol de destokenización separado"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Con un consumidor de laboratorio sin permiso, pedir el valor original.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Parte simulada: la separación de roles; queda manual: quién ocupa cada rol y el servicio de tokenización real."
       ]
     },
     {
       "id": "V02",
       "titulo": "Otro propósito",
-      "preparacion": "Usar un token fuera de su propósito",
-      "criterio": "Se rechaza",
+      "preparacion": "Usar un token con el propósito con el que se emitió y con otro propósito",
+      "criterio": "Con otro propósito se rechaza (403) con el motivo proposito_distinto; con el propio se acepta (200)",
       "evidencia": "Registro del servicio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Alcance del token por propósito"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Usar un token de laboratorio en un contexto distinto al emitido.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Parte simulada: el propósito guardado con el token; queda manual: cómo valida cada sistema consumidor el propósito."
       ]
     },
     {
       "id": "V03",
       "titulo": "Acceso a la bóveda",
-      "preparacion": "Intentar leer la bóveda con una cuenta de aplicación",
-      "criterio": "Se rechaza",
+      "preparacion": "Intentar leer la bóveda con una cuenta de aplicación, con una de consumidor y con la cuenta del servicio",
+      "criterio": "Las cuentas de aplicación y de consumidor reciben un rechazo (403) con el motivo acceso_denegado; la del servicio lee (200) y ve solo cifrado",
       "evidencia": "Registro de la bóveda",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Acceso a la bóveda restringido"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Intentar leer la bóveda con una cuenta de laboratorio de aplicación.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Parte simulada: el permiso de lectura; queda manual: los permisos reales de la base de datos y las copias de respaldo."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Provocar rechazos con una credencial, un token de acceso, un contenido de sesión y un valor sensible sintéticos y revisar los eventos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens de acceso, contenido de sesión ni el valor sensible",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Buscar credenciales, tokens y valores sensibles en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real, sus copias y los registros de la base de datos."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Token derivado del valor",
+      "preparacion": "Tokenizar el mismo valor dos veces con el mismo propósito y una vez con otro, y comparar con un resumen del valor",
+      "criterio": "El mismo valor y propósito dan el mismo token; otro propósito da otro token; ningún token es un resumen del valor",
+      "evidencia": "Respuestas del servicio",
+      "modo": "parcial",
+      "parametros": [
+        "Token no derivable del valor"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Tokenizar un valor sintético dos veces y con otro propósito; calcular un resumen del valor y compararlo.",
+        "Esperado: sin relación calculable.",
+        "Parte simulada: la asignación al azar con búsqueda en la bóveda; queda manual: la calidad del generador aleatorio real."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Finalidad no permitida",
+      "preparacion": "Destokenizar con una finalidad incluida en el permiso y con otra que no lo está",
+      "criterio": "La finalidad no incluida se rechaza (403) con el motivo finalidad_no_permitida; la incluida recupera el valor (200)",
+      "evidencia": "Registro del servicio",
+      "modo": "parcial",
+      "parametros": [
+        "Permiso de destokenización por finalidad"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir el valor original con una finalidad que el permiso no incluye.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la finalidad en el permiso; queda manual: quién define las finalidades."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Destokenización masiva",
+      "preparacion": "Destokenizar 21 tokens en una misma hora con una identidad autorizada",
+      "criterio": "Las primeras 20 se aceptan (200); la 21 se rechaza (429) con el motivo limite_excedido",
+      "evidencia": "Registro del servicio",
+      "modo": "parcial",
+      "parametros": [
+        "Límite de destokenizaciones por identidad"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Destokenizar en una hora más veces que el tope con una identidad de laboratorio.",
+        "Esperado: se rechaza al pasar el tope y se alerta.",
+        "Parte simulada: el contador por identidad y hora; queda manual: la alerta y su revisión por personas."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Administrador que se da el permiso",
+      "preparacion": "Asignar con el administrador el permiso de destokenizar a sí mismo y a la identidad autorizada",
+      "criterio": "A sí mismo se rechaza (403) con el motivo rol_no_permitido; a la identidad autorizada se acepta (200)",
+      "evidencia": "Registro del servicio",
+      "modo": "parcial",
+      "parametros": [
+        "Administración separada de la destokenización"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con un administrador de laboratorio, asignarse el permiso de destokenizar.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la regla de separación; queda manual: quién ocupa cada rol."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Solicitante suplantado",
+      "preparacion": "Tokenizar con una credencial que no es la de la identidad y con la suya",
+      "criterio": "La credencial ajena recibe un rechazo (401) con el motivo identidad_no_autenticada; la propia se acepta (200)",
+      "evidencia": "Registro del servicio",
+      "modo": "parcial",
+      "parametros": [
+        "Identidad autenticada del solicitante"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Tokenizar un valor sintético con la credencial efímera de otra identidad.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la comprobación de la credencial; queda manual: la autenticación real de las aplicaciones (dominio 04)."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Clave junto a la bóveda",
+      "preparacion": "Leer la bóveda con la cuenta del servicio y buscar en ella la clave y el valor original",
+      "criterio": "Ni la clave ni el valor original aparecen en lo que se lee de la bóveda",
+      "evidencia": "Lectura de la bóveda",
+      "modo": "parcial",
+      "parametros": [
+        "Clave de la bóveda separada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer una copia de la bóveda de laboratorio y buscar en ella la clave que la cifra.",
+        "Esperado: no está.",
+        "Parte simulada: la clave en un componente aparte; queda manual: el sistema real de claves y las copias de respaldo de ambos."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Canal sin protección",
+      "preparacion": "Tokenizar el valor por un canal en claro y por uno cifrado",
+      "criterio": "El canal en claro se rechaza (426) con el motivo canal_no_protegido; el cifrado se acepta (200)",
+      "evidencia": "Registro del servicio",
+      "modo": "parcial",
+      "parametros": [
+        "Canal cifrado y autenticado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar tokenizar un valor sintético por un canal sin cifrar.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el indicador de canal; queda manual: la versión y la configuración reales de TLS."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Destino no aprobado",
+      "preparacion": "Destokenizar con una identidad autorizada hacia un destino aprobado y hacia otro que no lo está",
+      "criterio": "El destino no aprobado se rechaza (403) con el motivo destino_no_aprobado; el aprobado recibe el valor (200)",
+      "evidencia": "Registro del servicio",
+      "modo": "parcial",
+      "parametros": [
+        "Valor original solo a destinos aprobados"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir el valor original hacia un destino fuera de la lista.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la lista de destinos; queda manual: la red real y las rutas hacia cada destino."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Respuesta con detalle",
+      "preparacion": "Provocar un rechazo y comparar la respuesta con el evento",
+      "criterio": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "evidencia": "Respuesta del sistema y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo y leer el cuerpo de la respuesta.",
+        "Esperado: sin detalle del motivo.",
+        "Parte simulada: el cuerpo de la respuesta; queda manual: los mensajes de error reales del servicio."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Evento incompleto",
+      "preparacion": "Tokenizar, destokenizar y destokenizar con una finalidad no permitida, y leer los eventos",
+      "criterio": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación, finalidad y referencia opaca del token; la referencia no es el token",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de destokenización"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer el evento de una tokenización, el de una destokenización y el de un rechazo.",
+        "Esperado: los nueve campos, sin el token ni el valor.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real y su integridad."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Valor confundido con token",
+      "preparacion": "Preguntar al servicio si un token y un valor original sintéticos son tokens",
+      "criterio": "El token se reconoce como token y el valor original no",
+      "evidencia": "Respuesta del servicio",
+      "modo": "parcial",
+      "parametros": [
+        "Token distinguible del valor"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir al servicio que clasifique un token y un valor original de laboratorio.",
+        "Esperado: los distingue.",
+        "Parte simulada: el rasgo distintivo; queda manual: la herramienta de verificación para formatos que imitan al original."
       ]
     }
   ]

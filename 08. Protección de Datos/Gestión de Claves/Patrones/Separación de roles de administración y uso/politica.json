@@ -22,6 +22,82 @@
       "fuente": "SC-12"
     },
     {
+      "descripcion": "Plazo de rotación dentro del tope de las pruebas",
+      "ruta": "keys.rotation_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        730
+      ]
+    },
+    {
+      "descripcion": "Clave no exportable",
+      "ruta": "keys.key_export",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "SC-12"
+    },
+    {
+      "descripcion": "Identidad individual del administrador",
+      "ruta": "keys.admin_auth",
+      "operador": "eq",
+      "valor": "individual-strong",
+      "fuente": "IA-2"
+    },
+    {
+      "descripcion": "Identidad autenticada del consumidor",
+      "ruta": "keys.consumer_auth",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "AC-3"
+    },
+    {
+      "descripcion": "Aprobación por una segunda persona",
+      "ruta": "keys.policy_change_approval",
+      "operador": "eq",
+      "valor": "second-person"
+    },
+    {
+      "descripcion": "Revisión periódica de asignaciones",
+      "ruta": "keys.role_review_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        365
+      ]
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "Campos del evento de clave",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "operation",
+        "key_ref",
+        "role_class"
+      ],
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "Registro fuera del control del administrador",
+      "ruta": "audit.admin_write_access",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "AU-9"
+    },
+    {
       "descripcion": "El registro excluye credenciales y tokens",
       "ruta": "audit.exclude",
       "operador": "contiene_todos",
