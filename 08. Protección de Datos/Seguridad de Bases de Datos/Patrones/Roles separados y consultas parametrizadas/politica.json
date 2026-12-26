@@ -21,12 +21,72 @@
       "fuente": "SI-10"
     },
     {
-      "descripcion": "El registro excluye credenciales y tokens",
+      "descripcion": "Rol de escritura sin cambios de esquema",
+      "ruta": "database.writer_ddl",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Rol de lectura limitado a sus tablas",
+      "ruta": "database.reader_scope",
+      "operador": "eq",
+      "valor": "needed-tables-only",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Credencial propia por servicio y rol",
+      "ruta": "database.credentials",
+      "operador": "eq",
+      "valor": "per-service-role",
+      "fuente": "IA-5"
+    },
+    {
+      "descripcion": "Cambios de esquema aprobados",
+      "ruta": "database.schema_change_approval",
+      "operador": "eq",
+      "valor": "second-person",
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "Identificadores dinámicos por lista permitida",
+      "ruta": "database.dynamic_identifiers",
+      "operador": "eq",
+      "valor": "allowlist",
+      "fuente": "SI-10"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "Campos del evento de consulta",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "operation",
+        "db_role",
+        "query_ref"
+      ],
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "El registro excluye credenciales, tokens y valores sensibles",
       "ruta": "audit.exclude",
       "operador": "contiene_todos",
       "valor": [
         "credentials",
-        "tokens"
+        "tokens",
+        "sensitive_values"
       ]
     },
     {

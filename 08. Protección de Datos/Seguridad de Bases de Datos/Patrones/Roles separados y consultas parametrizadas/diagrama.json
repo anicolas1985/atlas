@@ -1,7 +1,7 @@
 {
   "historia": {
     "problema": "El servicio de reportes usa la misma cuenta que el de escritura y puede modificar cualquier tabla. Una falla en una consulta permite ejecutar un `UPDATE` que nadie esperaba: un lector se convierte en escritor. La conexión además no verifica el certificado del servidor.",
-    "idea": "Cada función tiene su rol: el de lectura no puede escribir. La aplicación valida tenant y objeto antes de consultar y usa sentencias preparadas. La conexión usa TLS con verificación del servidor, y la auditoría registra lo necesario sin datos sensibles."
+    "idea": "Cada función tiene su rol y su propia credencial: el de lectura no puede escribir ni leer tablas ajenas, el de escritura no cambia el esquema y solo el de administración lo hace, con aprobación. La aplicación valida tenant y objeto antes de consultar (patrón de autorización, dominio 04), usa sentencias preparadas y elige los identificadores dinámicos de una lista permitida. La conexión usa TLS con verificación del servidor, y la auditoría registra lo necesario sin valores ni datos sensibles."
   },
   "etapas": [
     {
@@ -12,6 +12,22 @@
         {
           "nombre": "Rol de lectura sin escritura",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Rol de escritura sin cambios de esquema",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Rol de lectura limitado a sus tablas",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Credencial propia por servicio y rol",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Cambios de esquema aprobados",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
@@ -23,6 +39,10 @@
         {
           "nombre": "Consultas parametrizadas",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Identificadores dinámicos por lista permitida",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
@@ -45,6 +65,14 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de consulta",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v10"
         }
       ]
     }
@@ -68,11 +96,39 @@
         {
           "nombre": "La auditoría guarda datos sensibles",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "El rol de escritura puede cambiar el esquema",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "El rol de lectura lee tablas ajenas a su función",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Una credencial compartida entre servicios",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Una migración sin aprobar cambia la estructura",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Un identificador elegido por el usuario altera la consulta",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "La respuesta revela por qué falló la validación",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "No se puede demostrar qué decisión se tomó",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; las hojas de OWASP con su texto)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · AC-6",
@@ -92,6 +148,30 @@
         },
         {
           "nombre": "NIST SP 800-53 Rev.5 · SI-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

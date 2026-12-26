@@ -18,16 +18,21 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Control de roles SQL<br/>rol, esquema, parámetros"
+          "nombre": "🛡 Control de roles SQL<br/>rol, esquema, parámetros"
         },
         {
           "id": "RLE",
-          "nombre": "👁️ Rol de lectura<br/>solo SELECT",
+          "nombre": "👁 Rol de lectura<br/>solo SELECT",
+          "forma": "decision"
+        },
+        {
+          "id": "RWR",
+          "nombre": "✍ Rol de escritura<br/>INSERT, UPDATE, DELETE sin DDL",
           "forma": "decision"
         },
         {
           "id": "RDM",
-          "nombre": "🧑‍🔧 Rol de administración<br/>DDL",
+          "nombre": "🧑🔧 Rol de administración<br/>DDL",
           "forma": "actor"
         }
       ]
@@ -39,7 +44,7 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Base de datos<br/>limita lo que ve",
+          "nombre": "⚙ Base de datos<br/>limita lo que ve",
           "forma": "datos"
         }
       ]
@@ -51,7 +56,7 @@
       "nodos": [
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -67,7 +72,7 @@
       "interfaz": "Conexión TLS autenticada y sentencia preparada",
       "campos": "db_role, operation, tenant_id, resource_id",
       "clasificacion": "🔒 interno",
-      "validacion": "La base valida rol y esquema; la aplicación valida tenant y objeto antes de consultar.",
+      "validacion": "La base valida rol y esquema; la aplicación valida tenant y objeto antes de consultar (patrón de autorización, dominio 04) y los identificadores dinámicos salen de una lista permitida.",
       "stride": [
         {
           "categoria": "E",
@@ -86,6 +91,24 @@
             "Consultas parametrizadas"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El rol de lectura lee tablas o columnas ajenas a su función",
+          "mitigacion": "Permisos de lectura solo sobre las tablas o vistas que la función necesita",
+          "parametros": [
+            "Rol de lectura limitado a sus tablas"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un nombre de columna o un orden elegido por el usuario altera la estructura de la consulta",
+          "mitigacion": "Los identificadores dinámicos se eligen de una lista permitida de valores fijos",
+          "parametros": [
+            "Identificadores dinámicos por lista permitida"
+          ],
+          "caso": "V09"
         }
       ],
       "confidencial": false
@@ -97,9 +120,43 @@
       "etiqueta": "autenticar con el rol de lectura",
       "vista": "con",
       "interfaz": "Autenticación de base",
-      "campos": "usuario, rol",
-      "validacion": "El rol no puede alterar datos ni esquema",
+      "campos": "usuario, rol, credencial",
       "clasificacion": "🔒 confidencial",
+      "validacion": "El rol no puede alterar datos ni esquema; su credencial es propia del servicio y no está en el código.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "La credencial del rol está en el código o la comparte otro servicio, y quien la obtiene se conecta como ese servicio",
+          "mitigacion": "Una credencial por servicio y rol, guardada fuera del código",
+          "parametros": [
+            "Credencial propia por servicio y rol"
+          ],
+          "caso": "V07"
+        }
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "RWR",
+      "etiqueta": "autenticar con el rol de escritura",
+      "vista": "con",
+      "interfaz": "Autenticación de base",
+      "campos": "usuario, rol, credencial",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El rol escribe solo en sus tablas y no puede cambiar el esquema ni los permisos.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "El rol de escritura puede cambiar el esquema o los permisos de la base",
+          "mitigacion": "Rol de escritura sin permisos de esquema",
+          "parametros": [
+            "Rol de escritura sin cambios de esquema"
+          ],
+          "caso": "V05"
+        }
+      ],
       "confidencial": true
     },
     {
@@ -142,9 +199,29 @@
       "vista": "adm",
       "interfaz": "Cambio de esquema",
       "campos": "migración, aprobación",
-      "validacion": "Solo el rol de administración con aprobación",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "validacion": "Solo el rol de administración, con la aprobación de una persona distinta de quien escribió la migración.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una migración sin aprobar cambia la estructura o los permisos de la base",
+          "mitigacion": "Cambios de esquema solo por el rol de administración y con aprobación",
+          "parametros": [
+            "Cambios de esquema aprobados"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "La aplicación se conecta con la credencial de administración y ejecuta cambios de esquema",
+          "mitigacion": "La credencial de administración solo la usa el servicio de migraciones",
+          "parametros": [
+            "Credencial propia por servicio y rol"
+          ],
+          "caso": "V07"
+        }
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
@@ -162,9 +239,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V10"
         }
       ],
       "confidencial": false
@@ -177,23 +254,23 @@
       "vista": "adm",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política, operation, db_role, query_ref",
       "clasificacion": "🔒 interno",
-      "validacion": "El registro valida identidad, integridad y minimización.",
+      "validacion": "El registro valida identidad, integridad y minimización; guarda una referencia de la consulta y no sus valores.",
       "stride": [
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión, con la operación, el rol de base y la referencia de la consulta",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de consulta"
           ],
-          "caso": "V04"
+          "caso": "V11"
         },
         {
           "categoria": "I",
           "amenaza": "El registro guarda credenciales o tokens",
-          "mitigacion": "Excluir credenciales y tokens",
+          "mitigacion": "Excluir credenciales, tokens y valores sensibles",
           "parametros": [
             "Datos excluidos del registro"
           ],
@@ -207,17 +284,17 @@
     {
       "id": "con",
       "titulo": "1. El servicio se conecta con su rol",
-      "texto": "El servicio de lectura usa una cuenta de solo lectura; nunca la de administración."
+      "texto": "El servicio de lectura usa una cuenta de solo lectura; nunca la de escritura ni la de administración, y cada rol tiene su propia credencial."
     },
     {
       "id": "con2",
       "titulo": "2. Cada consulta va parametrizada",
-      "texto": "La base ejecuta plantillas con parámetros y no acepta SQL construido por concatenación."
+      "texto": "La base ejecuta plantillas con parámetros y no acepta SQL construido por concatenación; la conexión verifica al servidor."
     },
     {
       "id": "adm",
       "titulo": "3. La administración queda aparte",
-      "texto": "Los cambios de esquema los hace otro rol, con otro ciclo de aprobación."
+      "texto": "Los cambios de esquema los hace otro rol, con otro ciclo de aprobación, y el registro no recibe valores."
     }
   ]
 }
