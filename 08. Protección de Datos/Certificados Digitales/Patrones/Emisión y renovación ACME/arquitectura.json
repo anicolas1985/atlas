@@ -17,13 +17,24 @@
       ]
     },
     {
+      "id": "ADM",
+      "nombre": "Administración de la política",
+      "tipo": "gobierno",
+      "nodos": [
+        {
+          "id": "ADN",
+          "nombre": "👤 Administrador de PKI<br/>cambia la política de emisión"
+        }
+      ]
+    },
+    {
       "id": "CA",
       "nombre": "Autoridad certificadora",
       "tipo": "identidad",
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ CA<br/>verifica control e identificador"
+          "nombre": "🛡 CA<br/>verifica control e identificador"
         },
         {
           "id": "CT",
@@ -39,17 +50,24 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Endpoint TLS<br/>instala y valida la cadena",
+          "nombre": "⚙ Endpoint TLS<br/>instala y valida la cadena",
           "forma": "datos"
         },
         {
           "id": "MON",
-          "nombre": "⏱️ Monitor de vencimiento",
+          "nombre": "⏱ Monitor de vencimiento",
           "forma": "decision"
-        },
+        }
+      ]
+    },
+    {
+      "id": "REG",
+      "nombre": "Registro",
+      "tipo": "observabilidad",
+      "nodos": [
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -63,9 +81,9 @@
       "etiqueta": "orden, desafío y solicitud",
       "vista": "ord",
       "interfaz": "HTTPS ACME con orden y desafío",
-      "campos": "identifier, order_ref, csr, challenge",
+      "campos": "identifier, order_ref, csr, challenge, firma de la cuenta, nonce",
       "clasificacion": "🔒 interno",
-      "validacion": "La CA verifica el control del identificador y la política de emisión; el cliente protege la clave privada.",
+      "validacion": "La CA verifica la firma de la cuenta y el nonce, el control del identificador y la política de emisión; el cliente protege la clave privada.",
       "stride": [
         {
           "categoria": "S",
@@ -84,6 +102,42 @@
             "Clave privada local protegida"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Una petición firmada se captura y se repite para actuar como la cuenta",
+          "mitigacion": "Firma de la cuenta y nonce de un solo uso en cada petición",
+          "parametros": [
+            "Petición firmada con nonce de un solo uso"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "La clave de la cuenta se usa también como clave del certificado y una debilidad del protocolo que usa el certificado compromete la cuenta",
+          "mitigacion": "Clave de cuenta distinta de la del certificado; la CA rechaza un CSR con la clave de la cuenta",
+          "parametros": [
+            "Clave de cuenta distinta de la del certificado"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Muchas órdenes y validaciones saturan la CA y las consultas que hace",
+          "mitigacion": "Límite de peticiones por cuenta",
+          "parametros": [
+            "Límite de peticiones por cuenta"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Se pide un certificado para un identificador que la organización no aprobó",
+          "mitigacion": "Emitir solo para dominios aprobados por la política",
+          "parametros": [
+            "Política de emisión por dominios aprobados"
+          ],
+          "caso": "V14"
         }
       ],
       "confidencial": false
@@ -95,9 +149,38 @@
       "etiqueta": "verificar control del dominio",
       "vista": "ord",
       "interfaz": "Desafío ACME",
-      "campos": "token, dominio",
-      "validacion": "La CA valida control del dominio antes de emitir",
+      "campos": "token, dominio, valor de la clave de autorización",
       "clasificacion": "🔒 interno",
+      "validacion": "La CA valida control del dominio antes de emitir, con un token propio, consultas DNS verificadas y solo hacia destinos públicos.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Una respuesta DNS falsificada hace creer que se controla el dominio",
+          "mitigacion": "La CA consulta con un resolutor que valida DNSSEC",
+          "parametros": [
+            "Consultas DNS de validación con DNSSEC"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "El cliente influye en el token y reutiliza una respuesta anterior de quien controla el dominio",
+          "mitigacion": "El token lo elige la CA, aleatorio y de al menos 128 bits",
+          "parametros": [
+            "Token del desafío elegido por la CA con 128 bits"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "La CA consulta un servicio interno por una redirección y expone lo que responde",
+          "mitigacion": "La validación solo sale hacia destinos públicos, también tras una redirección",
+          "parametros": [
+            "Validación solo hacia destinos públicos"
+          ],
+          "caso": "V09"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -109,8 +192,9 @@
       "tipo": "telemetria",
       "interfaz": "Registro público",
       "campos": "certificado, SCT",
-      "validacion": "Todo certificado queda en transparencia",
       "clasificacion": "🔒 interno",
+      "validacion": "Todo certificado queda en transparencia",
+      "sin_stride": "El flujo lleva un certificado ya emitido y su SCT hacia un registro público de transparencia: no lleva secretos, claves ni datos personales, y el registro es público por diseño. La integridad del registro de transparencia es de ese ecosistema y queda fuera del patrón; ninguna fuente de transparencia se leyó. El riesgo residual es que los nombres de los certificados quedan publicados.",
       "confidencial": false
     },
     {
@@ -122,7 +206,7 @@
       "interfaz": "Descarga y despliegue del certificado",
       "campos": "cert_ref, san, not_after, chain",
       "clasificacion": "🔒 interno",
-      "validacion": "El endpoint comprueba la correspondencia clave y certificado; los clientes validan la cadena.",
+      "validacion": "El endpoint comprueba la correspondencia clave y certificado y que la cadena solo tenga certificados; los clientes validan la cadena.",
       "stride": [
         {
           "categoria": "D",
@@ -138,9 +222,18 @@
           "amenaza": "Se instala un certificado que no corresponde a la clave",
           "mitigacion": "Comprobar correspondencia antes de desplegar",
           "parametros": [
-            "Clave privada local protegida"
+            "Correspondencia entre clave y certificado"
           ],
-          "caso": "V03"
+          "caso": "V12"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La cadena descargada trae una clave privada u otro contenido que no es un certificado y el cliente la adopta",
+          "mitigacion": "Rechazar un archivo de cadena que contenga algo distinto de certificados",
+          "parametros": [
+            "Cadena PEM solo con certificados"
+          ],
+          "caso": "V11"
         }
       ],
       "confidencial": false
@@ -153,8 +246,28 @@
       "vista": "ren",
       "interfaz": "Evento programado",
       "campos": "vencimiento, umbral",
-      "validacion": "Se renueva antes del vencimiento, no después",
       "clasificacion": "🔒 interno",
+      "validacion": "Se renueva antes del vencimiento, no después",
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "La renovación empieza tarde y el certificado vence antes de terminar",
+          "mitigacion": "Renovar cuando queda un margen de la vida del certificado",
+          "parametros": [
+            "Margen de renovación"
+          ],
+          "caso": "V13"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "La renovación falla y nadie se entera hasta el vencimiento",
+          "mitigacion": "Alerta de la renovación fallida mientras el certificado sigue vigente",
+          "parametros": [
+            "Renovación anticipada"
+          ],
+          "caso": "V02"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -171,11 +284,11 @@
         {
           "categoria": "I",
           "amenaza": "La respuesta revela por qué falló la validación",
-          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "mitigacion": "Mensaje genérico al origen, sin el contenido que la CA leyó en el servidor validado; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Error sin contenido del servidor validado"
           ],
-          "caso": "V04"
+          "caso": "V17"
         }
       ],
       "confidencial": false
@@ -188,18 +301,18 @@
       "vista": "ren",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política, order_ref, identifier_ref, cert_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión, con la orden, el identificador y el certificado",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de emisión"
           ],
-          "caso": "V04"
+          "caso": "V16"
         },
         {
           "categoria": "I",
@@ -212,13 +325,69 @@
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "C",
+      "a": "A",
+      "etiqueta": "solicitud de certificado (CSR)",
+      "vista": "ord",
+      "interfaz": "Generación local de la solicitud",
+      "campos": "csr, san (sin la clave privada)",
+      "clasificacion": "🔒 interno",
+      "validacion": "Solo viaja la solicitud con la clave pública; la clave privada se genera y queda en el endpoint.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La clave privada sale del endpoint junto con la solicitud",
+          "mitigacion": "Se genera en el endpoint y solo viaja la solicitud con la clave pública",
+          "parametros": [
+            "Clave privada local protegida"
+          ],
+          "caso": "V03"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "ADN",
+      "a": "B",
+      "etiqueta": "cambiar la política de emisión",
+      "vista": "adm",
+      "interfaz": "Consola o API de administración de la CA",
+      "campos": "policy_ref, cambio, aprobador, dominio",
+      "clasificacion": "🔒 interno",
+      "validacion": "Un cambio de dominios o de desafíos permitidos lo aprueba otra persona y deja un evento.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "La política de emisión se amplía sin aprobación y la CA emite para dominios que nadie aprobó",
+          "mitigacion": "El cambio lo aprueba una persona distinta de quien lo pide",
+          "parametros": [
+            "Cambio de política aprobado y registrado"
+          ],
+          "caso": "V15"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No queda rastro de quién cambió la política ni quién la aprobó",
+          "mitigacion": "Evento del cambio con sujeto y política",
+          "parametros": [
+            "Cambio de política aprobado y registrado",
+            "Campos del evento de emisión"
+          ],
+          "caso": "V15"
+        }
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
       "id": "ord",
       "titulo": "1. El cliente pide el certificado",
-      "texto": "Crea una orden y demuestra el control del dominio con un desafío."
+      "texto": "Crea una orden, firma con su cuenta y demuestra el control del dominio con un desafío."
     },
     {
       "id": "emi",
@@ -228,7 +397,12 @@
     {
       "id": "ren",
       "titulo": "3. Se instala y se renueva solo",
-      "texto": "El endpoint carga el certificado; el monitor renueva antes del vencimiento."
+      "texto": "El endpoint carga el certificado; el monitor renueva antes del vencimiento y cada decisión se registra."
+    },
+    {
+      "id": "adm",
+      "titulo": "4. Se administra la política de emisión",
+      "texto": "Un cambio de dominios o de desafíos permitidos lo aprueba otra persona y deja un evento."
     }
   ]
 }

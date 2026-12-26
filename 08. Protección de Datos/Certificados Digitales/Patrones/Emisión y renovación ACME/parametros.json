@@ -12,6 +12,34 @@
         {
           "nombre": "Desafío de control del identificador",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Petición firmada con nonce de un solo uso",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Token del desafío elegido por la CA con 128 bits",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Consultas DNS de validación con DNSSEC",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Validación solo hacia destinos públicos",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Límite de peticiones por cuenta",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Política de emisión por dominios aprobados",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Error sin contenido del servidor validado",
+          "enlace": "Validacion.md#v17"
         }
       ]
     },
@@ -27,6 +55,10 @@
         {
           "nombre": "Renovación anticipada",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Margen de renovación",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
@@ -42,6 +74,18 @@
         {
           "nombre": "Clave privada local protegida",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Clave de cuenta distinta de la del certificado",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Cadena PEM solo con certificados",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Correspondencia entre clave y certificado",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
@@ -57,6 +101,25 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de emisión",
+          "enlace": "Validacion.md#v16"
+        }
+      ]
+    },
+    {
+      "nombre": "Administración de la política de emisión",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Cambio de política aprobado y registrado",
+          "enlace": "Validacion.md#v15"
         }
       ]
     }
@@ -64,37 +127,47 @@
   "parametros": [
     {
       "nombre": "Desafío de control del identificador",
-      "valor": "DNS u otro",
+      "valor": "dns-01",
       "componente": "CA",
       "fundamento": [
         {
+          "marco": "RFC 8555 (ACME)",
+          "clausula": "apartado 10: el objetivo principal de ACME es que solo quien controla un identificador obtenga una autorización para él, y que las autorizaciones de una cuenta no las use otra; apartado 8.4: para un nombre de dominio, el cliente demuestra el control publicando un registro TXT con el resumen de la autorización de clave en _acme-challenge; si no hay registro o no coincide, la validación falla (contrastada con el texto de la RFC, leído el 2026-12-26 en www.rfc-editor.org/rfc/rfc8555.txt; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8555"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-17: Public Key Infrastructure Certificates",
+          "clausula": "SC-17: emitir los certificados de clave pública bajo una política definida por la organización u obtenerlos de un proveedor aprobado, e incluir solo anclas de confianza aprobadas. Cobertura parcial: no describe el desafío (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "la emisión exige un desafío que demuestre control del identificador",
+      "recomendado": "la emisión exige un desafío que demuestre control del identificador (dns-01 en el laboratorio)",
       "riesgo_laxo": "Se emiten certificados a quien no corresponde.",
       "riesgo_estricto": "Los desafíos por DNS requieren delegar permisos de DNS; se acotan."
     },
     {
       "nombre": "Renovación anticipada",
-      "valor": "antes del vencimiento, según riesgo",
+      "valor": "antes del vencimiento, con alerta si falla",
       "componente": "Cliente ACME",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-17: Public Key Infrastructure Certificates",
+          "clausula": "IA-5: cambiar o refrescar los autenticadores con el periodo o ante los eventos que defina la organización; la guía incluye los certificados entre los autenticadores. Cobertura parcial: no fija el momento ni exige alertar (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-57 Parte 1 Rev.5",
+          "clausula": "apartado 5.3.5, 5.3.6: para una clave privada de firma que tiene un certificado, el criptoperiodo termina en el notAfter del último certificado emitido para ella, y se recomienda un máximo de uno a tres años. Cobertura parcial: trata de la clave y no del momento de renovar (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "renovar con margen suficiente (por ejemplo, un tercio de la vida restante) y alertar si falla",
+      "recomendado": "renovar con margen suficiente y alertar si falla mientras el certificado sigue vigente",
       "riesgo_laxo": "Caídas por certificados vencidos.",
       "riesgo_estricto": "Renovar con demasiada frecuencia carga a la CA y a la operación."
     },
@@ -105,19 +178,29 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-12: Cryptographic Key Establishment and Management",
+          "clausula": "SC-12: establecer y gestionar las claves criptográficas según los requisitos de gestión de claves que defina la organización; la guía pide gestionar los almacenes de confianza. Cobertura parcial: no dice dónde se genera la clave (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-13: Cryptographic Protection",
+          "clausula": "SC-13: determinar los usos criptográficos e implementar los tipos de criptografía que se requieran para cada uno. Cobertura parcial: trata de los algoritmos y no de dónde vive la clave (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-57 Parte 1 Rev.5",
+          "clausula": "apartado 3.7: en el ejemplo de PKI, la clave privada permanece bajo el control exclusivo de su propietario, es decir, se mantiene secreta (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final"
+        },
+        {
+          "marco": "NIST SP 800-57 Parte 1 Rev.5",
+          "clausula": "apartado 5.5: entre los procedimientos contra el compromiso de claves: limitar el tiempo que una clave privada está en claro, impedir que las personas la vean y restringirla a contenedores con protección física, como los módulos de seguridad (HSM) (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "la clave privada se genera y permanece en el endpoint, protegida con permisos mínimos",
+      "recomendado": "la clave privada se genera y permanece en el endpoint, protegida con permisos mínimos, y nunca viaja a la CA ni al cliente",
       "riesgo_laxo": "La clave se copia o filtra y se suplanta al servicio.",
       "riesgo_estricto": "Claves en un módulo seguro añaden costo; se aplican según criticidad."
     },
@@ -128,8 +211,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: contenido de los registros de auditoría: qué ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos. Cobertura parcial: dice qué contiene un registro, no qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "los valores de identificación de sesión, los tokens de acceso y las contraseñas de autenticación no se registran directamente (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -138,6 +226,285 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Clave de cuenta distinta de la del certificado",
+      "valor": "claves separadas",
+      "componente": "Endpoint TLS",
+      "fundamento": [
+        {
+          "marco": "RFC 8555 (ACME)",
+          "clausula": "apartado 11.1: el compromiso de la clave de una cuenta permite emitir con las autorizaciones existentes, revocar, cambiar los datos y cambiar la clave de la cuenta; se RECOMMENDED usar cada clave de cuenta para una sola cuenta, y la clave pública de la cuenta MUST NOT incluirse en un certificado; clientes y servidores MUST verificar que un CSR de finalización no contenga la clave pública de ninguna clave de cuenta conocida; el servidor MUST verificar que no sea la de la clave que autentica esa petición (contrastada con el texto de la RFC, leído el 2026-12-26 en www.rfc-editor.org/rfc/rfc8555.txt; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8555"
+        },
+        {
+          "marco": "NIST SP 800-57 Parte 1 Rev.5",
+          "clausula": "apartado 5.5: usar claves distintas para fines distintos limita lo que se expone si una se compromete (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "la clave de la cuenta no se usa como clave del certificado y la CA rechaza un CSR con la clave de la cuenta",
+      "riesgo_laxo": "Una debilidad del protocolo que usa el certificado, como un oráculo de firma, compromete la cuenta entera.",
+      "riesgo_estricto": "Dos claves por servicio añaden una gestión más; el costo es pequeño frente al riesgo."
+    },
+    {
+      "nombre": "Petición firmada con nonce de un solo uso",
+      "valor": "firma de la cuenta y nonce en cada petición",
+      "componente": "CA",
+      "fundamento": [
+        {
+          "marco": "RFC 8555 (ACME)",
+          "clausula": "apartado 6.2: toda petición ACME con cuerpo MUST ir en un JWS firmado con la clave privada de la cuenta, y el servidor MUST verificar el JWS antes de procesarla; apartado 6.5: toda petición POST lleva un nonce que el servidor emitió antes; el servidor MUST verificar que lo emitió y, una vez usado, MUST considerarlo inválido; un nonce inaceptable se rechaza con 400 y badNonce (contrastada con el texto de la RFC, leído el 2026-12-26 en www.rfc-editor.org/rfc/rfc8555.txt; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8555"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-23: proteger la autenticidad de las sesiones de comunicación, incluidos los ataques de intermediario y la inserción de información falsa. Cobertura parcial: trata de sesiones y no de peticiones firmadas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "cada petición lleva la firma de la cuenta y un nonce emitido por la CA que se acepta una sola vez",
+      "riesgo_laxo": "Una petición capturada se repite o se falsifica y alguien actúa como la cuenta.",
+      "riesgo_estricto": "Un nonce de un solo uso obliga a reintentar con uno nuevo ante un rechazo; el cliente lo maneja."
+    },
+    {
+      "nombre": "Token del desafío elegido por la CA con 128 bits",
+      "valor": "128 bits como mínimo, elegido por la CA",
+      "componente": "CA",
+      "fundamento": [
+        {
+          "marco": "RFC 8555 (ACME)",
+          "clausula": "apartado 8.4: el token del desafío es un valor aleatorio que MUST tener al menos 128 bits de entropía y MUST NOT contener caracteres fuera del alfabeto base64url; apartado 11.3: el cliente no debe poder influir en el token, porque un atacante podría reutilizar respuestas anteriores de quien controla el dominio; y la entropía dificulta que un cliente responda sin configurar cada desafío (contrastada con el texto de la RFC, leído el 2026-12-26 en www.rfc-editor.org/rfc/rfc8555.txt; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8555"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "el token lo genera la CA con al menos 128 bits de entropía y no lo elige el cliente",
+      "riesgo_laxo": "Un token corto o elegible permite reutilizar respuestas ajenas o adivinar el desafío.",
+      "riesgo_estricto": "Un token más largo no tiene costo apreciable."
+    },
+    {
+      "nombre": "Consultas DNS de validación con DNSSEC",
+      "valor": "resolutor propio que valida DNSSEC",
+      "componente": "CA",
+      "fundamento": [
+        {
+          "marco": "RFC 8555 (ACME)",
+          "clausula": "apartado 11.2: una falsificación de DNS contra el servidor ACME puede llevarlo a decidir mal el control de un dominio y a emitir por error; los servidores SHOULD hacer las consultas DNS por TCP, y se RECOMMENDED que las hagan con resolutores que validen DNSSEC, propios y dentro de su red de confianza (contrastada con el texto de la RFC, leído el 2026-12-26 en www.rfc-editor.org/rfc/rfc8555.txt; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8555"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-21: pedir y verificar el origen y la integridad de los datos de las respuestas de resolución que se reciben de las fuentes autoritativas; la guía menciona la validación de las firmas DNSSEC (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-20: proveer artefactos de autenticación del origen e integridad con los datos autoritativos que el sistema devuelve; la guía cita las firmas y claves de DNSSEC. Cobertura parcial: trata del lado de quien publica el dominio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "la CA resuelve con un resolutor propio que valida DNSSEC y rechaza una respuesta sin firma en una zona firmada",
+      "riesgo_laxo": "Una respuesta DNS falsificada lleva a emitir un certificado a quien no controla el dominio.",
+      "riesgo_estricto": "Una zona con DNSSEC mal operado deja de validar y bloquea las emisiones hasta corregirlo."
+    },
+    {
+      "nombre": "Validación solo hacia destinos públicos",
+      "valor": "solo destinos públicos",
+      "componente": "CA",
+      "fundamento": [
+        {
+          "marco": "RFC 8555 (ACME)",
+          "clausula": "apartado 10.4: en el desafío HTTP, el servidor ACME hace una petición a una URL cuyo dominio elige el atacante antes de comprobar el control, y una redirección lo lleva a una URL cualquiera; los operadores deberían asegurar que las consultas de validación solo salgan hacia servidores de la Internet pública y no hacia servicios de su red interna (contrastada con el texto de la RFC, leído el 2026-12-26 en www.rfc-editor.org/rfc/rfc8555.txt; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8555"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "la CA solo envía consultas de validación a destinos públicos, también después de una redirección",
+      "riesgo_laxo": "La CA se usa para consultar servicios internos y extraer lo que responden.",
+      "riesgo_estricto": "Un destino interno legítimo no se puede validar con este método y exige otro desafío."
+    },
+    {
+      "nombre": "Límite de peticiones por cuenta",
+      "valor": "50 por cuenta y día (laboratorio)",
+      "componente": "CA",
+      "fundamento": [
+        {
+          "marco": "RFC 8555 (ACME)",
+          "clausula": "apartado 6.6: el servidor puede limitar la creación de recursos; superado el límite, MUST responder con el error rateLimited y SHOULD enviar Retry-After; apartado 10.3: las validaciones obligan al servidor a conectarse a servidores que controla el atacante y la emisión puede usar hardware criptográfico; todo se mitiga con límites de tasa por cuenta, por subárbol de DNS y por registro de cuentas (contrastada con el texto de la RFC, leído el 2026-12-26 en www.rfc-editor.org/rfc/rfc8555.txt; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8555"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-5: proteger contra los efectos de los eventos de denegación de servicio que defina la organización y aplicar los controles para lograrlo. Cobertura parcial: no fija un límite (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "la CA limita las órdenes por cuenta y por día y responde rateLimited al superarlo",
+      "riesgo_laxo": "Un cliente o muchas cuentas saturan la CA y las consultas de validación.",
+      "riesgo_estricto": "Un límite bajo frena una renovación masiva legítima; se dimensiona con el inventario."
+    },
+    {
+      "nombre": "Cadena PEM solo con certificados",
+      "valor": "rechazar todo lo que no sea un certificado",
+      "componente": "Endpoint TLS",
+      "fundamento": [
+        {
+          "marco": "RFC 8555 (ACME)",
+          "clausula": "apartado 11.4: algunos programas aceptan una clave privada y un certificado concatenados en un mismo archivo PEM; una CA maliciosa podría imponer una clave si la incluye en la cadena; el cliente SHOULD verificar que el archivo solo tenga certificados y MUST rechazar el archivo si un BEGIN va seguido de algo distinto de CERTIFICATE (contrastada con el texto de la RFC, leído el 2026-12-26 en www.rfc-editor.org/rfc/rfc8555.txt; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8555"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "el endpoint rechaza una cadena que contenga algo distinto de certificados",
+      "riesgo_laxo": "Una cadena con una clave privada hace que el endpoint use una clave que eligió otro.",
+      "riesgo_estricto": "Una cadena con elementos legítimos no estándar se rechaza y exige otro formato."
+    },
+    {
+      "nombre": "Correspondencia entre clave y certificado",
+      "valor": "verificar antes de desplegar",
+      "componente": "Endpoint TLS",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-17: emitir y gestionar certificados de clave pública. Cobertura parcial: no dice nada sobre comprobar que el certificado corresponde a la clave del servidor (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "antes de desplegar, el endpoint comprueba que la clave pública del certificado es la de su clave privada local",
+      "riesgo_laxo": "Se instala un certificado que no corresponde y el servicio falla o usa una clave ajena.",
+      "riesgo_estricto": "Poco costo; la verificación es automática."
+    },
+    {
+      "nombre": "Margen de renovación",
+      "valor": "un tercio de la vida restante (laboratorio: 90 días de vida)",
+      "componente": "Cliente ACME",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-57 Parte 1 Rev.5",
+          "clausula": "apartado 5.3.5, 5.3.6: para una clave privada con un certificado, el criptoperiodo termina en el notAfter del último certificado emitido. Cobertura parcial: no dice cuándo renovar dentro de la vida del certificado (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "la renovación empieza cuando queda un tercio de la vida del certificado (entre una décima parte y la mitad)",
+      "riesgo_laxo": "Un margen corto deja sin tiempo para reintentar si la CA o el DNS fallan.",
+      "riesgo_estricto": "Un margen muy largo renueva con demasiada frecuencia y carga a la CA."
+    },
+    {
+      "nombre": "Política de emisión por dominios aprobados",
+      "valor": "solo dominios aprobados",
+      "componente": "CA",
+      "fundamento": [
+        {
+          "marco": "RFC 8555 (ACME)",
+          "clausula": "apartado 10.5: antes de emitir, una CA puede necesitar otras comprobaciones, como la validez sintáctica del identificador, el nombre en la lista de sufijos públicos, los nombres de alto valor o de phishing conocido y la autorización de un registro CAA; apartado 7.4: el CSR MUST indicar exactamente los mismos identificadores de la orden; si difieren, el servidor rechaza la solicitud (contrastada con el texto de la RFC, leído el 2026-12-26 en www.rfc-editor.org/rfc/rfc8555.txt; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8555"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-17: emitir los certificados bajo una política definida por la organización u obtenerlos de un proveedor aprobado. Cobertura parcial: no dice qué contiene la política (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V14",
+      "recomendado": "la CA solo emite para los dominios que la política de la organización aprobó",
+      "riesgo_laxo": "Se emite un certificado para un nombre que la organización no aprobó, como uno parecido al propio.",
+      "riesgo_estricto": "Una lista corta frena un servicio nuevo hasta que se aprueba el dominio."
+    },
+    {
+      "nombre": "Cambio de política aprobado y registrado",
+      "valor": "aprobado por otra persona y registrado",
+      "componente": "Administración de la política de emisión",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: revisar los cambios propuestos y aprobarlos o rechazarlos considerando el impacto en seguridad y privacidad, documentar las decisiones y conservar los registros de los cambios. Cobertura parcial: trata de la configuración del sistema; la política de emisión es un elemento de configuración por decisión del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-5: definir, documentar, aprobar y hacer cumplir las restricciones de acceso físico y lógico asociadas a los cambios del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V15",
+      "recomendado": "un cambio de dominios o de desafíos permitidos lo aprueba una persona distinta de quien lo pide y deja un evento",
+      "riesgo_laxo": "Una política ampliada sin aprobación vacía el control de emisión sin que nadie lo vea.",
+      "riesgo_estricto": "Exigir aprobación retrasa el alta urgente de un dominio."
+    },
+    {
+      "nombre": "Campos del evento de emisión",
+      "valor": "nueve campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: el registro establece qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados. Cobertura parcial: no fija nueve campos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría con el contenido definido en AU-3 para los tipos de evento definidos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V16",
+      "recomendado": "cada decisión deja un evento con marca de tiempo, correlación, cuenta, decisión, motivo, versión de política, orden, identificador y certificado",
+      "riesgo_laxo": "Sin esos campos no se puede reconstruir qué se emitió, a quién y por qué.",
+      "riesgo_estricto": "Más campos exigen cuidado para no registrar secretos; se usan referencias."
+    },
+    {
+      "nombre": "Error sin contenido del servidor validado",
+      "valor": "solo código de motivo",
+      "componente": "CA",
+      "fundamento": [
+        {
+          "marco": "RFC 8555 (ACME)",
+          "clausula": "apartado 10.4: algunas implementaciones incluyen información de la respuesta del servidor validado para facilitar la depuración, y eso permite extraerla de cualquier servidor accesible a la CA aunque no lo sea al cliente (contrastada con el texto de la RFC, leído el 2026-12-26 en www.rfc-editor.org/rfc/rfc8555.txt; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8555"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir sin revelar información explotable. Cobertura parcial: trata de errores de sistemas en general (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V17",
+      "recomendado": "la respuesta de error trae el identificador, la decisión y un código de motivo, sin lo que la CA leyó en el servidor validado",
+      "riesgo_laxo": "La respuesta devuelve contenido de servidores que la CA alcanza y el cliente no.",
+      "riesgo_estricto": "Un error sin detalle dificulta corregir un desafío fallido; se compensa con un código de motivo documentado."
     }
   ]
 }

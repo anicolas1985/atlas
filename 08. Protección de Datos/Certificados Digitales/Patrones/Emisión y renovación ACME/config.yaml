@@ -5,7 +5,22 @@ environment: synthetic_lab
 acme:
   challenge: dns-01
   renew_before: validity-and-risk-based
+  renew_at_remaining_fraction: 0.33
+  certificate_lifetime_days: 90
+  renewal_failure_alert: alert-before-expiry
   private_key: local-protected
+  account_key: separate-from-certificate-key
+  request_auth: signed-with-nonce
+  token_min_bits: 128
+  token_source: ca-random
+  dns_validation: dnssec-resolver
+  validation_targets: public-only
+  rate_limit_per_account_per_day: 50
+  chain_check: certificates-only
+  key_cert_match: verify-before-deploy
+  issuance_policy: approved-domains
+  policy_change: approved-and-logged
+  error_detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,6 +29,9 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - order_ref
+  - identifier_ref
+  - cert_ref
   exclude:
   - credentials
   - tokens
