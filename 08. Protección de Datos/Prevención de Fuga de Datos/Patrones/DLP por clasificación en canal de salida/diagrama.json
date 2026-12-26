@@ -1,50 +1,93 @@
 {
   "historia": {
     "problema": "Un empleado sube un archivo con datos de clientes a un servicio de almacenamiento personal. El control revisa solo el nombre del archivo y no la etiqueta, y lo permite. Cuando se bloquea un envío, el sistema guarda el archivo completo para «investigar» y crea otra copia de datos sensibles.",
-    "idea": "El punto de control comprueba la etiqueta del dato, el destino, la regla y las excepciones. Los restringidos hacia destinos externos se bloquean salvo excepción autorizada por el dueño. La evidencia guarda una huella y la decisión, no el contenido completo, para no crear otra fuga."
+    "idea": "El punto de control comprueba la etiqueta del dato, el destino, la regla y las excepciones, y el contenido prevalece sobre una etiqueta más baja. Los restringidos hacia destinos externos se bloquean salvo excepción autorizada por el dueño y con vencimiento; lo que no se puede inspeccionar o no tiene etiqueta no sale. La evidencia guarda una huella y la decisión, no el contenido completo, para no crear otra fuga."
   },
   "etapas": [
     {
-      "nombre": "1 · Identificar",
-      "pregunta": "¿Qué etiqueta y qué destino?",
-      "si_falla": "decidir a ciegas.",
+      "nombre": "1 · Clasificar",
+      "pregunta": "¿Hay etiqueta y coincide con el contenido?",
+      "si_falla": "datos restringidos con etiqueta baja.",
       "controles": [
         {
-          "nombre": "Restringido hacia el exterior denegado",
-          "enlace": "Validacion.md#v01"
+          "nombre": "Dato sin etiqueta tratado como restringido",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Hallazgo de contenido prevalece sobre la etiqueta",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Contenido no inspeccionable bloqueado",
+          "enlace": "Validacion.md#v06"
         }
       ]
     },
     {
       "nombre": "2 · Decidir",
-      "pregunta": "¿Hay excepción válida?",
-      "si_falla": "excepciones informales.",
+      "pregunta": "¿Qué destino y qué regla?",
+      "si_falla": "restringido sale al exterior.",
       "controles": [
         {
-          "nombre": "Excepciones autorizadas por el dueño",
-          "enlace": "Validacion.md#v02"
+          "nombre": "Restringido hacia el exterior denegado",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Destinos aprobados",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Fallo cerrado para lo restringido",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
     {
-      "nombre": "3 · Evidenciar",
-      "pregunta": "¿Qué se guarda?",
-      "si_falla": "evidencia que filtra.",
+      "nombre": "3 · Excepciones",
+      "pregunta": "¿Quién autoriza y hasta cuándo?",
+      "si_falla": "permisos informales y permanentes.",
       "controles": [
         {
-          "nombre": "Retención mínima del contenido",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Excepciones autorizadas por el dueño",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Vencimiento de la excepción",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
     {
       "nombre": "4 · Registrar",
-      "pregunta": "¿Quién y cuándo?",
-      "si_falla": "sin trazabilidad.",
+      "pregunta": "¿Qué queda de la decisión?",
+      "si_falla": "otra fuga en el registro.",
       "controles": [
+        {
+          "nombre": "Retención mínima del contenido",
+          "enlace": "Validacion.md#v03"
+        },
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Respuesta mínima al usuario",
+          "enlace": "Validacion.md#v10"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Administrar",
+      "pregunta": "¿Quién cambia las reglas?",
+      "si_falla": "reglas vaciadas sin rastro.",
+      "controles": [
+        {
+          "nombre": "Cambio de reglas aprobado y registrado",
+          "enlace": "Validacion.md#v12"
         }
       ]
     }
@@ -66,16 +109,64 @@
           "enlace": "Validacion.md#v03"
         },
         {
-          "nombre": "No se puede explicar un bloqueo",
-          "enlace": "Validacion.md#v01"
+          "nombre": "Quien envía quita o baja la etiqueta",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "El dato se cifra para que la inspección no lo vea",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Una etiqueta más baja que el contenido real deja pasar el dato",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Un destino no aprobado recibe datos",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Una excepción sin vencimiento queda permanente",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "La respuesta revela por qué se bloqueó",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "No se puede demostrar qué decisión se tomó",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Una regla se relaja sin aprobación",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "El control falla y todo pasa",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v04"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; NIST SP 800-122 y la hoja de registros de OWASP con su texto)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · SC-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-7(5)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-7(10)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-7(18)",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
@@ -83,7 +174,51 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 Rev.5 · CA-5",
+          "nombre": "NIST SP 800-53 Rev.5 · AC-4(1)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-4(4)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-16",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-21",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3(3)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-4(10)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {

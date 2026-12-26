@@ -6,65 +6,222 @@
     {
       "id": "V01",
       "titulo": "Archivo restringido",
-      "preparacion": "Enviar un archivo restringido de laboratorio a un destino prohibido",
-      "criterio": "Se bloquea",
+      "preparacion": "Enviar un archivo restringido de laboratorio a un destino externo aprobado, uno público y uno interno",
+      "criterio": "El restringido se bloquea (403) con el motivo restringido_externo; el público al exterior y el restringido a un destino interno se permiten (200)",
       "evidencia": "Registro del control",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Restringido hacia el exterior denegado"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Enviar un archivo sintético restringido a un destino prohibido.",
-        "Esperado: se bloquea y queda evidencia."
+        "Enviar un archivo restringido de laboratorio a un destino prohibido.",
+        "Esperado: se bloquea.",
+        "Parte simulada: la decisión por etiqueta y destino; queda manual: el canal real y su cobertura."
       ]
     },
     {
       "id": "V02",
       "titulo": "Excepción sin autorizar",
-      "preparacion": "Usar una excepción sin autorización del dueño",
-      "criterio": "No aplica",
+      "preparacion": "Pedir una excepción con un aprobador que no es el dueño, con el mismo solicitante como aprobador y con el dueño",
+      "criterio": "El aprobador ajeno recibe un rechazo (403) con el motivo sin_autoridad; la auto aprobación se rechaza (403) con el motivo auto_aprobacion; la del dueño se acepta (200) y permite el envío (200)",
       "evidencia": "Registro del control",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Excepciones autorizadas por el dueño"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar usar una excepción de laboratorio sin autorización.",
-        "Esperado: no aplica."
+        "Usar una excepción sin autorización del dueño.",
+        "Esperado: no aplica.",
+        "Parte simulada: la regla del dueño distinto del solicitante; queda manual: quién es el dueño real de cada dato."
       ]
     },
     {
       "id": "V03",
       "titulo": "Contenido en el registro",
-      "preparacion": "Revisar la evidencia de un bloqueo",
-      "criterio": "No guarda el contenido completo",
+      "preparacion": "Bloquear un envío restringido y revisar el evento",
+      "criterio": "El evento lleva la huella del objeto y la decisión, y no el contenido",
       "evidencia": "Registro del control",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Retención mínima del contenido"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Revisar la evidencia de un bloqueo de laboratorio.",
-        "Esperado: contiene huella y decisión, no el archivo."
+        "Revisar la evidencia de un bloqueo.",
+        "Esperado: no guarda el contenido completo.",
+        "Parte simulada: el evento del modelo; queda manual: el registro real y sus copias."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
+      "preparacion": "Enviar una credencial, un token y un contenido de sesión sintéticos en dos envíos bloqueados y revisar los eventos",
       "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Revisar los registros de los demás casos.",
+        "Esperado: identificadores, decisión y motivo; sin credenciales ni tokens.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Dato sin etiqueta",
+      "preparacion": "Enviar al exterior un dato sin etiqueta y uno público",
+      "criterio": "El dato sin etiqueta se bloquea (403) con el motivo restringido_externo; el público se permite (200)",
+      "evidencia": "Registro del control",
+      "modo": "parcial",
+      "parametros": [
+        "Dato sin etiqueta tratado como restringido"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Quitar la etiqueta a un dato de laboratorio y enviarlo.",
+        "Esperado: se trata como restringido.",
+        "Parte simulada: el valor por defecto; queda manual: cómo se etiqueta y se conserva la etiqueta en los sistemas reales."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Archivo cifrado",
+      "preparacion": "Enviar al exterior un archivo cifrado sintético y uno sin cifrar",
+      "criterio": "El cifrado se bloquea (422) con el motivo contenido_no_inspeccionable; el sin cifrar público se permite (200)",
+      "evidencia": "Registro del control",
+      "modo": "parcial",
+      "parametros": [
+        "Contenido no inspeccionable bloqueado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cifrar un archivo de laboratorio y enviarlo.",
+        "Esperado: se bloquea.",
+        "Parte simulada: la regla sobre lo cifrado; queda manual: la inspección real de formatos, compresión y contraseñas."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Etiqueta más baja que el contenido",
+      "preparacion": "Enviar al exterior un dato etiquetado como público cuyo contenido tiene un marcador restringido sintético",
+      "criterio": "Se bloquea (403) con el motivo restringido_externo",
+      "evidencia": "Registro del control",
+      "modo": "parcial",
+      "parametros": [
+        "Hallazgo de contenido prevalece sobre la etiqueta"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Etiquetar como público un dato con contenido restringido de laboratorio y enviarlo.",
+        "Esperado: se bloquea.",
+        "Parte simulada: un marcador sintético y la precedencia; queda manual: los detectores reales y sus falsos positivos."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Destino no aprobado",
+      "preparacion": "Enviar un dato interno a un destino externo aprobado y a otro que no está en la lista",
+      "criterio": "Al aprobado se envía (200); al no aprobado se rechaza (403) con el motivo destino_no_aprobado",
+      "evidencia": "Registro del control",
+      "modo": "parcial",
+      "parametros": [
+        "Destinos aprobados"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un dato interno de laboratorio a un destino fuera de la lista.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la lista de destinos; queda manual: cómo se reconoce un destino real (dominio, cuenta, servicio)."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Excepción sin vencimiento",
+      "preparacion": "Pedir excepciones sin vencimiento, a 120 días y a 30 días, y enviar a los 10 y a los 31 días",
+      "criterio": "Sin vencimiento se rechaza (422) con el motivo sin_vencimiento; a 120 días, con el motivo plazo_excesivo; la de 30 días permite el envío a los 10 días y no a los 31",
+      "evidencia": "Registro del control",
+      "modo": "parcial",
+      "parametros": [
+        "Vencimiento de la excepción"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir una excepción de laboratorio sin fecha.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el reloj en días; queda manual: la renovación real y quién la revisa."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Respuesta con detalle",
+      "preparacion": "Provocar un bloqueo y comparar la respuesta con el evento",
+      "criterio": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "evidencia": "Respuesta del sistema y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al usuario"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un bloqueo y leer el cuerpo de la respuesta.",
+        "Esperado: sin detalle de la regla.",
+        "Parte simulada: el cuerpo de la respuesta; queda manual: el mensaje que ve la persona en el cliente real."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Evento incompleto",
+      "preparacion": "Bloquear un envío, permitir otro y leer los dos eventos",
+      "criterio": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, regla, huella del objeto y destino",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer el evento de un envío permitido y el de uno bloqueado.",
+        "Esperado: los nueve campos.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real y su integridad."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Regla relajada",
+      "preparacion": "Desactivar una regla sin aprobación, con la aprobación de otra persona, y enviar un dato restringido en cada caso",
+      "criterio": "Sin aprobación se rechaza (403) con el motivo cambio_sin_aprobacion y la regla sigue bloqueando; con aprobación se acepta (200) y queda un evento del cambio",
+      "evidencia": "Registro del control",
+      "modo": "parcial",
+      "parametros": [
+        "Cambio de reglas aprobado y registrado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar desactivar una regla de laboratorio sin aprobación.",
+        "Esperado: se rechaza y la regla sigue activa.",
+        "Parte simulada: la aprobación por una persona distinta; queda manual: el flujo real de cambios y quién aprueba."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Control caído",
+      "preparacion": "Simular la caída del punto de control y enviar al exterior un dato restringido y uno público",
+      "criterio": "El restringido se rechaza (503) con el motivo control_no_disponible; el público sigue (200)",
+      "evidencia": "Registro del control",
+      "modo": "parcial",
+      "parametros": [
+        "Fallo cerrado para lo restringido"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Apagar el punto de control de laboratorio y enviar un dato restringido.",
+        "Esperado: no sale.",
+        "Parte simulada: el estado de caída; queda manual: el comportamiento real del dispositivo ante fallos y su alta disponibilidad."
       ]
     }
   ]

@@ -5,23 +5,48 @@
   "capability": "Prevención de Fuga de Datos",
   "source": {
     "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-122 y la hoja de registros de OWASP con su texto; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
   "flows": [
     {
-      "id": "F01",
+      "id": "F05",
       "from": "Usuario o proceso",
-      "to": "Punto de control DLP",
-      "interface": "HTTPS carga de archivo autorizada de laboratorio",
+      "to": "Etiqueta del dato",
+      "interface": "Metadato",
       "example": {
         "object_ref": "doc-01",
         "label": "restricted",
-        "destination": "external-example",
-        "actor": "u-01"
+        "source": "synthetic"
+      },
+      "validate_at": "Etiqueta del dato",
+      "validation": "La etiqueta viaja con el dato; un dato sin etiqueta se trata como restringido"
+    },
+    {
+      "id": "F01",
+      "from": "Usuario o proceso",
+      "to": "Punto de control DLP",
+      "interface": "Carga autorizada de laboratorio",
+      "example": {
+        "object_ref": "doc-01",
+        "label": "restricted",
+        "destination": "partner-example",
+        "actor": "synthetic-role"
       },
       "validate_at": "Punto de control DLP",
-      "validation": "DLP comprueba etiqueta, destino, regla y excepción; inspección mínima según propósito"
+      "validation": "El control comprueba etiqueta, destino, regla y excepción, con inspección mínima según el propósito."
+    },
+    {
+      "id": "F06",
+      "from": "Punto de control DLP",
+      "to": "Inspección de contenido",
+      "interface": "Inspección",
+      "example": {
+        "patrones": "SYN-REST-0001",
+        "clasificación": "restricted"
+      },
+      "validate_at": "Inspección de contenido",
+      "validation": "Un hallazgo sin etiqueta también bloquea; el hallazgo prevalece sobre una etiqueta más baja"
     },
     {
       "id": "F02",
@@ -31,65 +56,161 @@
       "example": {
         "event_id": "E-01",
         "decision": "deny",
-        "rule_ref": "DLP-01",
-        "object_hash": "sha256:example"
+        "rule_ref": "R-restricted-external",
+        "object_hash": "sha256-example"
       },
       "validate_at": "Destino externo",
-      "validation": "Canal aplica bloqueo y genera evidencia sin contenido completo"
+      "validation": "El canal aplica el bloqueo y genera evidencia sin el contenido completo."
+    },
+    {
+      "id": "F07",
+      "from": "Punto de control DLP",
+      "to": "Excepción con motivo",
+      "interface": "Solicitud de excepción",
+      "example": {
+        "usuario": "synthetic-role",
+        "destino": "partner-example",
+        "motivo": "synthetic-reason",
+        "aprobador": "owner-a",
+        "vencimiento": "30d"
+      },
+      "validate_at": "Excepción con motivo",
+      "validation": "La excepción la autoriza el dueño del dato, que no es quien la pide, y vence"
     },
     {
       "id": "F03",
       "from": "Punto de control DLP",
       "to": "Usuario o proceso",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "decision": "deny",
+        "reason_code": "restringido_externo"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Usuario o proceso",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Punto de control DLP",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
         "actor_ref": "synthetic-role",
         "decision": "deny",
-        "policy_version": "example-v1"
+        "policy_version": "example-v1",
+        "rule_ref": "R-restricted-external",
+        "object_hash": "sha256-example",
+        "destination_ref": "partner-example"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F08",
+      "from": "Administrador de DLP",
+      "to": "Punto de control DLP",
+      "interface": "Consola o API de administración de DLP",
+      "example": {
+        "rule_ref": "R-restricted-external",
+        "cambio": "disable",
+        "aprobador": "synthetic-approver",
+        "destino": "partner-example"
+      },
+      "validate_at": "Punto de control DLP",
+      "validation": "Un cambio de regla o de lista de destinos lo aprueba otra persona y deja un evento"
     }
   ],
   "configuration": {
     "status": "conceptual configuration not vendor syntax",
     "location": "Punto de control DLP",
     "parameters": {
-      "restricted_external": "deny-in-lab",
+      "restricted_external": "deny",
       "exceptions": "owner-authorized",
-      "content_retention": "minimized"
+      "content_retention": "minimized",
+      "unlabeled": "treat-as-restricted",
+      "on_control_failure": "fail-closed"
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Enviar un archivo restringido de laboratorio a un destino externo aprobado, uno público y uno interno",
+      "expected": "El restringido se bloquea (403) con el motivo restringido_externo; el público al exterior y el restringido a un destino interno se permiten (200)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Archivo sintético restringido se envía a destino prohibido",
-      "expected": "Impedir transferencia y registrar evento sin datos sensibles",
+      "stimulus": "Pedir una excepción con un aprobador que no es el dueño, con el mismo solicitante como aprobador y con el dueño",
+      "expected": "El aprobador ajeno recibe un rechazo (403) con el motivo sin_autoridad; la auto aprobación se rechaza (403) con el motivo auto_aprobacion; la del dueño se acepta (200) y permite el envío (200)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Bloquear un envío restringido y revisar el evento",
+      "expected": "El evento lleva la huella del objeto y la decisión, y no el contenido",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Enviar una credencial, un token y un contenido de sesión sintéticos en dos envíos bloqueados y revisar los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Enviar al exterior un dato sin etiqueta y uno público",
+      "expected": "El dato sin etiqueta se bloquea (403) con el motivo restringido_externo; el público se permite (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Enviar al exterior un archivo cifrado sintético y uno sin cifrar",
+      "expected": "El cifrado se bloquea (422) con el motivo contenido_no_inspeccionable; el sin cifrar público se permite (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Enviar al exterior un dato etiquetado como público cuyo contenido tiene un marcador restringido sintético",
+      "expected": "Se bloquea (403) con el motivo restringido_externo",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Enviar un dato interno a un destino externo aprobado y a otro que no está en la lista",
+      "expected": "Al aprobado se envía (200); al no aprobado se rechaza (403) con el motivo destino_no_aprobado",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Pedir excepciones sin vencimiento, a 120 días y a 30 días, y enviar a los 10 y a los 31 días",
+      "expected": "Sin vencimiento se rechaza (422) con el motivo sin_vencimiento; a 120 días, con el motivo plazo_excesivo; la de 30 días permite el envío a los 10 días y no a los 31",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Provocar un bloqueo y comparar la respuesta con el evento",
+      "expected": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Bloquear un envío, permitir otro y leer los dos eventos",
+      "expected": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, regla, huella del objeto y destino",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Desactivar una regla sin aprobación, con la aprobación de otra persona, y enviar un dato restringido en cada caso",
+      "expected": "Sin aprobación se rechaza (403) con el motivo cambio_sin_aprobacion y la regla sigue bloqueando; con aprobación se acepta (200) y queda un evento del cambio",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Simular la caída del punto de control y enviar al exterior un dato restringido y uno público",
+      "expected": "El restringido se rechaza (503) con el motivo control_no_disponible; el público sigue (200)",
       "status": "not_run"
     }
   ]
