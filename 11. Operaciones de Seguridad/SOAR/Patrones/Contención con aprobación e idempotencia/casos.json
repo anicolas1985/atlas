@@ -6,65 +6,239 @@
     {
       "id": "V01",
       "titulo": "Webhook repetido",
-      "preparacion": "Enviar dos veces el mismo webhook de laboratorio",
-      "criterio": "La segunda no ejecuta",
+      "preparacion": "Enviar dos veces el mismo webhook y después otra acción sobre otro activo del mismo caso",
+      "criterio": "La segunda es una duplicada (200) con el mismo identificador de acción y el EDR recibe una sola orden; la acción sobre otro activo del mismo caso se ejecuta",
       "evidencia": "Registro del orquestador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Idempotencia por caso, acción y activo"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Enviar dos veces el mismo webhook de laboratorio.",
-        "Esperado: la segunda vez no ejecuta la acción."
+        "Esperado: la segunda no ejecuta.",
+        "Parte simulada: un EDR sintético que cuenta las órdenes; queda manual: el webhook y el EDR reales."
       ]
     },
     {
       "id": "V02",
       "titulo": "Acción sin aprobación",
-      "preparacion": "Pedir una acción de alto impacto sin aprobación",
-      "criterio": "Se rechaza",
+      "preparacion": "Pedir un aislamiento (alto impacto) sin aprobación, una liberación (bajo impacto) sin aprobación y el aislamiento con aprobación",
+      "criterio": "El aislamiento sin aprobación se rechaza (403) con el motivo aprobacion_requerida; la liberación se acepta (200); el aislamiento aprobado se acepta (200)",
       "evidencia": "Registro del orquestador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Aprobación según impacto"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Pedir la contención de un activo crítico de laboratorio sin aprobación.",
-        "Esperado: se rechaza."
+        "Pedir una acción de alto impacto sin aprobación.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la clasificación de impacto del modelo; queda manual: qué acciones son de alto impacto en la organización."
       ]
     },
     {
       "id": "V03",
       "titulo": "EDR sin respuesta",
-      "preparacion": "Simular que el EDR no responde",
-      "criterio": "Se reintenta con límite y se alerta",
+      "preparacion": "Aislar con aprobación un equipo mientras el EDR sintético responde en 120 segundos",
+      "criterio": "La acción se reintenta 3 veces como máximo y queda pendiente (202) con una alerta; no se declara contenida",
       "evidencia": "Registro del orquestador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Tiempo de espera según contexto"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Simular que el EDR de laboratorio no responde.",
-        "Esperado: reintentos limitados y alerta."
+        "Simular que el EDR no responde.",
+        "Esperado: se reintenta con límite y se alerta.",
+        "Parte simulada: la latencia como número; queda manual: el comportamiento real del EDR y de su cola."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Provocar rechazos con una credencial, un token, un contenido de sesión y un dato del equipo sintéticos, y leer los eventos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens, contenido de sesión ni datos del equipo",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Aprobación propia o anónima",
+      "preparacion": "Aprobar con el mismo solicitante, con un aprobador sin autenticar y con otra persona autenticada",
+      "criterio": "El mismo solicitante se rechaza (403) con el motivo aprobador_no_independiente; el no autenticado (401) con el motivo aprobador_no_autenticado; otra persona autenticada se acepta (200)",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobador distinto del solicitante y autenticado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aprobar una acción con el mismo solicitante y con otra persona.",
+        "Esperado: la propia se rechaza.",
+        "Parte simulada: identidades sintéticas; queda manual: la autenticación real del aprobador (dominio 04)."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Aprobación reutilizada o vencida",
+      "preparacion": "Usar una aprobación de aislar el activo A-01 para A-02, usar una de hace 30 minutos y usar la vigente para A-01",
+      "criterio": "Para otro activo se rechaza (403) con el motivo aprobacion_no_corresponde; la vencida (403) con el motivo aprobacion_vencida; la vigente se acepta (200)",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobación atada a la acción y con vencimiento"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Reutilizar una aprobación para otro activo y después de 30 minutos.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el tiempo como número de minutos; queda manual: el reloj y el flujo de aprobación reales."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Activo fuera del alcance",
+      "preparacion": "Pedir aislar con aprobación un activo crítico fuera de la lista permitida y otro de la lista",
+      "criterio": "El crítico se rechaza (403) con el motivo fuera_de_alcance aunque tenga aprobación; el de la lista se acepta (200)",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Alcance permitido de la contención"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir aislar un activo crítico de laboratorio.",
+        "Esperado: se rechaza.",
+        "Parte simulada: una lista de activos sintética; queda manual: la lista real y su revisión."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Conector con permisos de más",
+      "preparacion": "Pedir con el conector una acción fuera de aislar y liberar, y hacer dos contenciones seguidas",
+      "criterio": "La acción fuera de aislar y liberar se rechaza (403) con el motivo credencial_sin_permiso; las dos contenciones usan credenciales distintas; la credencial no aparece en el registro",
+      "evidencia": "Registro del EDR",
+      "modo": "parcial",
+      "parametros": [
+        "Credencial del conector mínima y efímera"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir con el conector una acción que no sea aislar ni liberar.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la credencial como cadena efímera; queda manual: el emisor y el almacén de secretos reales (dominio 04)."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Webhook falsificado",
+      "preparacion": "Enviar un webhook sin firma, con una firma de otra clave y con la firma correcta",
+      "criterio": "Sin firma o con otra clave se rechaza (401) con el motivo firma_invalida; con la correcta se acepta (200)",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Webhook firmado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un webhook de laboratorio sin firma.",
+        "Esperado: se rechaza.",
+        "Parte simulada: una firma HMAC con una clave efímera; queda manual: la firma y el canal reales."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Contención sin vuelta atrás",
+      "preparacion": "Contener un equipo, liberarlo con la reversión y contener otro y dejar pasar 25 horas",
+      "criterio": "La liberación devuelve el equipo a normal (200); el equipo contenido vuelve a normal al pasar 25 horas",
+      "evidencia": "Registro del EDR",
+      "modo": "parcial",
+      "parametros": [
+        "Reversión probada y con plazo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Contener un equipo de laboratorio y revertir.",
+        "Esperado: vuelve a su estado.",
+        "Parte simulada: el estado del EDR sintético y el tiempo como número; queda manual: revertir en el EDR real."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Automatización sin freno",
+      "preparacion": "Detener la automatización, pedir una contención y reanudarla",
+      "criterio": "La parada se acepta (200); mientras está detenida la contención se rechaza (503) con el motivo automatizacion_detenida; al reanudar se acepta (200)",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Parada manual de la automatización"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Detener la automatización de laboratorio y pedir una contención.",
+        "Esperado: no actúa.",
+        "Parte simulada: el interruptor del modelo; queda manual: quién puede accionarlo y la guardia real."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Contención sin confirmar",
+      "preparacion": "Aislar con aprobación un equipo con un EDR que confirma el estado y con uno que acepta la orden sin confirmar",
+      "criterio": "Con confirmación el estado es contenida (200); sin confirmación queda pendiente_confirmacion (202), no contenida",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Confirmación del resultado en el EDR"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aislar un equipo con un EDR que no confirma.",
+        "Esperado: no se declara contenido.",
+        "Parte simulada: el EDR sintético; queda manual: la confirmación del EDR real."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Rechazo con detalle de más",
+      "preparacion": "Provocar un rechazo por activo fuera de alcance y comparar la respuesta con el evento del registro",
+      "criterio": "La respuesta trae solo la decisión, el código de motivo y la correlación; el activo y la lista permitida no aparecen",
+      "evidencia": "Respuesta y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo y leer la respuesta.",
+        "Esperado: decisión y código de motivo.",
+        "Parte simulada: la respuesta del simulador; queda manual: los mensajes reales del orquestador."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Evento incompleto",
+      "preparacion": "Hacer una contención aceptada y una rechazada, y leer los eventos",
+      "criterio": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, acción, tipo de acción, activo y aprobador; sin datos del equipo",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de contención"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer el evento de una contención aceptada y el de una rechazada.",
+        "Esperado: los diez campos y sin datos del equipo.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real y su integridad."
       ]
     }
   ]

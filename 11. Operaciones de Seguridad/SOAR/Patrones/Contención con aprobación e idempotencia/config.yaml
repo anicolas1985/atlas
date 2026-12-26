@@ -6,6 +6,21 @@ soar:
   idempotency_key: case-action-asset
   impact_approval: required
   timeout: contextual
+  timeout_seconds: 30
+  max_retries: 3
+  approver: distinct-authenticated
+  approval_binding: action-asset-expiring
+  approval_ttl_minutes: 15
+  scope: allowlist
+  connector_scope: isolate-release-only
+  credential: short-lived
+  webhook_auth: signed
+  rollback: required
+  containment_ttl_hours: 24
+  kill_switch: available
+  confirm_result: required
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,7 +29,12 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - action_id
+  - action
+  - asset_ref
+  - approver_ref
   exclude:
   - credentials
   - tokens
   - session_contents
+  - sensitive_values

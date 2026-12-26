@@ -22,6 +22,18 @@
       "fuente": "IR-4"
     },
     {
+      "descripcion": "Tiempo de espera de 30 segundos o menos",
+      "ruta": "soar.timeout_seconds",
+      "operador": "le",
+      "valor": 30
+    },
+    {
+      "descripcion": "Hasta 3 reintentos",
+      "ruta": "soar.max_retries",
+      "operador": "le",
+      "valor": 3
+    },
+    {
       "descripcion": "El registro excluye credenciales y tokens",
       "ruta": "audit.exclude",
       "operador": "contiene_todos",
@@ -31,10 +43,117 @@
       ]
     },
     {
+      "descripcion": "El registro excluye contenido de sesión y valores sensibles",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "session_contents",
+        "sensitive_values"
+      ]
+    },
+    {
       "descripcion": "El registro no guarda credenciales",
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Aprobador distinto del solicitante y autenticado",
+      "ruta": "soar.approver",
+      "operador": "eq",
+      "valor": "distinct-authenticated",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Aprobación atada a la acción y con vencimiento",
+      "ruta": "soar.approval_binding",
+      "operador": "eq",
+      "valor": "action-asset-expiring",
+      "fuente": "AC-3"
+    },
+    {
+      "descripcion": "Aprobación de 15 minutos o menos",
+      "ruta": "soar.approval_ttl_minutes",
+      "operador": "le",
+      "valor": 15
+    },
+    {
+      "descripcion": "Alcance permitido de la contención",
+      "ruta": "soar.scope",
+      "operador": "eq",
+      "valor": "allowlist",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Conector solo para aislar y liberar",
+      "ruta": "soar.connector_scope",
+      "operador": "eq",
+      "valor": "isolate-release-only",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Credencial del conector de corta vida",
+      "ruta": "soar.credential",
+      "operador": "eq",
+      "valor": "short-lived",
+      "fuente": "IA-5"
+    },
+    {
+      "descripcion": "Webhook firmado",
+      "ruta": "soar.webhook_auth",
+      "operador": "eq",
+      "valor": "signed",
+      "fuente": "IA-9"
+    },
+    {
+      "descripcion": "Reversión requerida",
+      "ruta": "soar.rollback",
+      "operador": "eq",
+      "valor": "required"
+    },
+    {
+      "descripcion": "Contención con vencimiento de 24 horas o menos",
+      "ruta": "soar.containment_ttl_hours",
+      "operador": "le",
+      "valor": 24
+    },
+    {
+      "descripcion": "Parada manual disponible",
+      "ruta": "soar.kill_switch",
+      "operador": "eq",
+      "valor": "available"
+    },
+    {
+      "descripcion": "Confirmación del resultado requerida",
+      "ruta": "soar.confirm_result",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IR-4"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "El evento lleva los diez campos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "action_id",
+        "action",
+        "asset_ref",
+        "approver_ref"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }
