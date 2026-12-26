@@ -289,7 +289,7 @@ flowchart LR
   g1_7["La tarea alcanza datos de otras personas"]:::amen
   g1_8["Los respaldos conservan los datos"]:::amen
   g1_9["Una restauración devuelve lo eliminado"]:::amen
-  g1_10["La respuesta revela por qué falló la validación"]:::amen
+  g1_10["La respuesta revela por qué se negó la solicitud"]:::amen
   g1_11["No se puede demostrar qué decisión se tomó"]:::amen
   g1_12["La evidencia conserva los datos eliminados"]:::amen
   g1_13["El registro guarda credenciales o tokens"]:::amen
@@ -362,7 +362,7 @@ flowchart LR
 |  | Campos del evento de eliminación | [Validacion.md#v12](Validacion.md#v12) |
 |  | Respuesta mínima al origen | [Validacion.md#v11](Validacion.md#v11) |
 
-**Riesgos cubiertos:** [Se elimina un dato bajo bloqueo legal](Validacion.md#v01) · [Los datos persisten más allá del propósito](Validacion.md#v02) · [Se declara eliminado lo que sigue en un sistema](Validacion.md#v03) · [Solicitud de eliminación de otra persona](Validacion.md#v05) · [La solicitud vence sin respuesta](Validacion.md#v06) · [Una consulta caída se lee como sin bloqueo](Validacion.md#v07) · [La tarea alcanza datos de otras personas](Validacion.md#v08) · [Los respaldos conservan los datos](Validacion.md#v09) · [Una restauración devuelve lo eliminado](Validacion.md#v10) · [La respuesta revela por qué falló la validación](Validacion.md#v11) · [No se puede demostrar qué decisión se tomó](Validacion.md#v12) · [La evidencia conserva los datos eliminados](Validacion.md#v13) · [El registro guarda credenciales o tokens](Validacion.md#v04)
+**Riesgos cubiertos:** [Se elimina un dato bajo bloqueo legal](Validacion.md#v01) · [Los datos persisten más allá del propósito](Validacion.md#v02) · [Se declara eliminado lo que sigue en un sistema](Validacion.md#v03) · [Solicitud de eliminación de otra persona](Validacion.md#v05) · [La solicitud vence sin respuesta](Validacion.md#v06) · [Una consulta caída se lee como sin bloqueo](Validacion.md#v07) · [La tarea alcanza datos de otras personas](Validacion.md#v08) · [Los respaldos conservan los datos](Validacion.md#v09) · [Una restauración devuelve lo eliminado](Validacion.md#v10) · [La respuesta revela por qué se negó la solicitud](Validacion.md#v11) · [No se puede demostrar qué decisión se tomó](Validacion.md#v12) · [La evidencia conserva los datos eliminados](Validacion.md#v13) · [El registro guarda credenciales o tokens](Validacion.md#v04)
 
 **Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; NIST SP 800-88, SP 800-122, el RGPD y la hoja de registros de OWASP con su texto):** [NIST SP 800-53 Rev.5 · SI-12](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · SI-12(3)](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · PT-3](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · MP-6](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · MP-6(1)](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AU-3](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AU-3(3)](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AU-12](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · SI-11](README.md#estándares-y-fundamentos-técnicos)
 
@@ -380,26 +380,25 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | F08 | D · Denegación de servicio | La solicitud queda sin respuesta y vence el plazo legal | Fecha de recepción, alerta de plazo y prórroga informada al titular | Plazo de respuesta al titular | [V06](Validacion.md#v06) | escrito en parte, no ejecutado |
 | F05 | T · Manipulación | Se asigna a un conjunto de datos un plazo sin propósito o mayor que el aprobado | Propósito obligatorio y plazo dentro del máximo aprobado para ese propósito | Retención aprobada por propósito | [V02](Validacion.md#v02) | escrito en parte, no ejecutado |
 | F01 | T · Manipulación | Se elimina un dato bajo bloqueo legal | Respetar el bloqueo legal | Bloqueo legal respetado | [V01](Validacion.md#v01) | escrito en parte, no ejecutado |
-| F01 | S · Suplantación | Solicitud de eliminación de otra persona | Verificar identidad cuando aplique | Identidad verificada del solicitante | [V05](Validacion.md#v05) | escrito en parte, no ejecutado |
 | F06 | T · Manipulación | La consulta del bloqueo falla y se trata como si no hubiera bloqueo | Sin respuesta de la consulta, no se elimina | Sin respuesta del bloqueo, no se elimina | [V07](Validacion.md#v07) | escrito en parte, no ejecutado |
 | F02 | R · Repudio | Se declara eliminado lo que sigue en un sistema | Confirmación de eliminación por sistema | Confirmación de eliminación | [V03](Validacion.md#v03) | escrito en parte, no ejecutado |
 | F02 | I · Divulgación de información | Los datos persisten más allá del propósito | Retención por propósito aprobada | Retención aprobada por propósito | [V02](Validacion.md#v02) | escrito en parte, no ejecutado |
 | F02 | T · Manipulación | La tarea alcanza datos de otras personas o de otro propósito | La tarea se acota al titular y al propósito | Alcance acotado al titular | [V08](Validacion.md#v08) | escrito en parte, no ejecutado |
 | F07 | I · Divulgación de información | Los datos siguen en copias y respaldos mucho después de la eliminación | Expiración documentada de copias y respaldos | Copias y respaldos con expiración documentada | [V09](Validacion.md#v09) | escrito en parte, no ejecutado |
 | F07 | T · Manipulación | Una restauración devuelve datos que ya se habían eliminado | Reaplicar el registro de eliminaciones al restaurar | Eliminación reaplicada al restaurar | [V10](Validacion.md#v10) | escrito en parte, no ejecutado |
-| F03 | I · Divulgación de información | La respuesta revela por qué falló la validación | Mensaje genérico al origen; motivo detallado solo en el registro | Respuesta mínima al origen | [V11](Validacion.md#v11) | escrito en parte, no ejecutado |
+| F03 | I · Divulgación de información | La respuesta revela por qué se negó la solicitud | Mensaje genérico al origen; motivo detallado solo en el registro | Respuesta mínima al origen | [V11](Validacion.md#v11) | escrito en parte, no ejecutado |
 | F04 | R · Repudio | No se puede demostrar qué decisión se tomó y por qué | Evento correlacionado por decisión, con la operación y el objeto | Campos del evento de eliminación | [V12](Validacion.md#v12) | escrito en parte, no ejecutado |
 | F04 | I · Divulgación de información | El registro guarda credenciales o tokens | Excluir credenciales y tokens | Datos excluidos del registro | [V04](Validacion.md#v04) | escrito en parte, no ejecutado |
 | F04 | I · Divulgación de información | La evidencia de la eliminación conserva los datos que se eliminaron | Evidencia con una referencia seudónima, sin el dato eliminado | Evidencia sin datos del titular | [V13](Validacion.md#v13) | escrito en parte, no ejecutado |
 <!-- /atlas:stride -->
 
-**Etiquetas STRIDE.** En F08, quien pide por otra persona es suplantación, y la solicitud que vence sin respuesta es denegación del derecho del titular. La fila de F05 es manipulación del plazo o del propósito. En F01, el bloqueo ignorado es manipulación y la solicitud de otra persona, suplantación. En F06, la consulta caída que se lee como «sin bloqueo» es manipulación del resultado. En F02, declarar eliminado lo que no lo está es repudio, los datos que persisten son divulgación y la tarea que borra de más es manipulación. En F07, los respaldos que conservan los datos son divulgación y la restauración que los devuelve es manipulación. F03 es divulgación del detalle. En F04, la decisión que no se puede demostrar es repudio y las credenciales o los datos eliminados en el registro son divulgación.
+**Etiquetas STRIDE.** En F08, quien pide por otra persona es suplantación, y la solicitud que vence sin respuesta es denegación del derecho del titular. La fila de F05 es manipulación del plazo o del propósito. En F01, el bloqueo ignorado es manipulación. En F06, la consulta caída que se lee como «sin bloqueo» es manipulación del resultado. En F02, declarar eliminado lo que no lo está es repudio, los datos que persisten son divulgación y la tarea que borra de más es manipulación. En F07, los respaldos que conservan los datos son divulgación y la restauración que los devuelve es manipulación. F03 es divulgación del detalle. En F04, la decisión que no se puede demostrar es repudio y las credenciales o los datos eliminados en el registro son divulgación.
 
-**Filas reasignadas y nuevas.** La fila de F01 sobre la solicitud de otra persona citaba «Retención aprobada por propósito» (V02), que no la sostiene: ahora cita «Identidad verificada del solicitante» (V05). La de F03 y la primera de F04 citaban «Datos excluidos del registro» (V04) para una respuesta con detalle y para la falta de evidencia de la decisión: ahora citan «Respuesta mínima al origen» (V11) y «Campos del evento de eliminación» (V12); V04 conserva las credenciales y los tokens. Se conservan las filas de F01 (V01), F02 (V03, V02) y F04 (V04). Son nuevas las demás filas y el flujo F08 con la zona del titular.
+**Filas reasignadas y nuevas.** La fila de la solicitud de otra persona citaba «Retención aprobada por propósito» (V02), que no la sostiene: ahora cita «Identidad verificada del solicitante» (V05). La de F03 y la primera de F04 citaban «Datos excluidos del registro» (V04) para una respuesta con detalle y para la falta de evidencia de la decisión: ahora citan «Respuesta mínima al origen» (V11) y «Campos del evento de eliminación» (V12); V04 conserva las credenciales y los tokens. La solicitud de otra persona tenía una fila en F01 y otra en F08 con el mismo parámetro y caso (V05); se conserva la de F08, porque el titular entra por ahí, y se retira la de F01. Se conservan las filas de F01 (V01), F02 (V03, V02) y F04 (V04). Son nuevas las demás filas y el flujo F08 con la zona del titular.
 
 ### Flujos sin análisis STRIDE
 
-Ninguno: los flujos que cruzan un límite de confianza o tocan identidad, secretos, claves o datos sensibles tienen filas STRIDE, y los demás se declaran aquí con su razón (ADR-003 y ADR-010).
+Ninguno: todos los flujos cruzan un límite de confianza o tocan identidad, secretos, claves o datos sensibles, y tienen filas STRIDE (ADR-003 y ADR-010).
 
 ## Detalle de interfaces y datos
 
@@ -535,6 +534,7 @@ python3 -m pytest pruebas/ -v   # offline, solo 127.0.0.1
 - **Dependencias:** el inventario de datos y su clasificación (capacidad «Clasificación de Información»), la identidad del solicitante (dominio 04), la gestión de claves, el registro de bloqueos legales y la gestión de respaldos son de otros patrones y dominios, y solo se registran.
 - **`Baseline.md` y `contrato.json`:** se regeneraron desde `config.yaml`, `arquitectura.json` y `casos.json`.
 - **OSA:** SP-013 y SP-019 se leyeron; ver «Estándares y fundamentos técnicos».
+- **Uso del OWASP Cheat Sheet Series como fuente:** decisión abierta del programa ([ADR-009](../../../../.atlas/decisiones/ADR-009-decisiones-abiertas.md)). Solo lo usa «Datos excluidos del registro»; sin su aprobación queda apoyado solo en AU-3, que no cubre la exclusión.
 - **Las citas no tuvieron revisión independiente.**
 
 ## Adopción

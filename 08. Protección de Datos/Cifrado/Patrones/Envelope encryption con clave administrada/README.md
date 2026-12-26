@@ -436,7 +436,7 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 
 ### Flujos sin análisis STRIDE
 
-Ninguno: los flujos que cruzan un límite de confianza o tocan identidad, secretos, claves o datos sensibles tienen filas STRIDE, y los demás se declaran aquí con su razón (ADR-003 y ADR-010).
+Ninguno: todos los flujos cruzan un límite de confianza o tocan identidad, secretos, claves o datos sensibles, y tienen filas STRIDE (ADR-003 y ADR-010).
 
 ## Detalle de interfaces y datos
 
@@ -579,6 +579,7 @@ python3 -m pytest pruebas/ -v   # offline, solo 127.0.0.1
 - **Dependencias:** la gestión del ciclo de vida de claves (capacidad «Gestión de Claves», otro patrón), la identidad de las aplicaciones (dominio 04) y el registro de auditoría de la plataforma son de otros patrones y dominios, y solo se registran.
 - **`Baseline.md` y `contrato.json`:** se regeneraron desde `config.yaml`, `arquitectura.json` y `casos.json`.
 - **OSA:** SP-013 y SP-039 se leyeron; ver «Estándares y fundamentos técnicos».
+- **Uso del OWASP Cheat Sheet Series como fuente:** decisión abierta del programa ([ADR-009](../../../../.atlas/decisiones/ADR-009-decisiones-abiertas.md)). Lo usan «Material de claves fuera de los registros», «Datos excluidos del registro» y «Clave maestra no exportable». Sin su aprobación, quedan apoyados solo en SC-12 y AU-3, que cubren el objetivo de forma parcial: AU-3 no dice qué excluir y SC-12 no dice que la clave maestra no se exporte. Los tres siguen marcados como revisada por el contraste con NIST; el valor de cada uno depende de esa decisión. Los demás parámetros combinan una fuente NIST sustantiva con la hoja y no dependen de ella para el valor.
 - **Las citas no tuvieron revisión independiente.**
 
 ## Adopción
