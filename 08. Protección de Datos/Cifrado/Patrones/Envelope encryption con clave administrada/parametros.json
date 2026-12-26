@@ -20,6 +20,30 @@
         {
           "nombre": "Clave administrada por propósito",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Clave de datos por objeto",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Clave maestra no exportable",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Contexto de la clave envuelta",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Identidad autorizada para usar la clave",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Rotación de la clave maestra",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
@@ -50,6 +74,44 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Campos del evento de clave",
+          "enlace": "Validacion.md#v15"
+        }
+      ]
+    },
+    {
+      "nombre": "Biblioteca AEAD",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Clave de datos en claro solo en memoria",
+          "enlace": "Validacion.md#v08"
+        }
+      ]
+    },
+    {
+      "nombre": "Administración de claves",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Administración separada del uso",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Espera para destruir la clave",
+          "enlace": "Validacion.md#v13"
         }
       ]
     }
@@ -62,13 +124,23 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-13: Cryptographic Protection",
+          "clausula": "SC-13: determinar los usos criptográficos e implementar los tipos de criptografía requeridos para cada uno. Cobertura parcial: no nombra un algoritmo ni exige un modo autenticado (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-28: Protection of Information at Rest",
+          "clausula": "SC-28: proteger la confidencialidad y la integridad de la información en reposo; el refuerzo SC-28(1) pide mecanismos criptográficos contra la divulgación y la modificación no autorizadas. Cobertura parcial: no dice qué modo usar (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-38D",
+          "clausula": "GCM da confidencialidad y asegura la autenticidad de los datos cifrados; el descifrado autenticado devuelve el texto o un error FAIL (apartados 3 y 5.2.2) (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/38/d/final"
+        },
+        {
+          "marco": "OWASP Cryptographic Storage Cheat Sheet",
+          "clausula": "usar modos autenticados, que dan integridad y autenticidad además de confidencialidad; GCM y CCM como primera preferencia (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -80,19 +152,24 @@
     },
     {
       "nombre": "Nonce único por clave",
-      "valor": "único",
+      "valor": "único; con nonce aleatorio, como máximo 2^32 cifrados por clave",
       "componente": "KMS y biblioteca AEAD",
       "fundamento": [
         {
+          "marco": "NIST SP 800-38D",
+          "clausula": "apartado 8: la probabilidad de invocar el cifrado con el mismo IV y la misma clave sobre dos entradas distintas no supera 2^-32, y repetir un IV expone a ataques de falsificación; apartado 8.3: con IV generado de forma aleatoria el total de invocaciones con una clave no supera 2^32 (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/38/d/final"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-13: Cryptographic Protection",
+          "clausula": "SC-13: implementar la criptografía requerida para cada uso. Cobertura parcial: no trata de nonces (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "el nonce no se repite con la misma clave; se genera de forma segura o por contador",
+      "recomendado": "el nonce no se repite con la misma clave y el número de cifrados por clave tiene un tope; se genera de forma segura o por contador",
       "riesgo_laxo": "Una repetición compromete clave e integridad en modos como GCM.",
       "riesgo_estricto": "Gestionar contadores añade complejidad; se prefiere generación aleatoria con rotación de clave."
     },
@@ -103,8 +180,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-12: Cryptographic Key Establishment and Management",
+          "clausula": "SC-12: establecer y gestionar las claves según los requisitos que define la organización. Cobertura parcial: no dice que cada clave tenga un solo propósito (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-57 Parte 1 Rev. 5",
+          "clausula": "apartado 5.2: en general una clave se usa para un solo propósito (cifrado, autenticación de integridad, envoltura de claves, generación de bits aleatorios o firmas), porque limitar el uso limita el daño si se compromete (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final"
+        },
+        {
+          "marco": "OWASP Key Management Cheat Sheet",
+          "clausula": "apartado Key Usage: una sola clave debe usarse para un solo propósito (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -121,8 +208,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: Content of Audit Records",
+          "clausula": "AU-3: contenido de los registros de auditoría; la guía pide considerar que el registro puede revelar información de personas. Cobertura parcial: no trata de claves (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "las claves de cifrado y otros secretos primarios no se registran directamente: se eliminan, enmascaran, sanean, resumen o cifran (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -139,8 +231,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: contenido de los registros de auditoría. Cobertura parcial: dice qué contiene un registro, no qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "los valores de identificación de sesión, los tokens de acceso y las contraseñas de autenticación no se registran directamente (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -149,6 +246,236 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Clave de datos por objeto",
+      "valor": "una por objeto",
+      "componente": "KMS y biblioteca AEAD",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-57 Parte 1 Rev. 5",
+          "clausula": "apartado 5.2: limitar el uso de una clave limita el daño si se compromete. Cobertura parcial: habla de un propósito por clave, no de una clave por objeto (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final"
+        },
+        {
+          "marco": "OWASP Cryptographic Storage Cheat Sheet",
+          "clausula": "la clave de cifrado de datos (DEK) cifra los datos y la clave de cifrado de claves (KEK) cifra la DEK. Cobertura parcial: no fija la granularidad de la DEK (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "cada objeto se cifra con una clave de datos nueva",
+      "riesgo_laxo": "Una clave compartida por muchos objetos expone a todos si se compromete y acerca el tope de usos del apartado 8.3 de SP 800-38D.",
+      "riesgo_estricto": "Una clave por objeto multiplica las claves envueltas que se guardan y se reenvuelven al rotar."
+    },
+    {
+      "nombre": "Clave maestra no exportable",
+      "valor": "sin exportación",
+      "componente": "KMS y biblioteca AEAD",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-12: establecer y gestionar las claves. Cobertura parcial: no dice que la clave maestra no se exporte (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Key Management Cheat Sheet",
+          "clausula": "las claves y las operaciones criptográficas se hacen dentro del almacén protegido (acceso a claves, cifrado, descifrado, firma). Cobertura parcial: describe un almacén protegido, no una política de exportación (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html"
+        },
+        {
+          "marco": "OWASP Cryptographic Storage Cheat Sheet",
+          "clausula": "la KEK se guarda separada de la DEK, en otro sistema, y debe ser al menos tan fuerte como la DEK (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "la clave maestra no sale del servicio de claves; envolver y desenvolver son operaciones del servicio",
+      "riesgo_laxo": "Una copia de la clave maestra permite desenvolver todas las claves de datos fuera de control.",
+      "riesgo_estricto": "Sin exportación no hay copia de respaldo propia; se depende de la réplica del servicio."
+    },
+    {
+      "nombre": "Clave de datos en claro solo en memoria",
+      "valor": "solo en memoria",
+      "componente": "Biblioteca AEAD",
+      "fundamento": [
+        {
+          "marco": "OWASP Key Management Cheat Sheet",
+          "clausula": "el código de aplicación no debe leer ni usar claves en bruto y las operaciones se hacen en el almacén protegido. Cobertura parcial: el patrón sí entrega la clave de datos a la aplicación durante el cifrado, así que esta cita apoya reducir su tiempo de vida y no el modelo (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html"
+        },
+        {
+          "marco": "NIST SP 800-57 Parte 1 Rev. 5",
+          "clausula": "apartado 8.3.4: todas las copias de una clave secreta se destruyen en cuanto no se necesitan. Cobertura parcial: no menciona la memoria de una aplicación (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "la clave de datos en claro vive solo en memoria durante la operación y no se escribe en disco, caché ni registros",
+      "riesgo_laxo": "Una clave en claro en disco o en un volcado expone los datos aunque la clave maestra esté protegida.",
+      "riesgo_estricto": "Descartar la clave tras cada operación obliga a desenvolverla de nuevo y suma llamadas al servicio."
+    },
+    {
+      "nombre": "Contexto de la clave envuelta",
+      "valor": "contexto obligatorio",
+      "componente": "KMS y biblioteca AEAD",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-38D",
+          "clausula": "GCM también autentica datos adicionales que no se cifran (apartado 3). Cobertura parcial: no trata de ligar una clave envuelta a un objeto (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/38/d/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "al envolver se liga la clave de datos a un contexto (objeto y propósito) y al desenvolver se exige el mismo contexto",
+      "riesgo_laxo": "Sin contexto, la clave envuelta de un objeto sirve para otro y se puede sustituir.",
+      "riesgo_estricto": "Un contexto que cambia con el tiempo impide descifrar; se fija a identificadores estables."
+    },
+    {
+      "nombre": "Identidad autorizada para usar la clave",
+      "valor": "autenticada y autorizada",
+      "componente": "KMS y biblioteca AEAD",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos. Cobertura parcial: no trata de claves ni de identidades de aplicaciones (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: aplicar el principio de mínimo privilegio, con los accesos necesarios para las tareas asignadas, también a procesos que actúan en nombre de usuarios (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Key Management Cheat Sheet",
+          "clausula": "el acceso a las claves y a su gestión se restringe a los roles, servicios y cargas autorizados con una necesidad operativa verificada (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "quien pide generar o desenvolver una clave de datos se autentica y está autorizado para esa clave",
+      "riesgo_laxo": "Una aplicación ajena obtiene claves de datos que no le corresponden.",
+      "riesgo_estricto": "Una autorización por clave multiplica las políticas que mantener."
+    },
+    {
+      "nombre": "Rotación de la clave maestra",
+      "valor": "365 días (tope de las pruebas: 730)",
+      "componente": "KMS y biblioteca AEAD",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-57 Parte 1 Rev. 5",
+          "clausula": "tabla 1: para una clave simétrica de envoltura se sugiere un periodo de uso del originador menor de 2 años y uno del receptor menor que ese periodo más 3 años; pueden convenir periodos más largos o más cortos según el entorno. Cobertura parcial: no fija 365 días (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final"
+        },
+        {
+          "marco": "OWASP Key Management Cheat Sheet",
+          "clausula": "para retirar una KEK se reenvuelven las DEK con la KEK nueva antes de destruir la anterior; los periodos se definen con una evaluación de riesgo (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "la clave maestra se rota dentro de un plazo máximo y las claves de datos se reenvuelven con la clave nueva antes de destruir la anterior",
+      "riesgo_laxo": "Una clave maestra sin límite de uso protege datos nuevos aunque haya sido comprometida.",
+      "riesgo_estricto": "Rotar muy seguido cuesta reenvolver todas las claves de datos y aumenta el riesgo de una pérdida."
+    },
+    {
+      "nombre": "Administración separada del uso",
+      "valor": "roles separados",
+      "componente": "Administración de claves",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: identificar y documentar las funciones que se separan y definir autorizaciones de acceso que la respalden; la guía incluye repartir las funciones de apoyo entre personas o roles distintos. Cobertura parcial: no menciona administrar claves frente a usarlas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: mínimo privilegio para usuarios y procesos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "el rol que rota o destruye la clave maestra no puede usarla para desenvolver, y quien la usa no la administra",
+      "riesgo_laxo": "Un administrador con acceso a descifrar lee todos los datos sin que nadie más intervenga.",
+      "riesgo_estricto": "Separar roles retrasa una rotación urgente si falta quien administre."
+    },
+    {
+      "nombre": "Espera para destruir la clave",
+      "valor": "7 días",
+      "componente": "Administración de claves",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-57 Parte 1 Rev. 5",
+          "clausula": "apartado 8.3.4: las copias de una clave secreta se destruyen en cuanto no se necesitan y de un modo que no deje rastros. Cobertura parcial: no fija una espera (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final"
+        },
+        {
+          "marco": "NIST SP 800-88 Rev. 1",
+          "clausula": "apartado 2.6: el borrado criptográfico sanea los datos al sanear la clave que los cifra; solo conviene cuando se sabe que todas las copias de la clave se sanean. Cobertura parcial: no trata de una espera previa (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/88/r1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "la destrucción de una clave maestra espera un plazo y se puede cancelar dentro de él",
+      "riesgo_laxo": "Destruir sin espera vuelve irrecuperables los datos si fue un error o un ataque.",
+      "riesgo_estricto": "Una espera larga mantiene viva una clave que debería haber desaparecido."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "solo el código de motivo",
+      "componente": "KMS y biblioteca AEAD",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir sin revelar información explotable, y mostrarlos solo a quien defina la organización. Cobertura parcial: trata de errores de sistemas y no de respuestas de un servicio de claves (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "la aplicación recibe el identificador, la decisión y un código de motivo; el detalle queda solo en el registro",
+      "riesgo_laxo": "La respuesta indica si falló la identidad, el propósito o el contexto y ayuda a probar combinaciones.",
+      "riesgo_estricto": "Un mensaje demasiado genérico dificulta corregir una llamada; se compensa con un código de motivo documentado."
+    },
+    {
+      "nombre": "Campos del evento de clave",
+      "valor": "ocho campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: el registro establece qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados. Cobertura parcial: no fija ocho campos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría con el contenido definido en AU-3 para los tipos de evento definidos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V15",
+      "recomendado": "cada decisión deja un evento con marca de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación y referencia de la clave",
+      "riesgo_laxo": "Sin esos campos no se puede reconstruir quién usó qué clave ni por qué se rechazó.",
+      "riesgo_estricto": "Más campos exigen más cuidado para no registrar contenido sensible."
     }
   ]
 }

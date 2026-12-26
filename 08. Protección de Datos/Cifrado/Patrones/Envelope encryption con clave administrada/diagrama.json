@@ -1,7 +1,7 @@
 {
   "historia": {
     "problema": "Una aplicación cifra registros con una clave que guarda en el mismo repositorio. Quien accede al repositorio lee todo. Además reutiliza el valor de inicialización: en un modo como GCM, repetirlo con la misma clave permite recuperar claves y falsificar datos.",
-    "idea": "Cada objeto se cifra con una clave de datos propia y esa clave se guarda cifrada con una clave administrada en un servicio de claves, que valida identidad y propósito. Se usa cifrado autenticado con un nonce único y datos asociados coherentes; antes de usar un dato, se verifica su autenticidad."
+    "idea": "Cada objeto se cifra con una clave de datos propia y esa clave se guarda cifrada con una clave administrada en un servicio de claves, que valida identidad y propósito y no exporta la clave maestra. Se usa cifrado autenticado con un nonce único y datos asociados coherentes; antes de usar un dato, se verifica su autenticidad. La clave maestra se rota con un plazo máximo y se destruye solo tras una espera, por un rol que no puede descifrar."
   },
   "etapas": [
     {
@@ -17,12 +17,20 @@
     },
     {
       "nombre": "2 · Parámetros seguros",
-      "pregunta": "¿Nonce único?",
+      "pregunta": "¿Nonce único y clave de datos por objeto?",
       "si_falla": "compromiso de clave.",
       "controles": [
         {
           "nombre": "Nonce único por clave",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Clave de datos por objeto",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Clave de datos en claro solo en memoria",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
@@ -34,12 +42,43 @@
         {
           "nombre": "Clave administrada por propósito",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Identidad autorizada para usar la clave",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Contexto de la clave envuelta",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Clave maestra no exportable",
+          "enlace": "Validacion.md#v07"
         }
       ]
     },
     {
-      "nombre": "4 · No filtrar",
-      "pregunta": "¿Qué queda en registros?",
+      "nombre": "4 · Administrar",
+      "pregunta": "¿Quién rota o destruye la clave maestra?",
+      "si_falla": "claves eternas o destruidas por error.",
+      "controles": [
+        {
+          "nombre": "Rotación de la clave maestra",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Administración separada del uso",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Espera para destruir la clave",
+          "enlace": "Validacion.md#v13"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · No filtrar",
+      "pregunta": "¿Qué queda en registros y respuestas?",
       "si_falla": "material expuesto.",
       "controles": [
         {
@@ -49,6 +88,14 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Campos del evento de clave",
+          "enlace": "Validacion.md#v15"
         }
       ]
     }
@@ -72,11 +119,55 @@
         {
           "nombre": "Claves o datos en claro en los registros",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Una sola clave de datos protege muchos objetos",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "La clave maestra sale del servicio de claves",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "La clave de datos en claro queda en disco o en un registro",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Se cambia la clave envuelta de un objeto por la de otro",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Otra aplicación se hace pasar por la autorizada",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Una clave maestra comprometida no se rota",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Quien administra la clave también descifra",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Se destruye la clave maestra sin espera",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "La respuesta revela por qué falló la validación",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "No se puede demostrar qué decisión se tomó",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v05"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; NIST SP 800-38D, 800-57 y 800-88 y las hojas de OWASP con su texto)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · SC-13",
@@ -92,6 +183,26 @@
         },
         {
           "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

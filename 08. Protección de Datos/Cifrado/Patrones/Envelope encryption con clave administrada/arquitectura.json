@@ -23,12 +23,23 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ KMS y biblioteca AEAD<br/>identidad, propósito, nonce"
+          "nombre": "🛡 KMS y biblioteca AEAD<br/>identidad, propósito, nonce"
         },
         {
           "id": "KEK",
-          "nombre": "🗝️ Clave maestra KEK<br/>no sale del KMS",
+          "nombre": "🗝 Clave maestra KEK<br/>no sale del KMS",
           "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "ADM",
+      "nombre": "Administración de claves",
+      "tipo": "gobierno",
+      "nodos": [
+        {
+          "id": "ADN",
+          "nombre": "👤 Administrador de claves<br/>rota y destruye, no descifra"
         }
       ]
     },
@@ -39,7 +50,7 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Almacenamiento<br/>guarda solo cifrado",
+          "nombre": "⚙ Almacenamiento<br/>guarda solo cifrado",
           "forma": "datos"
         },
         {
@@ -49,7 +60,7 @@
         },
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -84,6 +95,24 @@
             "Nonce único por clave"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Otra aplicación se hace pasar por la autorizada para obtener una clave de datos",
+          "mitigacion": "El servicio autentica a quien llama y comprueba que esté autorizado para esa clave",
+          "parametros": [
+            "Identidad autorizada para usar la clave"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Una sola clave de datos protege muchos objetos y su compromiso los expone a todos",
+          "mitigacion": "Una clave de datos nueva por cada objeto",
+          "parametros": [
+            "Clave de datos por objeto"
+          ],
+          "caso": "V06"
         }
       ],
       "confidencial": false
@@ -96,8 +125,19 @@
       "vista": "cif",
       "interfaz": "Cifrado local",
       "campos": "plaintext, DEK, nonce",
-      "validacion": "Nonce único por mensaje",
       "clasificacion": "🔒 confidencial",
+      "validacion": "Nonce único por mensaje; la clave de datos en claro no se escribe en disco ni en registros",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La clave de datos en claro queda en disco, en una caché o en un registro",
+          "mitigacion": "Mantener la clave de datos en claro solo en memoria y descartarla tras cifrar",
+          "parametros": [
+            "Clave de datos en claro solo en memoria"
+          ],
+          "caso": "V08"
+        }
+      ],
       "confidencial": true
     },
     {
@@ -108,8 +148,19 @@
       "vista": "env",
       "interfaz": "Operación de KMS",
       "campos": "DEK, contexto",
-      "validacion": "La clave maestra no se exporta",
       "clasificacion": "🔒 confidencial",
+      "validacion": "La clave maestra no se exporta; envolver y desenvolver ocurren dentro del servicio",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La clave maestra sale del servicio de claves y se copia",
+          "mitigacion": "Operaciones de envolver y desenvolver dentro del servicio, sin exportación",
+          "parametros": [
+            "Clave maestra no exportable"
+          ],
+          "caso": "V07"
+        }
+      ],
       "confidencial": true
     },
     {
@@ -151,10 +202,53 @@
       "etiqueta": "guardar la clave envuelta",
       "vista": "alm",
       "interfaz": "Almacenamiento",
-      "campos": "dek_cifrada, ciphertext",
-      "validacion": "Nunca se guarda la clave en claro",
+      "campos": "dek_cifrada, ciphertext, contexto",
       "clasificacion": "🔒 interno",
+      "validacion": "Nunca se guarda la clave en claro; la clave envuelta lleva el contexto del objeto",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se cambia la clave envuelta de un objeto por la de otro y el desenvolver la acepta",
+          "mitigacion": "La clave envuelta lleva un contexto que el servicio comprueba al desenvolver",
+          "parametros": [
+            "Contexto de la clave envuelta"
+          ],
+          "caso": "V09"
+        }
+      ],
       "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "desenvolver la clave de datos",
+      "vista": "des",
+      "interfaz": "API criptográfica autenticada",
+      "campos": "key_ref, context, encrypted_dek, operation",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El servicio devuelve la clave de datos solo si identidad, propósito y contexto coinciden con los de la clave envuelta.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Una identidad ajena pide desenvolver la clave de datos de otro objeto",
+          "mitigacion": "El servicio autentica a quien llama y comprueba que esté autorizado para esa clave",
+          "parametros": [
+            "Identidad autorizada para usar la clave"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "La clave de datos se desenvuelve para un contexto distinto del del objeto",
+          "mitigacion": "Desenvolver solo con el mismo contexto con el que se envolvió",
+          "parametros": [
+            "Contexto de la clave envuelta"
+          ],
+          "caso": "V09"
+        }
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
@@ -172,9 +266,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V05"
+          "caso": "V14"
         }
       ],
       "confidencial": false
@@ -187,18 +281,18 @@
       "vista": "alm",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política, operation, key_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión, con la operación y la referencia de la clave",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de clave"
           ],
-          "caso": "V05"
+          "caso": "V15"
         },
         {
           "categoria": "I",
@@ -211,6 +305,47 @@
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "ADN",
+      "a": "B",
+      "etiqueta": "rotar o destruir la clave maestra",
+      "vista": "adm",
+      "interfaz": "Consola o API de administración de claves",
+      "campos": "key_ref, action, approver_ref, wait_days",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "Solo el rol administrador rota o destruye; no descifra datos; la destrucción espera un plazo.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Quien administra la clave maestra también la usa para descifrar datos",
+          "mitigacion": "Roles separados: el administrador no usa la clave y la aplicación no la administra",
+          "parametros": [
+            "Administración separada del uso"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Se destruye la clave maestra sin espera y los datos cifrados quedan irrecuperables",
+          "mitigacion": "Espera antes de la destrucción, con posibilidad de cancelar",
+          "parametros": [
+            "Espera para destruir la clave"
+          ],
+          "caso": "V13"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Una clave maestra comprometida sigue protegiendo datos nuevos sin límite de tiempo",
+          "mitigacion": "Rotación de la clave maestra con un plazo máximo; las claves de datos se reenvuelven",
+          "parametros": [
+            "Rotación de la clave maestra"
+          ],
+          "caso": "V11"
+        }
+      ],
+      "confidencial": true
     }
   ],
   "vistas": [
@@ -228,6 +363,16 @@
       "id": "alm",
       "titulo": "3. Se guarda el dato cifrado y su clave envuelta",
       "texto": "Al leer, se pide al KMS descifrar la clave de datos con autorización y registro."
+    },
+    {
+      "id": "des",
+      "titulo": "4. Se lee el dato: la clave de datos se desenvuelve",
+      "texto": "El KMS comprueba identidad, propósito y contexto antes de devolver la clave de datos."
+    },
+    {
+      "id": "adm",
+      "titulo": "5. Se administra la clave maestra",
+      "texto": "Un rol distinto del que usa la clave la rota o la destruye, con un plazo de espera."
     }
   ]
 }
