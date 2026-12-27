@@ -574,6 +574,7 @@ python3 -m pytest pruebas/ -v   # offline, solo 127.0.0.1 y datos en memoria
 - **Dependencia con el dominio 12:** la contención, la erradicación, la causa raíz y la fecha estimada del compromiso son de Respuesta a Incidentes. Solo se registra.
 - **Dependencia con Backup y Restauración y Disaster Recovery (dominio 13):** la segregación de las copias y el orden de restauración son de esas capacidades. Solo se registra.
 - **Citas:** no tuvieron revisión independiente.
+- **Relación con Restauración ordenada por dependencias (Disaster Recovery, dominio 13):** el orden de restauración es de ese patrón, que no modela la higiene de lo restaurado y remite a este. La credencial de recuperación vale 12 horas aquí y 60 minutos allí: son dos valores de laboratorio distintos, no una contradicción. Ninguno manda sobre el otro; quien aplique ambos sobre un mismo servicio fija un único valor según su riesgo.
 - **`Baseline.md` y `contrato.json`:** se regeneraron desde `config.yaml`, `arquitectura.json` y `casos.json`.
 
 ## Adopción

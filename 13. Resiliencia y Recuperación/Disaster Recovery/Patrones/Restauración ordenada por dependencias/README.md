@@ -543,6 +543,8 @@ python3 -m pytest pruebas/ -v   # offline, solo 127.0.0.1 y datos en memoria
 - **Dependencia con el dominio 03:** los proveedores de nube o de alojamiento de los que depende el sitio alterno son de Seguridad de Terceros. Solo se registra.
 - **Dependencia con Backup y Restauración y Continuidad del Negocio (dominio 13):** la segregación de las copias y el análisis de impacto que fija el RTO y el RPO son de esas capacidades. Solo se registra.
 - **Citas:** no tuvieron revisión independiente. IR 8374 está retirado; se cita solo su pasaje sobre el plan fuera de línea.
+- **Cambio declarado, rutas renombradas:** las rutas de política `environment.isolated` y `environment.production_credentials_allowed` pasaron a `recovery_env.isolated` y `recovery_env.production_credentials_allowed`, para no repetir la clave `environment` que ya fija `environment: synthetic_lab` en `config.yaml`. El contrato regenerado reemplaza el resumen anterior (`dependency_order`, `failback`, `rto_rpo`) por la configuración completa. No se quitó ninguna regla; cambian los nombres de las claves.
+- **Relación con Recuperación limpia con credenciales independientes (Resiliencia ante Ransomware, dominio 13):** este patrón no modela la higiene de lo restaurado; si el desastre fue un ataque, esa parte es de Recuperación limpia. La credencial de recuperación vale 60 minutos aquí y 12 horas allí: son dos valores de laboratorio distintos, fijados por separado en cada patrón sin una justificación común. Ninguno manda sobre el otro; quien aplique ambos sobre un mismo servicio fija un único valor según su riesgo.
 - **`Baseline.md` y `contrato.json`:** se regeneraron desde `config.yaml`, `arquitectura.json` y `casos.json`.
 
 ## Adopción
