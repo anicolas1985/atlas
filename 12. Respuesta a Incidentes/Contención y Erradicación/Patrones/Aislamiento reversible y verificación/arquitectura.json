@@ -12,6 +12,28 @@
       ]
     },
     {
+      "id": "OWN",
+      "nombre": "Responsable del servicio",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "OWN1",
+          "nombre": "🧑💼 Responsable del servicio<br/>acuerda el impacto"
+        }
+      ]
+    },
+    {
+      "id": "AUZ",
+      "nombre": "Automatización de contención",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "AUT",
+          "nombre": "🤖 Automatización de contención<br/>acciones de una lista"
+        }
+      ]
+    },
+    {
       "id": "OPE",
       "nombre": "Operador de contención",
       "tipo": "identidad",
@@ -29,6 +51,11 @@
           "id": "REV",
           "nombre": "↩️ Plan de reversión",
           "forma": "doc"
+        },
+        {
+          "id": "ERA",
+          "nombre": "🧹 Verificación de erradicación",
+          "forma": "decision"
         }
       ]
     },
@@ -53,6 +80,10 @@
           "id": "L",
           "nombre": "🗄️ Registro protegido",
           "forma": "datos"
+        },
+        {
+          "id": "ALR",
+          "nombre": "🔔 Alerta de medida vencida"
         }
       ]
     }
@@ -64,10 +95,11 @@
       "a": "B",
       "etiqueta": "orden de contención",
       "vista": "aut",
-      "interfaz": "Orden autorizada",
-      "campos": "incident_id, asset_id, action, approval_ref, rollback_ref",
+      "interfaz": "Orden autorizada y firmada",
+      "campos": "incident_id, asset_id, action, approval_ref, rollback_ref, expires_at, signature",
       "clasificacion": "🔒 interno",
-      "validacion": "El operador verifica la identidad del activo, el impacto, el alcance y la autorización.",
+      "confidencial": false,
+      "validacion": "El operador verifica la firma, la vigencia, la identidad del activo, el impacto, el alcance y la autorización.",
       "stride": [
         {
           "categoria": "E",
@@ -81,14 +113,22 @@
         {
           "categoria": "D",
           "amenaza": "Se interrumpe un servicio crítico sin acuerdo",
-          "mitigacion": "Impacto acordado antes",
+          "mitigacion": "Acuerdo del responsable del servicio antes de aislar",
           "parametros": [
-            "Reversión predefinida"
+            "Impacto acordado antes de aislar"
           ],
-          "caso": "V02"
+          "caso": "V06"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Una orden falsa, vencida o repetida aísla activos para provocar una interrupción",
+          "mitigacion": "Orden firmada por el coordinador, con vigencia y de un solo uso",
+          "parametros": [
+            "Orden autorizada y vigente"
+          ],
+          "caso": "V05"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F05",
@@ -99,8 +139,76 @@
       "interfaz": "Evaluación",
       "campos": "activo, dependencias",
       "clasificacion": "🔒 interno",
-      "validacion": "Se documenta qué se interrumpe",
-      "confidencial": false
+      "confidencial": false,
+      "validacion": "Se documenta qué se interrumpe y de qué activos depende el servicio.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "La evaluación omite las dependencias del activo y se aísla algo que otro servicio necesita",
+          "mitigacion": "Evaluación de dependencias y acuerdo del responsable",
+          "parametros": [
+            "Impacto acordado antes de aislar"
+          ],
+          "caso": "V06"
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "de": "OWN1",
+      "a": "B",
+      "etiqueta": "acuerdo de impacto",
+      "vista": "aut",
+      "tipo": "identidad",
+      "interfaz": "Acuerdo del responsable del servicio",
+      "campos": "asset_id, service, approver_ref, decision",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "El operador verifica que quien acuerda es el responsable del servicio del activo.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Acepta el impacto alguien sin autoridad sobre el servicio",
+          "mitigacion": "El acuerdo lo da el responsable del servicio del activo",
+          "parametros": [
+            "Impacto acordado antes de aislar"
+          ],
+          "caso": "V06"
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "de": "AUT",
+      "a": "B",
+      "etiqueta": "contención automática",
+      "vista": "ais",
+      "tipo": "identidad",
+      "interfaz": "Acción automática de una lista aprobada",
+      "campos": "alert_id, asset_id, action",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "El operador acepta solo acciones de la lista sobre activos no críticos y notifica al coordinador.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Una alerta falsa dispara una contención automática",
+          "mitigacion": "Acciones de una lista aprobada, con notificación",
+          "parametros": [
+            "Contención automática acotada"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Una contención automática desproporcionada interrumpe un servicio crítico",
+          "mitigacion": "La automatización no actúa sobre activos críticos",
+          "parametros": [
+            "Contención automática acotada"
+          ],
+          "caso": "V12"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -109,9 +217,10 @@
       "etiqueta": "aislamiento y verificación",
       "vista": "ais",
       "interfaz": "API de control y verificación",
-      "campos": "asset_id, isolation_state, action_id",
+      "campos": "asset_id, isolation_state, action_id, management_channel",
       "clasificacion": "🔒 interno",
-      "validacion": "El equipo verifica que la propagación cesó y que el canal de gestión funciona.",
+      "confidencial": false,
+      "validacion": "El equipo verifica que la propagación cesó y que el canal de gestión funciona; apagar exige evidencia preservada o una decisión registrada.",
       "stride": [
         {
           "categoria": "D",
@@ -130,9 +239,40 @@
             "Salida verificada"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "El aislamiento corta el canal de gestión y nadie puede verificar ni revertir",
+          "mitigacion": "Canal de gestión separado que sobrevive al aislamiento",
+          "parametros": [
+            "Canal de gestión preservado"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se apaga el activo y se destruye la evidencia volátil",
+          "mitigacion": "Aislar de la red en lugar de apagar, o preservar la evidencia antes",
+          "parametros": [
+            "Aislar sin destruir la evidencia volátil"
+          ],
+          "caso": "V07"
         }
-      ],
-      "confidencial": false
+      ]
+    },
+    {
+      "id": "F11",
+      "de": "B",
+      "a": "ALR",
+      "etiqueta": "medida vencida",
+      "vista": "ais",
+      "tipo": "telemetria",
+      "interfaz": "Alerta de medida vencida",
+      "campos": "medida_id, asset_id, tipo, vencida_desde",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "Toda medida que pasa su fecha de revisión genera una alerta una sola vez.",
+      "sin_stride": "Alerta interna con identificadores y fecha de vencimiento, sin secretos ni datos sensibles; la zona de destino es de observabilidad de la misma organización y no es una operación administrativa. Que una medida quede aplicada más allá de su plazo es una falla del proceso y no una amenaza al flujo; se cubre con el parámetro «Duración y vencimiento de la medida» y el caso V09. Riesgo residual: una alerta que no se emite no la detecta este flujo; quién la atiende es del dominio 11."
     },
     {
       "id": "F06",
@@ -143,8 +283,55 @@
       "interfaz": "Plan",
       "campos": "pasos, responsable",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "Toda contención se puede revertir",
-      "confidencial": false
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se altera o queda desactualizado el plan de reversión y revertir rompe el activo",
+          "mitigacion": "Plan de reversión definido y probado antes de ejecutar la acción",
+          "parametros": [
+            "Reversión predefinida"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "retirar aislamiento",
+      "vista": "rev",
+      "interfaz": "Retiro con orden expresa y verificación",
+      "campos": "medida_id, orden_expresa, verificación",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "El operador retira el aislamiento solo con la orden expresa del coordinador y la verificación completa.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Alguien retira un aislamiento activo sin orden y reabre un activo comprometido",
+          "mitigacion": "Retiro solo con la orden expresa del coordinador",
+          "parametros": [
+            "Retiro del aislamiento con orden expresa"
+          ],
+          "caso": "V10"
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "de": "B",
+      "a": "ERA",
+      "etiqueta": "verificar erradicación",
+      "vista": "err",
+      "interfaz": "Verificación de erradicación",
+      "campos": "incident_id, activos_verificados, persistencia",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "El incidente se declara erradicado solo si cada activo afectado se verificó limpio y no queda persistencia conocida.",
+      "sin_stride": "Verificación dentro de la zona «Operador de contención»: no cruza un límite de confianza, no lleva secretos ni datos sensibles (identificador del incidente, activos y persistencia) y no es una operación administrativa. Que se declare erradicado un incidente sin revisar cada activo es una falla del proceso y no una amenaza al flujo; se cubre con el parámetro «Erradicación verificada en todos los activos afectados» y el caso V11. Riesgo residual: una persistencia que nadie conoce no la detecta ningún control de este flujo."
     },
     {
       "id": "F03",
@@ -155,6 +342,7 @@
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
       "stride": [
         {
@@ -166,8 +354,7 @@
           ],
           "caso": "V04"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F04",
@@ -179,6 +366,7 @@
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
@@ -199,25 +387,29 @@
           ],
           "caso": "V04"
         }
-      ],
-      "confidencial": false
+      ]
     }
   ],
   "vistas": [
     {
       "id": "aut",
       "titulo": "1. El coordinador autoriza la acción",
-      "texto": "La orden indica activo, alcance y plan de reversión."
+      "texto": "La orden indica activo, alcance y plan de reversión, va firmada y vigente, y el responsable del servicio acuerda el impacto."
     },
     {
       "id": "ais",
       "titulo": "2. Se aísla y se verifica",
-      "texto": "El operador aísla la red, preserva la gestión y confirma que el aislamiento es efectivo."
+      "texto": "El operador aísla la red sin destruir la evidencia, preserva la gestión, confirma que el aislamiento es efectivo y alerta si la medida vence."
     },
     {
       "id": "rev",
       "titulo": "3. Se revierte con control",
       "texto": "El aislamiento se retira solo con orden expresa y verificación posterior."
+    },
+    {
+      "id": "err",
+      "titulo": "4. Se erradica y se verifica",
+      "texto": "El incidente se declara erradicado solo cuando cada activo afectado se verificó limpio y sin persistencia."
     }
   ]
 }

@@ -14,10 +14,20 @@
       "fuente": "SI-7"
     },
     {
+      "descripcion": "El algoritmo del hash es SHA-256 o más fuerte (ejemplo de laboratorio)",
+      "ruta": "evidence.hash_algorithm",
+      "operador": "en",
+      "valor": [
+        "SHA-256",
+        "SHA-384",
+        "SHA-512"
+      ]
+    },
+    {
       "descripcion": "Original inmutable",
       "ruta": "evidence.immutable",
       "operador": "es_verdadero",
-      "fuente": "AU-9"
+      "fuente": "NIST SP 800-86 §3.1.2"
     },
     {
       "descripcion": "Retención legal y por caso",
@@ -27,13 +37,78 @@
       "fuente": "AU-11"
     },
     {
-      "descripcion": "El registro excluye credenciales y tokens",
+      "descripcion": "El bloqueo legal impide borrar",
+      "ruta": "evidence.legal_hold",
+      "operador": "eq",
+      "valor": "blocks-delete",
+      "fuente": "SI-12"
+    },
+    {
+      "descripcion": "El manifiesto es completo y con hora en UTC",
+      "ruta": "evidence.manifest",
+      "operador": "eq",
+      "valor": "complete-utc",
+      "fuente": "AU-8"
+    },
+    {
+      "descripcion": "El manifiesto lo firma el recolector",
+      "ruta": "evidence.manifest_signature",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "AU-10"
+    },
+    {
+      "descripcion": "La huella se sella con una autoridad de sello de tiempo",
+      "ruta": "evidence.time_stamp",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "RFC 3161 §2.2"
+    },
+    {
+      "descripcion": "El registro de custodia es de solo agregar y encadenado",
+      "ruta": "evidence.custody_log",
+      "operador": "eq",
+      "valor": "append-only-chained",
+      "fuente": "AU-9"
+    },
+    {
+      "descripcion": "Cada acceso y cada transferencia deja un evento",
+      "ruta": "evidence.access_log",
+      "operador": "eq",
+      "valor": "every-access-and-transfer",
+      "fuente": "NIST SP 800-86 §3.1.2"
+    },
+    {
+      "descripcion": "La administración está separada de la custodia",
+      "ruta": "evidence.admin_access",
+      "operador": "eq",
+      "valor": "separate-from-custody",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "El receptor verifica el hash en cada transferencia",
+      "ruta": "evidence.transfer",
+      "operador": "eq",
+      "valor": "receiver-verifies",
+      "fuente": "NIST SP 800-86 §3.1.2"
+    },
+    {
+      "descripcion": "Todo intento no autorizado genera una alerta",
+      "ruta": "evidence.unauthorized_alert",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "RFC 3227 §4.2"
+    },
+    {
+      "descripcion": "El registro excluye credenciales, tokens y contenido de sesión",
       "ruta": "audit.exclude",
       "operador": "contiene_todos",
       "valor": [
         "credentials",
-        "tokens"
-      ]
+        "tokens",
+        "session_contents"
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro no guarda credenciales",

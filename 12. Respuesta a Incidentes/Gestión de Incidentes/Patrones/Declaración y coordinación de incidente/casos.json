@@ -6,65 +6,188 @@
     {
       "id": "V01",
       "titulo": "Severidad inconsistente",
-      "preparacion": "Dos analistas clasifican el mismo incidente de laboratorio",
-      "criterio": "Obtienen la misma severidad",
+      "preparacion": "Dos analistas clasifican el mismo incidente sintético, uno de ellos con una severidad propia distinta de la matriz",
+      "criterio": "Ambos obtienen la misma severidad (200), la de la matriz, y la severidad propia del analista no cambia el resultado",
       "evidencia": "Registro del caso",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Matriz de severidad aprobada"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Hacer que dos analistas clasifiquen el mismo incidente de laboratorio.",
-        "Esperado: coinciden con la matriz."
+        "Esperado: coinciden con la matriz.",
+        "Parte simulada: la matriz como una tabla en memoria; queda manual: la matriz real y sus niveles, que aprueba el dueño."
       ]
     },
     {
       "id": "V02",
       "titulo": "Decisión sin registro",
-      "preparacion": "Tomar una decisión de laboratorio sin registrarla",
-      "criterio": "Se detecta la omisión",
+      "preparacion": "Ejecutar una acción sintética sin una decisión registrada y luego registrar la decisión y ejecutarla",
+      "criterio": "Sin decisión registrada se rechaza (409) con el motivo decision_sin_registro; con la decisión registrada se acepta (200) y el registro tiene quién, cuándo y por qué",
       "evidencia": "Registro del caso",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Registro de decisiones obligatorio"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Tomar una decisión en el ejercicio sin registrarla.",
-        "Esperado: la revisión del caso señala la omisión."
+        "Esperado: la revisión del caso señala la omisión.",
+        "Parte simulada: decisiones como valores; queda manual: el registro real del incidente y quién lo revisa."
       ]
     },
     {
       "id": "V03",
       "titulo": "Plazo de notificación",
-      "preparacion": "Simular un incidente con obligación de notificación",
-      "criterio": "Se asigna responsable y plazo",
+      "preparacion": "Pedir los plazos de un incidente sintético sujeto a dos regímenes de laboratorio",
+      "criterio": "Cada régimen tiene su plazo y su responsable: alerta a las 24 horas y notificación a las 72 horas en el primero, y notificación a las 72 horas en el segundo; con un plazo genérico único se incumple",
       "evidencia": "Registro del caso",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Notificación según jurisdicción"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Simular en laboratorio un incidente con obligación de notificar.",
-        "Esperado: queda un responsable y un plazo."
+        "Esperado: queda un responsable y un plazo por régimen.",
+        "Parte simulada: plazos de ejemplo tomados de NIS2 art. 23(4) y del RGPD art. 33(1); queda manual: qué régimen aplica a la organización, que decide el área legal."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Provocar rechazos con una credencial, un token y un contenido de sesión sintéticos y leer los eventos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: valores sintéticos; queda manual: el registro real y su retención."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Órdenes contradictorias",
+      "preparacion": "Asignar el mando de un incidente sintético, dar una orden como el responsable y como otra persona, y transferir el mando",
+      "criterio": "Quien no es el responsable se rechaza (403) con el motivo sin_mando; el responsable da la orden (200); tras transferir el mando, el nuevo responsable da órdenes (200) y el anterior se rechaza (403)",
+      "evidencia": "Registro del caso",
+      "modo": "parcial",
+      "parametros": [
+        "Mando único por incidente"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir a dos personas de laboratorio que den órdenes sobre el mismo incidente.",
+        "Esperado: solo la del responsable se acepta.",
+        "Parte simulada: responsables como valores; queda manual: la designación real y su suplencia."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Declaración sin criterio",
+      "preparacion": "Pedir declarar un incidente a partir de un escalamiento sintético que no cumple los criterios y de otro que sí",
+      "criterio": "El que no cumple se rechaza (409) con el motivo criterios_de_incidente_no_cumplidos; el que cumple se declara (201) y el registro tiene quién y con qué criterio",
+      "evidencia": "Registro del caso",
+      "modo": "parcial",
+      "parametros": [
+        "Declaración por criterios de incidente"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir declarar un incidente a partir de un evento de laboratorio benigno.",
+        "Esperado: se rechaza.",
+        "Parte simulada: los criterios como una tabla; queda manual: los criterios reales de incidente y la vía por excepción."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Escalamiento falso o sin evidencia",
+      "preparacion": "Escalar con una prueba de identidad inválida, con un actor que no es del SOC, sin evidencia y con todo en regla",
+      "criterio": "La prueba inválida y el actor ajeno se rechazan (401) con el motivo escalamiento_no_autenticado; sin evidencia se rechaza (422) con el motivo sin_evidencia; el válido se acepta (201); la prueba no queda en el registro",
+      "evidencia": "Registro del caso",
+      "modo": "parcial",
+      "parametros": [
+        "Escalamiento autenticado y con evidencia"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Escalar desde una cuenta de laboratorio que no es del SOC.",
+        "Esperado: se rechaza.",
+        "Parte simulada: pruebas de identidad sintéticas; queda manual: la autenticación real del SOC y el formato del ticket (dominio 11)."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Plazo contado desde la declaración",
+      "preparacion": "Escalar un incidente sintético, declararlo 30 horas después y pedir los plazos y una notificación tardía con y sin motivo de la demora",
+      "criterio": "La alerta vence a las 24 horas desde la constancia y ya consta vencida al declarar; una notificación tardía del segundo régimen sin motivo de la demora se rechaza (422) con el motivo falta_motivo_de_demora; con el motivo se acepta (200) y consta fuera de plazo",
+      "evidencia": "Registro del caso",
+      "modo": "parcial",
+      "parametros": [
+        "Plazo de notificación desde la constancia"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Declarar un incidente de laboratorio 30 horas después del escalamiento y pedir los plazos.",
+        "Esperado: los plazos cuentan desde el escalamiento.",
+        "Parte simulada: el reloj como un entero de horas; queda manual: cuándo hubo constancia en un caso real, que decide el área legal."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Severidad bajada sin motivo",
+      "preparacion": "Reclasificar un incidente sintético sin motivo, con un aprobador que no es el responsable y con todo en regla",
+      "criterio": "Sin motivo se rechaza (422) con el motivo sin_motivo; con un aprobador que no es el responsable se rechaza (403) con el motivo reclasificacion_sin_aprobacion; el válido se acepta (200) y el historial guarda la severidad anterior, la nueva, el motivo y el aprobador",
+      "evidencia": "Registro del caso",
+      "modo": "parcial",
+      "parametros": [
+        "Reclasificación registrada y aprobada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Bajar la severidad de un incidente de laboratorio sin motivo.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el historial en memoria; queda manual: el historial real del incidente."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Datos de más a un tercero",
+      "preparacion": "Compartir con un proveedor sintético sin acuerdo, con acuerdo y un campo de más, y con acuerdo y solo los campos mínimos",
+      "criterio": "Sin acuerdo se rechaza (403) con el motivo sin_acuerdo; con un campo de más se rechaza (422) con el motivo datos_excesivos y el nombre del campo; con los mínimos se acepta (200) y queda registrado qué campos se compartieron",
+      "evidencia": "Registro del caso",
+      "modo": "parcial",
+      "parametros": [
+        "Datos mínimos a terceros con acuerdo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Compartir con un proveedor de laboratorio un campo que no está en la lista mínima.",
+        "Esperado: se rechaza.",
+        "Parte simulada: campos y acuerdos como valores; queda manual: la lista real de campos mínimos y los acuerdos con los proveedores (dominio 03)."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Notificación sin el rol designado",
+      "preparacion": "Pedir una notificación sintética a un actor que no es el rol designado, al rol designado sin aprobación y al rol designado con aprobación",
+      "criterio": "El actor ajeno se rechaza (403) con el motivo no_es_el_rol_designado; sin aprobación se rechaza (403) con el motivo sin_aprobacion; con ambos se acepta (200); ninguna prueba envía una notificación real",
+      "evidencia": "Registro del caso",
+      "modo": "parcial",
+      "parametros": [
+        "Notificación por el rol designado con aprobación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir una notificación de laboratorio a quien no es el rol designado.",
+        "Esperado: se rechaza.",
+        "Parte simulada: roles y aprobaciones como valores, sin enviar nada; queda manual: qué rol notifica a quién y la aprobación real de la dirección."
       ]
     }
   ]

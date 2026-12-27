@@ -1,7 +1,7 @@
 {
   "historia": {
     "problema": "Un incidente grave se atiende por el chat. No hay una severidad acordada, tres personas dan órdenes contradictorias y nadie registra qué se decidió. Dos días después, Legal descubre que debía notificarse a un regulador en un plazo que ya venció.",
-    "idea": "El SOC escala con evidencia; el coordinador confirma el alcance, la severidad según una matriz aprobada y la autoridad para actuar. Las tareas se asignan por equipo, cada decisión se registra y las notificaciones legales las hacen los responsables de cada jurisdicción."
+    "idea": "El SOC escala con evidencia y el coordinador declara el incidente según criterios, con una severidad que sale de una matriz aprobada y un solo responsable con autoridad. Las tareas se asignan por equipo, a los proveedores solo se les comparte lo mínimo y con un acuerdo, y cada decisión y cada cambio de severidad se registra. Los plazos de notificación cuentan desde que la organización tuvo constancia y notifica el rol designado con aprobación de la dirección."
   },
   "etapas": [
     {
@@ -10,8 +10,16 @@
       "si_falla": "clasificaciones dispares.",
       "controles": [
         {
+          "nombre": "Escalamiento autenticado y con evidencia",
+          "enlace": "Validacion.md#v07"
+        },
+        {
           "nombre": "Matriz de severidad aprobada",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Declaración por criterios de incidente",
+          "enlace": "Validacion.md#v06"
         }
       ]
     },
@@ -21,8 +29,16 @@
       "si_falla": "órdenes contradictorias.",
       "controles": [
         {
-          "nombre": "Registro de decisiones obligatorio",
-          "enlace": "Validacion.md#v02"
+          "nombre": "Mando único por incidente",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Reclasificación registrada y aprobada",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Datos mínimos a terceros con acuerdo",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
@@ -34,6 +50,14 @@
         {
           "nombre": "Notificación según jurisdicción",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Plazo de notificación desde la constancia",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Notificación por el rol designado con aprobación",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -42,6 +66,10 @@
       "pregunta": "¿Qué pasó?",
       "si_falla": "sin trazabilidad.",
       "controles": [
+        {
+          "nombre": "Registro de decisiones obligatorio",
+          "enlace": "Validacion.md#v02"
+        },
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
@@ -62,18 +90,82 @@
           "enlace": "Validacion.md#v01"
         },
         {
+          "nombre": "Un escalamiento falso o alterado dispara o frena una declaración",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Se declara un incidente sin criterio, o no se declara uno que lo cumple",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Se baja la severidad sin motivo para evitar escalar o notificar",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "No consta quién cambió la severidad ni por qué",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Dos personas dan órdenes contradictorias o alguien asume el mando sin designación",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "El plazo se cuenta desde la declaración, ya está vencido y nadie lo ve",
+          "enlace": "Validacion.md#v08"
+        },
+        {
           "nombre": "Decisiones sin registro",
           "enlace": "Validacion.md#v02"
         },
         {
           "nombre": "Una notificación legal fuera de plazo",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Se comparte con un tercero más de lo necesario o sin acuerdo",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "No consta qué se compartió ni con qué base",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Se notifica sin que el rol designado y la dirección lo hayan aprobado",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "No se puede demostrar si se notificó dentro del plazo o por qué se demoró",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "La respuesta revela por qué falló la validación",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "No se puede demostrar qué decisión se tomó y por qué",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v04"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; SP 800-61 Rev.3, NIS2 y RGPD con su texto)",
       "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
         {
           "nombre": "NIST SP 800-53 Rev.5 · IR-4",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
@@ -83,11 +175,11 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "nombre": "NIST SP 800-53 Rev.5 · IR-6",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 Rev.5 · IR-6",
+          "nombre": "NIST SP 800-53 Rev.5 · IR-8",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

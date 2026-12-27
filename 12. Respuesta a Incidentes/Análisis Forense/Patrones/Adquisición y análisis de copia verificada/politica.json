@@ -5,14 +5,21 @@
       "ruta": "forensics.original",
       "operador": "eq",
       "valor": "read-only",
-      "fuente": "AU-9"
+      "fuente": "NIST SP 800-86 §4.2.1"
     },
     {
-      "descripcion": "Verificación de hash",
+      "descripcion": "El algoritmo del hash es SHA-256 (ejemplo de laboratorio)",
       "ruta": "forensics.hash",
       "operador": "eq",
       "valor": "SHA-256-example",
       "fuente": "SI-7"
+    },
+    {
+      "descripcion": "El hash se verifica antes de cada análisis",
+      "ruta": "forensics.hash_check",
+      "operador": "eq",
+      "valor": "verify-before-analysis",
+      "fuente": "NIST SP 800-86 §4.2.2"
     },
     {
       "descripcion": "Análisis en entorno aislado",
@@ -22,13 +29,71 @@
       "fuente": "SC-7"
     },
     {
-      "descripcion": "El registro excluye credenciales y tokens",
+      "descripcion": "La adquisición exige autorización escrita y alcance",
+      "ruta": "forensics.authorization",
+      "operador": "eq",
+      "valor": "written-scoped",
+      "fuente": "NIST SP 800-86 §3.1.2"
+    },
+    {
+      "descripcion": "La adquisición usa bloqueo de escritura y compara el hash del original antes y después",
+      "ruta": "forensics.write_protect",
+      "operador": "eq",
+      "valor": "blocker-and-hash-before-after",
+      "fuente": "NIST SP 800-86 §4.2.2"
+    },
+    {
+      "descripcion": "Hay una copia maestra y copias de trabajo",
+      "ruta": "forensics.copies",
+      "operador": "eq",
+      "valor": "master-and-working",
+      "fuente": "NIST SP 800-86 §4.2"
+    },
+    {
+      "descripcion": "El método de adquisición se documenta",
+      "ruta": "forensics.method",
+      "operador": "eq",
+      "valor": "documented",
+      "fuente": "RFC 3227 §3.1"
+    },
+    {
+      "descripcion": "Se adquiere primero lo volátil",
+      "ruta": "forensics.order",
+      "operador": "eq",
+      "valor": "volatile-first",
+      "fuente": "RFC 3227 §2.1"
+    },
+    {
+      "descripcion": "Las huellas se guardan en un almacén de escritura única",
+      "ruta": "forensics.hash_store",
+      "operador": "eq",
+      "valor": "write-once",
+      "fuente": "AU-9(3)"
+    },
+    {
+      "descripcion": "Las herramientas son de una lista aprobada y versionada",
+      "ruta": "forensics.tools",
+      "operador": "eq",
+      "valor": "trusted-versioned",
+      "fuente": "RFC 3227 §5"
+    },
+    {
+      "descripcion": "Un revisor reproduce el hallazgo antes de informarlo",
+      "ruta": "forensics.replication",
+      "operador": "eq",
+      "valor": "reviewer-reproduces",
+      "fuente": "RFC 3227 §3.1"
+    },
+    {
+      "descripcion": "El registro excluye credenciales, tokens y contenido de sesión",
       "ruta": "audit.exclude",
       "operador": "contiene_todos",
       "valor": [
         "credentials",
-        "tokens"
-      ]
+        "tokens",
+        "session_contents"
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro no guarda credenciales",

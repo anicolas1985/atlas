@@ -29,6 +29,23 @@
           "id": "HSH",
           "nombre": "#️⃣ Hash de origen y de copia",
           "forma": "datos"
+        },
+        {
+          "id": "MST",
+          "nombre": "🗃 Copia maestra<br/>no se analiza",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "TLZ",
+      "nombre": "Herramientas de confianza",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "TOL",
+          "nombre": "🧰 Herramientas aprobadas<br/>medio de solo lectura",
+          "forma": "datos"
         }
       ]
     },
@@ -41,6 +58,17 @@
           "id": "C",
           "nombre": "🔬 Copia de trabajo aislada",
           "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "RVZ",
+      "nombre": "Revisor independiente",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "REV",
+          "nombre": "🧑⚖ Revisor independiente<br/>reproduce el hallazgo"
         }
       ]
     },
@@ -67,8 +95,28 @@
       "interfaz": "Verificación",
       "campos": "caso, alcance, firmante",
       "clasificacion": "🔒 interno",
-      "validacion": "Sin autorización no se adquiere",
-      "confidencial": false
+      "confidencial": false,
+      "validacion": "Sin autorización escrita y alcance no se adquiere.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Se adquiere un activo sin autorización escrita o fuera de su alcance",
+          "mitigacion": "Autorización escrita que nombra el caso y el activo",
+          "parametros": [
+            "Autorización escrita y alcance de la adquisición"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Se captura información personal ajena al caso",
+          "mitigacion": "Alcance limitado a los activos autorizados",
+          "parametros": [
+            "Autorización escrita y alcance de la adquisición"
+          ],
+          "caso": "V05"
+        }
+      ]
     },
     {
       "id": "F01",
@@ -77,9 +125,10 @@
       "etiqueta": "adquisición y manifiesto",
       "vista": "adq",
       "interfaz": "Adquisición autorizada y manifiesto",
-      "campos": "case_id, asset_id, image_ref, sha256, acquired_at",
+      "campos": "case_id, asset_id, image_ref, sha256, acquired_at, method, tool, tool_version, medium_serial, write_blocker, plan",
       "clasificacion": "🔒 confidencial",
-      "validacion": "El custodio verifica autorización, método, hash y cadena de custodia, y protege el original.",
+      "confidencial": true,
+      "validacion": "El custodio verifica autorización, método, orden de volatilidad, bloqueo de escritura, hash y cadena de custodia, y protege el original.",
       "stride": [
         {
           "categoria": "T",
@@ -98,9 +147,35 @@
             "Verificación de hash"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La adquisición sin bloqueo de escritura altera el original sin que se note",
+          "mitigacion": "Bloqueo de escritura y hash del original antes y después",
+          "parametros": [
+            "Bloqueo de escritura y hash del original antes y después"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se puede reproducir ni defender cómo se adquirió",
+          "mitigacion": "Método, herramienta y datos del medio en el manifiesto",
+          "parametros": [
+            "Método de adquisición documentado"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Se pierde la evidencia volátil al adquirir primero el disco",
+          "mitigacion": "Plan que adquiere primero lo volátil",
+          "parametros": [
+            "Orden de volatilidad"
+          ],
+          "caso": "V09"
         }
-      ],
-      "confidencial": true
+      ]
     },
     {
       "id": "F06",
@@ -111,8 +186,42 @@
       "interfaz": "Cálculo de hash",
       "campos": "sha256, hora",
       "clasificacion": "🔒 interno",
-      "validacion": "Los dos hashes deben coincidir",
-      "confidencial": false
+      "confidencial": false,
+      "validacion": "Los dos hashes deben coincidir y se guardan en un almacén de escritura única.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se reemplaza una huella para que una copia alterada coincida",
+          "mitigacion": "Almacén de escritura única para las huellas",
+          "parametros": [
+            "Huellas en un medio de escritura única"
+          ],
+          "caso": "V10"
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "MST",
+      "etiqueta": "guardar copia maestra",
+      "vista": "adq",
+      "interfaz": "Almacenamiento de la copia maestra",
+      "campos": "image_ref, sha256",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "La copia maestra queda intacta y solo sirve para derivar copias de trabajo.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "La copia maestra se analiza o se altera y no queda una copia íntegra",
+          "mitigacion": "La maestra no se analiza; las copias de trabajo se derivan de ella",
+          "parametros": [
+            "Copia maestra y copia de trabajo"
+          ],
+          "caso": "V07"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -123,6 +232,7 @@
       "interfaz": "Copia de trabajo y resultado",
       "campos": "copy_ref, source_ref, hash_verified, tool_version",
       "clasificacion": "🔒 confidencial",
+      "confidencial": true,
       "validacion": "El analista verifica la copia y registra el método; un revisor reproduce el hallazgo.",
       "stride": [
         {
@@ -143,8 +253,54 @@
           ],
           "caso": "V03"
         }
-      ],
-      "confidencial": true
+      ]
+    },
+    {
+      "id": "F08",
+      "de": "TOL",
+      "a": "C",
+      "etiqueta": "herramientas versionadas",
+      "vista": "ana",
+      "tipo": "identidad",
+      "interfaz": "Herramientas de una lista aprobada",
+      "campos": "tool, version, sha256",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "El entorno ejecuta solo herramientas de la lista cuyo hash coincide con el registrado.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se usa una herramienta alterada o desconocida que falsea el hallazgo o modifica la copia",
+          "mitigacion": "Lista de herramientas aprobadas con su versión y su hash",
+          "parametros": [
+            "Herramientas de confianza y versionadas"
+          ],
+          "caso": "V11"
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "de": "C",
+      "a": "REV",
+      "etiqueta": "hallazgo y método",
+      "vista": "rev",
+      "interfaz": "Hallazgo con método registrado",
+      "campos": "finding_id, copy_ref, method, tool_version, result",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "El revisor reproduce el hallazgo con el método registrado; si no coincide, queda como no reproducible.",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Un hallazgo que nadie puede reproducir se informa como firme",
+          "mitigacion": "Reproducción por un revisor distinto del analista antes de informar",
+          "parametros": [
+            "Hallazgo reproducible por un revisor"
+          ],
+          "caso": "V12"
+        }
+      ]
     },
     {
       "id": "F03",
@@ -155,6 +311,7 @@
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
       "stride": [
         {
@@ -166,8 +323,7 @@
           ],
           "caso": "V04"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F04",
@@ -179,6 +335,7 @@
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
@@ -199,8 +356,7 @@
           ],
           "caso": "V04"
         }
-      ],
-      "confidencial": false
+      ]
     }
   ],
   "vistas": [
@@ -212,12 +368,17 @@
     {
       "id": "adq",
       "titulo": "2. Se adquiere con hash y manifiesto",
-      "texto": "La imagen se toma con bloqueo de escritura, y su hash se calcula en origen y destino."
+      "texto": "La imagen se toma con bloqueo de escritura, primero lo volátil y con el método registrado; su hash se calcula en origen y destino y se guarda en un almacén de escritura única."
     },
     {
       "id": "ana",
       "titulo": "3. Se analiza solo la copia",
-      "texto": "El análisis ocurre en un entorno aislado, sobre una copia de trabajo; el original queda intacto."
+      "texto": "El análisis ocurre en un entorno aislado, con herramientas aprobadas, sobre una copia de trabajo derivada de la maestra; el original queda intacto."
+    },
+    {
+      "id": "rev",
+      "titulo": "4. Se reproduce el hallazgo",
+      "texto": "Un revisor distinto del analista reproduce el hallazgo con el método registrado antes de informarlo."
     }
   ]
 }

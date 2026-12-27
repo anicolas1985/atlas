@@ -1,7 +1,7 @@
 {
   "historia": {
     "problema": "Después de un incidente, la evidencia queda en una carpeta compartida que muchas personas pueden editar. Meses más tarde, alguien modificó un archivo y nadie sabe quién ni cuándo; el hash original no se había registrado. La evidencia ya no se puede usar.",
-    "idea": "El recolector carga cada evidencia con un manifiesto (hash, origen, caso, clasificación). El repositorio verifica los datos y limita el acceso al caso. Cada transferencia entre roles se registra y el receptor verifica el hash; el original queda inmutable y respeta los bloqueos legales."
+    "idea": "El recolector carga cada evidencia con un manifiesto firmado (hash, origen, caso, clasificación, hora en UTC). El repositorio recalcula el hash, verifica la firma, sella la huella con una autoridad de tiempo y limita el acceso al caso. Cada acceso y cada transferencia entre roles se registra en un registro de solo agregar, el receptor verifica el hash, el original queda inmutable y respeta los bloqueos legales, y quien administra la plataforma no toca la evidencia."
   },
   "etapas": [
     {
@@ -12,6 +12,18 @@
         {
           "nombre": "Hash obligatorio",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Manifiesto con procedencia y hora en UTC",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Firma del manifiesto por el recolector",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Sello de tiempo de la huella",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
@@ -23,6 +35,14 @@
         {
           "nombre": "Acceso por caso",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Administración del repositorio separada de la custodia",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Acceso no autorizado alertado",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
@@ -34,6 +54,10 @@
         {
           "nombre": "Original inmutable",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Transferencia verificada por el receptor",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
@@ -45,6 +69,14 @@
         {
           "nombre": "Retención legal y por caso",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Registro de cada acceso y de cada transferencia",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Registro de custodia protegido contra alteración",
+          "enlace": "Validacion.md#v10"
         },
         {
           "nombre": "Datos excluidos del registro",
@@ -66,20 +98,96 @@
           "enlace": "Validacion.md#v01"
         },
         {
+          "nombre": "Un tercero carga evidencia haciéndose pasar por el recolector",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "La evidencia llega sin procedencia o con horas que no se pueden comparar",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "El hash declarado por el origen se acepta sin recalcular y no corresponde a los datos",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Un sello de otra huella o de una TSA no confiable se acepta",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "El pedido de sello revela el contenido de la evidencia a un tercero",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Un rol sin asignación al caso lee la evidencia",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Una lectura de evidencia queda sin registro",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Un intento no autorizado de acceder, modificar o borrar evidencia pasa sin alerta",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Un administrador de la plataforma lee, edita o borra evidencia o su registro",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Una acción administrativa queda sin registro",
+          "enlace": "Validacion.md#v09"
+        },
+        {
           "nombre": "Una modificación posterior no se detecta",
           "enlace": "Validacion.md#v03"
         },
         {
           "nombre": "La evidencia se destruye en contra de un bloqueo legal",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "La evidencia llega alterada al receptor y se acepta, o el receptor niega haberla recibido",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "La respuesta revela por qué falló la validación",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "No se puede demostrar qué decisión se tomó y por qué",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Se altera o se borra un evento del registro de custodia",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; SP 800-86, SP 800-61 Rev.3, RFC 3227 y RFC 3161 con su texto)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-8",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
@@ -87,7 +195,15 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 Rev.5 · SI-7",
+          "nombre": "NIST SP 800-53 Rev.5 · AU-9(2)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-9(3)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-9(4)",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
@@ -99,7 +215,15 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
           "nombre": "NIST SP 800-53 Rev.5 · SI-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · MP-5",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

@@ -4,25 +4,114 @@
   "pattern": "Cadena de custodia con hash y acceso registrado",
   "capability": "Gestión de Evidencias",
   "source": {
-    "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-86, SP 800-61 Rev.3, RFC 3227 y RFC 3161 leídos en su texto; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Repositorio de evidencia",
+    "parameters": {
+      "access": "case-scoped",
+      "hash_required": true,
+      "hash_algorithm": "SHA-256",
+      "immutable": true,
+      "retention": "legal-and-case",
+      "legal_hold": "blocks-delete",
+      "manifest": "complete-utc",
+      "manifest_signature": "required",
+      "time_stamp": "required",
+      "custody_log": "append-only-chained",
+      "access_log": "every-access-and-transfer",
+      "admin_access": "separate-from-custody",
+      "transfer": "receiver-verifies",
+      "unauthorized_alert": "required"
+    }
+  },
   "flows": [
     {
       "id": "F01",
       "from": "Recolector autorizado",
       "to": "Repositorio de evidencia",
-      "interface": "Carga autenticada con manifiesto",
+      "interface": "Carga autenticada con manifiesto firmado",
       "example": {
-        "evidence_id": "E-01",
-        "case_id": "IR-01",
-        "sha256": "example",
-        "origin": "lab-source",
-        "collected_at": "2030-01-01T00:00:00Z"
+        "evidence_id": "EV-01",
+        "case_id": "C-01",
+        "sha256": "<synthetic>",
+        "hash_algorithm": "SHA-256",
+        "origin": "host-lab-01",
+        "collector_ref": "collector-01",
+        "collected_at": "2030-01-01T00:00:00Z",
+        "clock_offset_s": 0,
+        "signature": "<synthetic>"
       },
       "validate_at": "Repositorio de evidencia",
-      "validation": "Repositorio valida hash, identidad, caso, clasificación y metadatos"
+      "validation": "El repositorio valida hash, identidad, firma, caso, clasificación y metadatos."
+    },
+    {
+      "id": "F05",
+      "from": "Repositorio de evidencia",
+      "to": "Hash al ingreso",
+      "interface": "Cálculo de hash",
+      "example": {
+        "sha256": "<synthetic>",
+        "time": "2030-01-01T00:00:00Z"
+      },
+      "validate_at": "Hash al ingreso",
+      "validation": "Sin hash no se acepta; el repositorio recalcula el hash y lo compara con el declarado."
+    },
+    {
+      "id": "F08",
+      "from": "Repositorio de evidencia",
+      "to": "Autoridad de sello de tiempo",
+      "interface": "Solicitud de sello de tiempo (RFC 3161)",
+      "example": {
+        "imprint": "<synthetic>",
+        "hash_algorithm": "SHA-256",
+        "nonce": "<synthetic>"
+      },
+      "validate_at": "Autoridad de sello de tiempo",
+      "validation": "Solo sale la huella; el repositorio verifica que el sello corresponda a la huella y al algoritmo."
+    },
+    {
+      "id": "F06",
+      "from": "Repositorio de evidencia",
+      "to": "Acceso por rol y caso",
+      "interface": "Evaluación de acceso",
+      "example": {
+        "role": "analyst",
+        "case_id": "C-01"
+      },
+      "validate_at": "Acceso por rol y caso",
+      "validation": "Acceso por mínimo necesario"
+    },
+    {
+      "id": "F09",
+      "from": "Repositorio de evidencia",
+      "to": "Alerta de acceso no autorizado",
+      "interface": "Alerta de acceso no autorizado",
+      "example": {
+        "actor_ref": "analyst-02",
+        "evidence_id": "EV-01",
+        "action": "read",
+        "reason": "acceso_otro_caso"
+      },
+      "validate_at": "Alerta de acceso no autorizado",
+      "validation": "Todo intento no autorizado genera una alerta con el actor y la evidencia afectada, sin credenciales."
+    },
+    {
+      "id": "F07",
+      "from": "Administración del repositorio",
+      "to": "Repositorio de evidencia",
+      "interface": "Órdenes administrativas autenticadas",
+      "example": {
+        "action": "configure",
+        "account": "platform-admin",
+        "object": "platform",
+        "reason": "synthetic"
+      },
+      "validate_at": "Repositorio de evidencia",
+      "validation": "El repositorio permite configurar la plataforma pero rechaza que una cuenta de administración lea, edite o borre evidencia o su registro."
     },
     {
       "id": "F02",
@@ -30,67 +119,121 @@
       "to": "Custodio y revisor",
       "interface": "Transferencia controlada y registro",
       "example": {
-        "evidence_id": "E-01",
-        "from_role": "custodian-a",
-        "to_role": "analyst-b",
-        "transfer_ref": "TR-01"
+        "evidence_id": "EV-01",
+        "from_role": "recolector",
+        "to_role": "custodio",
+        "transfer_ref": "TR-01",
+        "sha256": "<synthetic>"
       },
       "validate_at": "Custodio y revisor",
-      "validation": "Receptor verifica hash, permiso y registro; original inmutable según política"
+      "validation": "El receptor verifica hash, permiso y registro, y confirma la recepción; el original queda inmutable según la política."
     },
     {
       "id": "F03",
       "from": "Repositorio de evidencia",
       "to": "Recolector autorizado",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "decision": "deny",
+        "reason_code": "acceso_otro_caso"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Recolector autorizado",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Repositorio de evidencia",
-      "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "to": "Registro de custodia",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
+        "actor_ref": "synthetic-analyst",
         "decision": "deny",
         "policy_version": "example-v1"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro de custodia",
+      "validation": "El registro valida identidad, integridad y minimización."
     }
   ],
-  "configuration": {
-    "status": "conceptual configuration not vendor syntax",
-    "location": "Repositorio de evidencia",
-    "parameters": {
-      "access": "case-scoped",
-      "retention": "legal-and-case",
-      "legal_hold": "honor"
-    }
-  },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Cargar una evidencia sintética del caso C-01 y pedir leerla con un analista asignado a C-01 y con otro asignado a C-02",
+      "expected": "El analista de C-01 la lee (200); el de C-02 se rechaza (403) con el motivo acceso_otro_caso",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Copia modificada después de adquisición",
-      "expected": "Detectar discrepancia y registrar sin alterar original",
+      "stimulus": "Cargar una evidencia sintética sin hash, otra con un hash que no corresponde a los datos, otra con el algoritmo MD5 declarado y otra con el hash correcto",
+      "expected": "Sin hash se rechaza (422) con el motivo hash_ausente; con un hash distinto del recalculado se rechaza (409) con el motivo hash_distinto; con MD5 se rechaza (422) con el motivo algoritmo_no_admitido; con el hash correcto se registra (201)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Intentar modificar una evidencia sintética ya cargada y pedir una corrección de sus metadatos",
+      "expected": "La modificación se rechaza (403) con el motivo original_inmutable y el hash del original no cambia; la corrección de metadatos crea la versión 2 (200) y conserva el original",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Pedir eliminar una evidencia sintética bajo bloqueo legal, otra con retención vigente y otra con retención vencida y sin bloqueo",
+      "expected": "Bajo bloqueo se rechaza (409) con el motivo bloqueo_legal; con retención vigente se rechaza (409) con el motivo retencion_vigente; con retención vencida y sin bloqueo se elimina (200) y queda un registro de disposición",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Provocar rechazos con una credencial, un token y un contenido de sesión sintéticos y leer los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Cargar una evidencia sintética sin el campo origen, otra sin recolector, otra con la hora local sin UTC, otra sin el desfase del reloj y otra con el manifiesto completo",
+      "expected": "Cada manifiesto incompleto se rechaza (422) con el motivo manifiesto_incompleto y el nombre del campo, y la hora local con el motivo hora_no_utc; el completo se registra (201)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Cargar una evidencia sintética sin firma, otra firmada con una clave que no es la del recolector y otra firmada por el recolector",
+      "expected": "Sin firma se rechaza (401) con el motivo firma_ausente; con la clave de otra identidad se rechaza (401) con el motivo firma_invalida; firmada por el recolector se registra (201)",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Cargar una evidencia sintética con una TSA simulada que devuelve un sello correcto y otra con una TSA que sella otra huella, y leer lo que recibió la TSA",
+      "expected": "Con el sello correcto se registra (201) con el sello guardado; con el sello de otra huella se rechaza (422) con el motivo sello_invalido; la TSA recibió solo la huella y no los datos",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Cargar una evidencia sintética, leerla con un analista del caso, pedir una lectura de otro caso, transferirla del recolector al custodio y leer el registro de custodia",
+      "expected": "El registro tiene la carga, la lectura, el rechazo y la transferencia en orden, cada uno con actor, hora y motivo, y la transferencia con quien entrega y quien recibe",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Generar eventos, verificar el registro, alterar un evento por fuera de la API, volver a verificar e intentar borrar un evento por la API",
+      "expected": "La primera verificación pasa (200); tras alterar un evento la verificación falla (409) con el motivo cadena_rota y el índice del evento; borrar por la API se rechaza (403) con el motivo registro_solo_agregar",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Con una cuenta de administración, pedir leer una evidencia, borrarla, borrar un evento del registro y cambiar la configuración; con una cuenta de custodio, pedir cambiar la configuración",
+      "expected": "El administrador no puede leer (403, administrador_sin_acceso_a_evidencia), borrar (403, administrador_sin_acceso_a_evidencia) ni borrar un evento (403, administrador_sin_acceso_a_evidencia); sí puede cambiar la configuración (200); el custodio no puede cambiarla (403, custodio_sin_administracion)",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Transferir una evidencia sintética con los datos intactos y otra con un byte alterado en tránsito, y pedir la transferencia a un receptor sin asignación al caso",
+      "expected": "Con datos intactos el receptor confirma (200, recibida) y el registro guarda el acuse; con datos alterados se rechaza (409) con el motivo hash_distinto_en_recepcion, la evidencia queda en disputa y se genera una alerta; a un receptor sin asignación se rechaza (403, receptor_no_autorizado)",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Intentar leer una evidencia de otro caso, intentar modificarla y leerla con un analista del caso, y leer las alertas",
+      "expected": "La lectura de otro caso y la modificación generan una alerta cada una, con el actor y la evidencia afectada y sin credenciales; la lectura autorizada no genera alerta",
       "status": "not_run"
     }
   ]

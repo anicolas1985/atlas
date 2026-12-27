@@ -12,6 +12,17 @@
       ]
     },
     {
+      "id": "ADM",
+      "nombre": "Administración del repositorio",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "ADN",
+          "nombre": "🔐 Administración del repositorio<br/>sin acceso a la evidencia"
+        }
+      ]
+    },
+    {
       "id": "REP",
       "nombre": "Repositorio de evidencia",
       "tipo": "identidad",
@@ -29,6 +40,17 @@
           "id": "ACL",
           "nombre": "🔑 Acceso por rol y caso",
           "forma": "decision"
+        }
+      ]
+    },
+    {
+      "id": "TSZ",
+      "nombre": "Autoridad de sello de tiempo",
+      "tipo": "borde",
+      "nodos": [
+        {
+          "id": "TSA",
+          "nombre": "🕒 Autoridad de sello de tiempo<br/>solo recibe la huella"
         }
       ]
     },
@@ -51,6 +73,10 @@
         {
           "id": "L",
           "nombre": "🗄️ Registro de custodia"
+        },
+        {
+          "id": "ALR",
+          "nombre": "🔔 Alerta de acceso no autorizado"
         }
       ]
     }
@@ -62,10 +88,11 @@
       "a": "B",
       "etiqueta": "carga de evidencia",
       "vista": "ing",
-      "interfaz": "Carga autenticada con manifiesto",
-      "campos": "evidence_id, case_id, sha256, origin, collected_at",
+      "interfaz": "Carga autenticada con manifiesto firmado",
+      "campos": "evidence_id, case_id, sha256, hash_algorithm, origin, collector_ref, collected_at (UTC), clock_offset_s, firma",
       "clasificacion": "🔒 confidencial",
-      "validacion": "El repositorio valida hash, identidad, caso, clasificación y metadatos.",
+      "confidencial": true,
+      "validacion": "El repositorio valida hash, identidad, firma, caso, clasificación y metadatos.",
       "stride": [
         {
           "categoria": "T",
@@ -84,9 +111,26 @@
             "Acceso por caso"
           ],
           "caso": "V01"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Un tercero carga evidencia haciéndose pasar por el recolector",
+          "mitigacion": "Manifiesto firmado por la identidad del recolector",
+          "parametros": [
+            "Firma del manifiesto por el recolector"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "La evidencia llega sin procedencia o con horas que no se pueden comparar",
+          "mitigacion": "Manifiesto completo con hora en UTC y desfase del reloj",
+          "parametros": [
+            "Manifiesto con procedencia y hora en UTC"
+          ],
+          "caso": "V06"
         }
-      ],
-      "confidencial": true
+      ]
     },
     {
       "id": "F05",
@@ -97,8 +141,51 @@
       "interfaz": "Cálculo de hash",
       "campos": "sha256, hora",
       "clasificacion": "🔒 interno",
-      "validacion": "Sin hash no se acepta",
-      "confidencial": false
+      "confidencial": false,
+      "validacion": "Sin hash no se acepta; el repositorio recalcula el hash y lo compara con el declarado.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El hash declarado por el origen se acepta sin recalcular y no corresponde a los datos",
+          "mitigacion": "El repositorio recalcula el hash y lo compara con el declarado",
+          "parametros": [
+            "Hash obligatorio"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "de": "B",
+      "a": "TSA",
+      "etiqueta": "sello de tiempo de la huella",
+      "vista": "ing",
+      "interfaz": "Solicitud de sello de tiempo (RFC 3161)",
+      "campos": "imprint, hash_algorithm, nonce",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "Solo sale la huella; el repositorio verifica que el sello corresponda a la huella y al algoritmo.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Un sello de otra huella o de una TSA no confiable se acepta",
+          "mitigacion": "El repositorio verifica huella, algoritmo y firma del sello y lo rechaza si falla",
+          "parametros": [
+            "Sello de tiempo de la huella"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El pedido de sello revela el contenido de la evidencia a un tercero",
+          "mitigacion": "Solo sale la huella, nunca los datos",
+          "parametros": [
+            "Sello de tiempo de la huella"
+          ],
+          "caso": "V08"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -109,8 +196,75 @@
       "interfaz": "Evaluación de acceso",
       "campos": "rol, caso",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "Acceso por mínimo necesario",
-      "confidencial": false
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un rol sin asignación al caso lee la evidencia",
+          "mitigacion": "Acceso por caso y por rol",
+          "parametros": [
+            "Acceso por caso"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Una lectura de evidencia queda sin registro",
+          "mitigacion": "Cada lectura, también la rechazada, deja un evento",
+          "parametros": [
+            "Registro de cada acceso y de cada transferencia"
+          ],
+          "caso": "V09"
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "de": "B",
+      "a": "ALR",
+      "etiqueta": "intento no autorizado",
+      "vista": "cus",
+      "tipo": "telemetria",
+      "interfaz": "Alerta de acceso no autorizado",
+      "campos": "actor_ref, evidence_id, acción",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "Todo intento no autorizado genera una alerta con el actor y la evidencia afectada, sin credenciales.",
+      "sin_stride": "Alerta interna con referencia al actor, identificador de la evidencia y acción, sin credenciales ni contenido de la evidencia; la zona de destino es de observabilidad de la misma organización y no es una operación administrativa. Que un intento no autorizado pase sin alerta es una falta de detección del proceso y no una amenaza al flujo; se cubre con el parámetro «Acceso no autorizado alertado» y el caso V13. Riesgo residual: una alerta que se pierde o no se atiende no la detecta este flujo; quién responde es del dominio 11."
+    },
+    {
+      "id": "F07",
+      "de": "ADN",
+      "a": "B",
+      "etiqueta": "administración de la plataforma",
+      "vista": "adm",
+      "tipo": "identidad",
+      "interfaz": "Órdenes administrativas autenticadas",
+      "campos": "acción, cuenta, objeto, motivo",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "El repositorio permite configurar la plataforma pero rechaza que una cuenta de administración lea, edite o borre evidencia o su registro.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un administrador de la plataforma lee, edita o borra evidencia o su registro",
+          "mitigacion": "Administración separada de la custodia",
+          "parametros": [
+            "Administración del repositorio separada de la custodia"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Una acción administrativa queda sin registro",
+          "mitigacion": "Toda acción administrativa deja un evento en el registro de custodia",
+          "parametros": [
+            "Registro de cada acceso y de cada transferencia"
+          ],
+          "caso": "V09"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -119,9 +273,10 @@
       "etiqueta": "transferencia controlada",
       "vista": "tra",
       "interfaz": "Transferencia controlada y registro",
-      "campos": "evidence_id, from_role, to_role, transfer_ref",
+      "campos": "evidence_id, from_role, to_role, transfer_ref, sha256",
       "clasificacion": "🔒 confidencial",
-      "validacion": "El receptor verifica hash, permiso y registro; el original queda inmutable según la política.",
+      "confidencial": true,
+      "validacion": "El receptor verifica hash, permiso y registro, y confirma la recepción; el original queda inmutable según la política.",
       "stride": [
         {
           "categoria": "R",
@@ -140,9 +295,17 @@
             "Retención legal y por caso"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La evidencia llega alterada al receptor y se acepta, o el receptor niega haberla recibido",
+          "mitigacion": "El receptor recalcula el hash y confirma la recepción",
+          "parametros": [
+            "Transferencia verificada por el receptor"
+          ],
+          "caso": "V12"
         }
-      ],
-      "confidencial": true
+      ]
     },
     {
       "id": "F03",
@@ -153,6 +316,7 @@
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
       "stride": [
         {
@@ -164,8 +328,7 @@
           ],
           "caso": "V05"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F04",
@@ -177,6 +340,7 @@
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
@@ -196,26 +360,39 @@
             "Datos excluidos del registro"
           ],
           "caso": "V05"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se altera o se borra un evento del registro de custodia",
+          "mitigacion": "Registro de solo agregar, encadenado por hash y verificado",
+          "parametros": [
+            "Registro de custodia protegido contra alteración"
+          ],
+          "caso": "V10"
         }
-      ],
-      "confidencial": false
+      ]
     }
   ],
   "vistas": [
     {
       "id": "ing",
       "titulo": "1. Se ingresa con hash",
-      "texto": "La evidencia entra con caso, clasificación y hash."
+      "texto": "La evidencia entra con caso, clasificación, hash, firma del recolector y sello de tiempo de la huella."
     },
     {
       "id": "cus",
       "titulo": "2. Se controla el acceso",
-      "texto": "Solo acceden roles autorizados al caso; cada acceso queda registrado."
+      "texto": "Solo acceden roles autorizados al caso; cada acceso queda registrado y todo intento no autorizado se alerta."
     },
     {
       "id": "tra",
       "titulo": "3. Se transfiere con verificación",
       "texto": "Cada transferencia verifica el hash y registra quién entrega y quién recibe."
+    },
+    {
+      "id": "adm",
+      "titulo": "4. Se administra sin tocar la evidencia",
+      "texto": "Quien administra la plataforma no puede leer, editar ni borrar la evidencia ni su registro."
     }
   ]
 }

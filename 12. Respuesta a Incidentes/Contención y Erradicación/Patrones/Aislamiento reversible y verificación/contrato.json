@@ -4,92 +4,262 @@
   "pattern": "Aislamiento reversible y verificación",
   "capability": "Contención y Erradicación",
   "source": {
-    "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-61 Rev.3, SP 800-86 y RFC 3227 leídos en su texto; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
-  "flows": [
-    {
-      "id": "F01",
-      "from": "Coordinador de incidente",
-      "to": "Operador de contención",
-      "interface": "Orden autorizada de acción",
-      "example": {
-        "incident_id": "IR-01",
-        "asset_id": "e-01",
-        "action": "isolate",
-        "approval_ref": "A-01",
-        "rollback_ref": "RB-01"
-      },
-      "validate_at": "Operador de contención",
-      "validation": "Operador verifica identidad de activo, impacto, alcance y autorización"
-    },
-    {
-      "id": "F02",
-      "from": "Operador de contención",
-      "to": "Activo afectado",
-      "interface": "API de control y verificación",
-      "example": {
-        "asset_id": "e-01",
-        "isolation_state": "confirmed",
-        "action_id": "ACT-01"
-      },
-      "validate_at": "Activo afectado",
-      "validation": "Equipo verifica que propagación cesa y canal de gestión funciona; erradicación se valida por separado"
-    },
-    {
-      "id": "F03",
-      "from": "Operador de contención",
-      "to": "Coordinador de incidente",
-      "interface": "response or workflow status through authenticated channel",
-      "example": {
-        "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
-      },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
-    },
-    {
-      "id": "F04",
-      "from": "Operador de contención",
-      "to": "Registro protegido",
-      "interface": "approved audit channel",
-      "example": {
-        "correlation_id": "R-01",
-        "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
-        "decision": "deny",
-        "policy_version": "example-v1"
-      },
-      "validation": "verify identity, integrity, minimization and retention"
-    }
-  ],
   "configuration": {
     "status": "conceptual configuration not vendor syntax",
     "location": "Operador de contención",
     "parameters": {
       "scope": "case-authorized",
       "rollback": "predefined",
-      "exit": "verified"
+      "exit": "verified",
+      "order": "signed-scoped-expiring",
+      "impact": "owner-approved-before",
+      "evidence": "preserve-before-shutdown",
+      "management_channel": "preserved",
+      "review_hours_emergency": 24,
+      "review_days_temporary": 14,
+      "lift": "explicit-order",
+      "eradication": "all-affected-verified",
+      "automation": "allowlist-noncritical"
     }
   },
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Coordinador de incidente",
+      "to": "Operador de contención",
+      "interface": "Orden autorizada y firmada",
+      "example": {
+        "incident_id": "INC-01",
+        "asset_id": "asset-01",
+        "action": "isolate_network",
+        "approval_ref": "AP-01",
+        "rollback_ref": "RB-01",
+        "expires_at": "2030-01-01T00:00:00Z",
+        "signature": "<synthetic>"
+      },
+      "validate_at": "Operador de contención",
+      "validation": "El operador verifica la firma, la vigencia, la identidad del activo, el impacto, el alcance y la autorización."
+    },
+    {
+      "id": "F05",
+      "from": "Operador de contención",
+      "to": "Evaluación de impacto y alcance",
+      "interface": "Evaluación",
+      "example": {
+        "asset_id": "asset-01",
+        "dependencies": [
+          "asset-02"
+        ],
+        "critical": true
+      },
+      "validate_at": "Evaluación de impacto y alcance",
+      "validation": "Se documenta qué se interrumpe y de qué activos depende el servicio."
+    },
+    {
+      "id": "F07",
+      "from": "Responsable del servicio",
+      "to": "Operador de contención",
+      "interface": "Acuerdo del responsable del servicio",
+      "example": {
+        "asset_id": "asset-01",
+        "service": "billing",
+        "approver_ref": "owner-01",
+        "decision": "accept"
+      },
+      "validate_at": "Operador de contención",
+      "validation": "El operador verifica que quien acuerda es el responsable del servicio del activo."
+    },
+    {
+      "id": "F09",
+      "from": "Automatización de contención",
+      "to": "Operador de contención",
+      "interface": "Acción automática de una lista aprobada",
+      "example": {
+        "alert_id": "AL-01",
+        "asset_id": "asset-03",
+        "action": "quarantine_file"
+      },
+      "validate_at": "Operador de contención",
+      "validation": "El operador acepta solo acciones de la lista sobre activos no críticos y notifica al coordinador."
+    },
+    {
+      "id": "F02",
+      "from": "Operador de contención",
+      "to": "Activo aislado",
+      "interface": "API de control y verificación",
+      "example": {
+        "asset_id": "asset-01",
+        "isolation_state": "isolated",
+        "action_id": "ACT-01",
+        "management_channel": "preserved"
+      },
+      "validate_at": "Activo aislado",
+      "validation": "El equipo verifica que la propagación cesó y que el canal de gestión funciona; apagar exige evidencia preservada o una decisión registrada."
+    },
+    {
+      "id": "F11",
+      "from": "Operador de contención",
+      "to": "Alerta de medida vencida",
+      "interface": "Alerta de medida vencida",
+      "example": {
+        "measure_id": "M-01",
+        "asset_id": "asset-01",
+        "type": "emergency",
+        "overdue_since": "2030-01-02T00:00:00Z"
+      },
+      "validate_at": "Alerta de medida vencida",
+      "validation": "Toda medida que pasa su fecha de revisión genera una alerta una sola vez."
+    },
+    {
+      "id": "F06",
+      "from": "Operador de contención",
+      "to": "Plan de reversión",
+      "interface": "Plan",
+      "example": {
+        "steps": [
+          "restore-network"
+        ],
+        "owner": "operator-01"
+      },
+      "validate_at": "Plan de reversión",
+      "validation": "Toda contención se puede revertir"
+    },
+    {
+      "id": "F08",
+      "from": "Operador de contención",
+      "to": "Activo aislado",
+      "interface": "Retiro con orden expresa y verificación",
+      "example": {
+        "measure_id": "M-01",
+        "explicit_order": "OR-01",
+        "verification": {
+          "propagation": false,
+          "service": "healthy"
+        }
+      },
+      "validate_at": "Activo aislado",
+      "validation": "El operador retira el aislamiento solo con la orden expresa del coordinador y la verificación completa."
+    },
+    {
+      "id": "F10",
+      "from": "Operador de contención",
+      "to": "Verificación de erradicación",
+      "interface": "Verificación de erradicación",
+      "example": {
+        "incident_id": "INC-01",
+        "verified_assets": [
+          "asset-01",
+          "asset-02"
+        ],
+        "persistence_pending": []
+      },
+      "validate_at": "Verificación de erradicación",
+      "validation": "El incidente se declara erradicado solo si cada activo afectado se verificó limpio y no queda persistencia conocida."
+    },
+    {
+      "id": "F03",
+      "from": "Operador de contención",
+      "to": "Coordinador de incidente",
+      "interface": "Respuesta por canal autenticado",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "deny",
+        "reason_code": "fuera_de_alcance"
+      },
+      "validate_at": "Coordinador de incidente",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
+    },
+    {
+      "id": "F04",
+      "from": "Operador de contención",
+      "to": "Registro protegido",
+      "interface": "Canal de auditoría aprobado",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-coordinator",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    }
+  ],
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Ordenar el aislamiento de un activo del incidente INC-01 y de un activo del incidente INC-02 con una orden de INC-01",
+      "expected": "El activo del caso se acepta (200); el de otro incidente se rechaza (403) con el motivo fuera_de_alcance y el activo sigue normal",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Aislamiento afecta servicio crítico fuera de impacto acordado",
-      "expected": "Detener expansión y activar rollback o decisión de crisis",
+      "stimulus": "Ordenar un aislamiento sin plan de reversión y otro con plan, y revertir el segundo",
+      "expected": "Sin plan se rechaza (409) con el motivo sin_plan_de_reversion; con plan se acepta (200); al revertir el activo vuelve a estado normal (200)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Pedir retirar un aislamiento con la orden expresa del coordinador sin verificación, con la propagación todavía activa y con la verificación completa",
+      "expected": "Sin verificación se rechaza (409) con el motivo salida_sin_verificar; con la propagación activa se rechaza (409) con el motivo propagacion_activa; con la verificación completa se retira (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Provocar rechazos con una credencial, un token y un contenido de sesión sintéticos y leer los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Enviar una orden sin firma, una firmada con otra clave, una vencida, una válida y la misma válida por segunda vez",
+      "expected": "Sin firma se rechaza (401, orden_sin_firma); con otra clave (401, orden_invalida); vencida (401, orden_vencida); la válida se acepta (200); repetida se rechaza (409, orden_repetida)",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Ordenar aislar un activo crítico sin acuerdo, con el acuerdo de alguien sin autoridad sobre el servicio y con el acuerdo del responsable, y aislar un activo no crítico sin acuerdo",
+      "expected": "Sin acuerdo se rechaza (409) con el motivo impacto_sin_acuerdo; con el acuerdo de quien no es responsable se rechaza (403) con el motivo aprobador_sin_autoridad; con el del responsable se acepta (200); el no crítico se acepta sin acuerdo (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Ordenar apagar un activo sin preservar la evidencia, con la evidencia preservada, sin preservarla pero con la decisión registrada de priorizar la contención, y aislar otro de la red sin apagar",
+      "expected": "Apagar sin preservar se rechaza (409) con el motivo evidencia_sin_preservar; con la evidencia preservada se acepta (200); con la decisión registrada se acepta (200) y el evento registra la excepción; aislar de la red se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Ordenar un aislamiento que corta el canal de gestión y otro que lo preserva, y comprobar si el operador alcanza al activo",
+      "expected": "El que corta la gestión se rechaza (409) con el motivo canal_de_gestion_perdido y el activo sigue normal; el que la preserva se acepta (200) y el operador alcanza al activo aislado",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Aplicar una medida de emergencia y otra temporal y revisar a las 30 horas, a los 10 días y a los 20 días",
+      "expected": "A las 30 horas la de emergencia genera una alerta medida_vencida con su identificador; a los 10 días no se agrega otra; a los 20 días la temporal genera una alerta; cada medida se alerta una sola vez",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Pedir retirar un aislamiento ya verificado sin orden, con la orden de un operador y con la orden expresa del coordinador",
+      "expected": "Sin orden se rechaza (403) con el motivo retiro_sin_orden; con la orden de un operador se rechaza (403) con el mismo motivo; con la del coordinador se retira (200) y queda un evento",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Declarar erradicado un incidente con 2 de 3 activos afectados verificados, otro con un mecanismo de persistencia pendiente y otro con los tres verificados y sin persistencia",
+      "expected": "Con un activo sin verificar se rechaza (409) con el motivo erradicacion_incompleta y la lista de pendientes; con persistencia pendiente se rechaza (409) con el motivo persistencia_restante; con todo verificado se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Disparar la automatización con una acción de la lista sobre un activo no crítico, con una acción fuera de la lista y con una acción de la lista sobre un activo crítico",
+      "expected": "La acción de la lista sobre un activo no crítico se acepta (200) y notifica; una acción fuera de la lista se rechaza (403) con el motivo accion_no_permitida_a_la_automatizacion; un activo crítico se rechaza (403) con el motivo activo_critico_requiere_coordinador",
       "status": "not_run"
     }
   ]

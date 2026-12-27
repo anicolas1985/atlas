@@ -21,6 +21,11 @@
           "nombre": "🛡️ Comité de crisis<br/>activación y roles"
         },
         {
+          "id": "ROL",
+          "nombre": "📋 Autoridad y suplentes designados",
+          "forma": "datos"
+        },
+        {
           "id": "MSG",
           "nombre": "📝 Mensaje validado",
           "forma": "doc"
@@ -29,6 +34,17 @@
           "id": "CAN",
           "nombre": "📡 Canal alterno fuera de banda",
           "forma": "decision"
+        }
+      ]
+    },
+    {
+      "id": "LEG",
+      "nombre": "Revisión legal",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "LGL",
+          "nombre": "⚖ Área legal<br/>revisa el mensaje"
         }
       ]
     },
@@ -66,6 +82,7 @@
       "interfaz": "Informe de situación controlado",
       "campos": "crisis_id, incident_ref, impact, decision_needed",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El comité verifica los criterios de activación, los roles y la autoridad; Legal valida el mensaje.",
       "stride": [
         {
@@ -86,8 +103,30 @@
           ],
           "caso": "V02"
         }
-      ],
-      "confidencial": false
+      ]
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "ROL",
+      "etiqueta": "verificar autoridad y suplentes",
+      "vista": "act",
+      "interfaz": "Verificación de autoridad",
+      "campos": "decision_ref, actor_ref, role",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "Solo decide quien tiene autoridad designada o su suplente.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Decide quien no tiene autoridad designada, o nadie decide porque el titular no está",
+          "mitigacion": "Autoridad designada con suplentes",
+          "parametros": [
+            "Autoridad y suplentes designados"
+          ],
+          "caso": "V05"
+        }
+      ]
     },
     {
       "id": "F05",
@@ -96,10 +135,53 @@
       "etiqueta": "redactar y validar mensaje",
       "vista": "val",
       "interfaz": "Aprobación",
-      "campos": "mensaje, aprobador",
+      "campos": "message_ref, version, content_hash, approver",
       "clasificacion": "🔒 interno",
-      "validacion": "Nada sale sin validación",
-      "confidencial": false
+      "confidencial": false,
+      "validacion": "Nada sale sin aprobación; lo que sale es la versión aprobada.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El texto cambia después de la aprobación",
+          "mitigacion": "Solo sale la versión aprobada, identificada por su resumen",
+          "parametros": [
+            "Versión aprobada del mensaje"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Nadie puede demostrar quién aprobó qué versión",
+          "mitigacion": "Registro de la versión y del aprobador",
+          "parametros": [
+            "Versión aprobada del mensaje"
+          ],
+          "caso": "V10"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "de": "MSG",
+      "a": "LGL",
+      "etiqueta": "revisión legal",
+      "vista": "val",
+      "interfaz": "Revisión del área legal",
+      "campos": "message_ref, version, legal_decision",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "El área legal aprueba o rechaza antes de la salida; sin revisión no sale.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "El mensaje incumple una obligación legal o revela más de lo debido",
+          "mitigacion": "Revisión legal antes de comunicar",
+          "parametros": [
+            "Revisión legal antes de comunicar"
+          ],
+          "caso": "V08"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -108,10 +190,30 @@
       "etiqueta": "usar canal alterno",
       "vista": "val",
       "interfaz": "Selección de canal",
-      "campos": "canal, destinatarios",
+      "campos": "channel, member_ref, recipients",
       "clasificacion": "🔒 interno",
-      "validacion": "El canal no depende de la infraestructura afectada",
-      "confidencial": false
+      "confidencial": false,
+      "validacion": "El canal no depende de la infraestructura afectada y solo entran los miembros autenticados.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Alguien se hace pasar por un miembro del comité en el canal alterno",
+          "mitigacion": "Miembros autenticados en el canal alterno",
+          "parametros": [
+            "Miembros autenticados en el canal alterno"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El canal alterno comparte la infraestructura comprometida y el atacante lee la coordinación",
+          "mitigacion": "Canal alterno fuera de banda",
+          "parametros": [
+            "Canal alterno independiente de la infraestructura afectada"
+          ],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -122,6 +224,7 @@
       "interfaz": "Comunicaciones y decisiones",
       "campos": "crisis_id, decision, message_ref, recipient_group",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El canal confirma destinatarios y recepción; se registra la versión del mensaje.",
       "stride": [
         {
@@ -141,9 +244,17 @@
             "Mensaje externo autorizado"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Un mensaje llega a un grupo que no debía recibirlo",
+          "mitigacion": "Grupos de destinatarios autorizados por mensaje",
+          "parametros": [
+            "Destinatarios por grupo autorizado"
+          ],
+          "caso": "V09"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F03",
@@ -154,6 +265,7 @@
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
       "stride": [
         {
@@ -165,8 +277,7 @@
           ],
           "caso": "V04"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F04",
@@ -178,6 +289,7 @@
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
@@ -198,25 +310,24 @@
           ],
           "caso": "V04"
         }
-      ],
-      "confidencial": false
+      ]
     }
   ],
   "vistas": [
     {
       "id": "act",
       "titulo": "1. Se activa el comité",
-      "texto": "El coordinador informa la situación y el comité asume roles."
+      "texto": "El coordinador informa la situación, el comité se activa con criterios aprobados y decide quien tiene autoridad designada o su suplente."
     },
     {
       "id": "val",
       "titulo": "2. Se valida el mensaje",
-      "texto": "Un solo mensaje validado por quien tiene autoridad, por un canal que no depende de lo comprometido."
+      "texto": "Un solo mensaje aprobado y revisado por el área legal, por un canal que no depende de lo comprometido y al que entran solo los miembros autenticados."
     },
     {
       "id": "com",
       "titulo": "3. Se comunica y se registra",
-      "texto": "Solo reciben información las partes autorizadas; cada comunicación queda registrada."
+      "texto": "Solo reciben información los grupos autorizados para ese mensaje; cada comunicación queda registrada."
     }
   ]
 }

@@ -24,6 +24,26 @@
         {
           "nombre": "Retención legal y por caso",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Manifiesto con procedencia y hora en UTC",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Firma del manifiesto por el recolector",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Sello de tiempo de la huella",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Administración del repositorio separada de la custodia",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Transferencia verificada por el receptor",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
@@ -39,6 +59,18 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Registro de cada acceso y de cada transferencia",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Registro de custodia protegido contra alteración",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Acceso no autorizado alertado",
+          "enlace": "Validacion.md#v13"
         }
       ]
     }
@@ -46,26 +78,31 @@
   "parametros": [
     {
       "nombre": "Acceso por caso",
-      "valor": "por caso",
+      "valor": "por caso y por rol",
       "componente": "Repositorio de evidencia",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-3: Access Enforcement",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-9: Protection of Audit Information",
+          "clausula": "AC-6: aplicar el mínimo privilegio, con solo los accesos autorizados que sean necesarios para las tareas asignadas, también a procesos que actúan en nombre de usuarios (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "RFC 3227",
+          "clausula": "§4.2: el acceso a la evidencia debería ser muy restringido y quedar claramente documentado, y debería ser posible detectar el acceso no autorizado (contrastada con el texto del RFC, leído el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc3227"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "el acceso se otorga por caso y rol, con registro de cada lectura",
-      "riesgo_laxo": "Cualquiera con acceso al repositorio lee todo.",
-      "riesgo_estricto": "Un acceso estrecho retrasa equipos que colaboran."
+      "recomendado": "el acceso se otorga por caso y por rol, con el mínimo necesario, y cada lectura queda registrada",
+      "riesgo_laxo": "Cualquiera con acceso al repositorio lee la evidencia de todos los casos.",
+      "riesgo_estricto": "Un acceso estrecho retrasa a los equipos que colaboran; se compensa con una asignación rápida y registrada de roles al caso. Ninguna fuente define el caso como unidad de acceso: es del patrón."
     },
     {
       "nombre": "Hash obligatorio",
@@ -74,62 +111,87 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-7: Software, Firmware, and Information Integrity",
+          "clausula": "SI-7: emplear herramientas de verificación de integridad para detectar cambios no autorizados en el software, el firmware y la información, y actuar cuando se detecten; la guía incluye sumas de verificación y hashes criptográficos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-10: Non-repudiation",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "RFC 3227",
+          "clausula": "§3.2: cuando sea factible, conviene generar sumas de verificación y firmar criptográficamente la evidencia recolectada, porque así es más fácil preservar una cadena de evidencia sólida, sin alterar la evidencia al hacerlo (contrastada con el texto del RFC, leído el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc3227"
+        },
+        {
+          "marco": "NIST SP 800-86",
+          "clausula": "§3.1.2: tras adquirir los datos hay que verificar su integridad, y para ello se calcula el resumen (message digest) del original y de la copia y se comparan (contrastada con el texto del documento (2006), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/86/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "toda evidencia lleva su hash desde la carga y se verifica en cada transferencia",
-      "riesgo_laxo": "No se puede probar que no cambió.",
-      "riesgo_estricto": "Hashes de archivos muy grandes consumen tiempo."
+      "recomendado": "toda evidencia lleva su hash desde la carga; el repositorio lo recalcula, lo compara con el declarado y lo vuelve a verificar en cada transferencia",
+      "riesgo_laxo": "No se puede probar que la evidencia no cambió, o se acepta un hash declarado que no corresponde a los datos.",
+      "riesgo_estricto": "Calcular el hash de archivos muy grandes consume tiempo. SP 800-86 (2006) nombra MD5 y SHA-1; el patrón usa SHA-256 como ejemplo y deja el algoritmo al dominio 08."
     },
     {
       "nombre": "Original inmutable",
-      "valor": "inmutable",
+      "valor": "inmutable; las correcciones de metadatos son versiones nuevas",
       "componente": "Repositorio de evidencia",
       "fundamento": [
         {
+          "marco": "NIST SP 800-86",
+          "clausula": "§3.1.2: seguir una cadena de custodia definida implica guardar la evidencia en un lugar seguro cuando no se usa, hacer una copia y examinar solo la copia, y verificar la integridad del original y de la copia (contrastada con el texto del documento (2006), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/86/final"
+        },
+        {
+          "marco": "RFC 3227",
+          "clausula": "§2: se debe minimizar el cambio de los datos al recolectarlos y hacer una copia a nivel de bits de los medios; para el análisis forense conviene una copia de la copia de evidencia, porque el análisis casi seguro altera los tiempos de acceso (contrastada con el texto del RFC, leído el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc3227"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-9: Protection of Audit Information",
+          "clausula": "SI-7: emplear herramientas de verificación de integridad para detectar cambios no autorizados en el software, el firmware y la información, y actuar cuando se detecten; la guía incluye sumas de verificación y hashes criptográficos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "el original no se puede modificar ni eliminar durante su retención",
-      "riesgo_laxo": "Se altera la evidencia.",
-      "riesgo_estricto": "Inmutabilidad dificulta correcciones de metadatos; se manejan con versiones."
+      "recomendado": "el original no se puede modificar ni eliminar durante su retención; una corrección de metadatos crea una versión nueva y conserva el original",
+      "riesgo_laxo": "Se altera la evidencia y no se puede demostrar qué cambió.",
+      "riesgo_estricto": "La inmutabilidad dificulta corregir metadatos; se manejan con versiones. Qué mecanismo hace inmutable un original (medio de escritura única, bloqueo del almacenamiento) es de implementación."
     },
     {
       "nombre": "Retención legal y por caso",
-      "valor": "según el caso y la ley",
+      "valor": "según el caso y la ley; bloqueo legal impide borrar",
       "componente": "Repositorio de evidencia",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-11: Audit Record Retention",
+          "clausula": "AU-11: retener los registros de auditoría por el plazo definido para apoyar la investigación posterior de incidentes y cumplir requisitos regulatorios y de la organización; la guía menciona citaciones y acciones de las autoridades (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-12: Information Management and Retention",
+          "clausula": "SI-12: gestionar y retener la información del sistema y la que este produce según las leyes, reglamentos, políticas y requisitos operativos aplicables (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.AN-07 (R1): recolectar y conservar la evidencia de un incidente según los procedimientos de preservación y las políticas de retención de la organización, considerando la posibilidad de un proceso judicial y el costo de conservar los datos y los equipos para acceder a ellos (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-86",
+          "clausula": "§3.1.2: si no está claro si hay que preservar la evidencia, por defecto en general conviene preservarla (contrastada con el texto del documento (2006), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/86/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "la retención sigue el caso y los bloqueos legales; no se elimina nada bajo bloqueo",
+      "recomendado": "la retención sigue el caso y los bloqueos legales; nada bajo bloqueo se elimina, y una eliminación posterior al vencimiento deja un registro de disposición",
       "riesgo_laxo": "Se destruye evidencia exigida o se conserva sin límite.",
-      "riesgo_estricto": "Retener de más aumenta riesgo y costo."
+      "riesgo_estricto": "Retener de más aumenta el riesgo y el costo, y puede chocar con la privacidad (dominio 08). Ninguna fuente fija los plazos: los define el responsable legal."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -138,8 +200,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.AN-06 (R1 y N2): proteger la confidencialidad y la integridad de los registros de la respuesta y dejar el acceso solo a personal autorizado, porque pueden contener información sensible (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
         }
       ],
       "caracter": "advisory",
@@ -147,7 +214,231 @@
       "prueba": "V05",
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
-      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia. Ninguna fuente enumera las exclusiones."
+    },
+    {
+      "nombre": "Manifiesto con procedencia y hora en UTC",
+      "valor": "evidence_id, case_id, sha256, algoritmo, origen, recolector, collected_at en UTC y desfase del reloj",
+      "componente": "Repositorio de evidencia",
+      "fundamento": [
+        {
+          "marco": "RFC 3227",
+          "clausula": "§4.1: hay que documentar dónde, cuándo y por quién se descubrió y recolectó la evidencia, dónde, cuándo y por quién se manejó o examinó, y quién la tuvo bajo custodia y durante qué período (contrastada con el texto del RFC, leído el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc3227"
+        },
+        {
+          "marco": "RFC 3227",
+          "clausula": "§2 y §3.2: indicar si cada marca de tiempo está en UTC o en hora local, anotar la diferencia entre el reloj del sistema y UTC y registrar la deriva del reloj (contrastada con el texto del RFC, leído el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc3227"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-8: usar los relojes internos para generar las marcas de tiempo de los registros y expresarlas en UTC, con un desfase fijo respecto de UTC o con el desfase local incluido (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.AN-07: los datos y metadatos del incidente se recolectan y se preservan su integridad y su procedencia (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "toda carga trae un manifiesto completo con la hora en UTC y el desfase del reloj; sin manifiesto completo no se acepta",
+      "riesgo_laxo": "La evidencia llega sin procedencia, o con horas que no se pueden comparar, y no se puede defender como auténtica.",
+      "riesgo_estricto": "Exigir todos los campos retrasa la carga de urgencia; se compensa con una plantilla que el recolector completa en el momento. La lista exacta de campos es del patrón."
+    },
+    {
+      "nombre": "Firma del manifiesto por el recolector",
+      "valor": "manifiesto firmado por la identidad del recolector (ejemplo)",
+      "componente": "Repositorio de evidencia",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-10: dar evidencia irrefutable de que una persona o un proceso realizó una acción definida; la guía menciona las firmas digitales y los acuses digitales como técnicas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9(3): usar mecanismos criptográficos para proteger la integridad de la información y de las herramientas de auditoría; la guía menciona funciones hash firmadas con criptografía asimétrica (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "RFC 3227",
+          "clausula": "§3.2: cuando sea factible, conviene firmar criptográficamente la evidencia recolectada para preservar una cadena de evidencia sólida, sin alterar la evidencia al hacerlo (contrastada con el texto del RFC, leído el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc3227"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "el manifiesto lo firma el recolector con una identidad autenticada, y el repositorio rechaza una firma ausente o de otra identidad",
+      "riesgo_laxo": "Un tercero carga evidencia haciéndose pasar por el recolector, o el recolector niega haberla cargado.",
+      "riesgo_estricto": "Firmar exige gestionar las claves del recolector (dominio 04) y puede frenar una carga urgente. RFC 3227 dice que conviene considerarlo cuando sea factible; hacerlo obligatorio es del patrón."
+    },
+    {
+      "nombre": "Sello de tiempo de la huella",
+      "valor": "sello RFC 3161 sobre la huella, verificado al cargar",
+      "componente": "Repositorio de evidencia",
+      "fundamento": [
+        {
+          "marco": "RFC 3161",
+          "clausula": "§2 y §2.1: una autoridad de sellado de tiempo (TSA) crea tokens que indican que un dato existía en un instante, y solo sella la huella (un resumen con una función hash) sin examinar el dato ni identificar a quien lo pide (contrastada con el texto del RFC, leído el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc3161"
+        },
+        {
+          "marco": "RFC 3161",
+          "clausula": "§2.2: quien pide el sello DEBE verificar el estado de la respuesta, que la huella sellada y el algoritmo correspondan a lo pedido, la identidad del certificado de la TSA y la firma del token, y DEBE rechazar el token si alguna verificación falla (contrastada con el texto del RFC, leído el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc3161"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "la huella se sella con una TSA de confianza, solo la huella sale del repositorio, y un sello que no corresponde a la huella se rechaza",
+      "riesgo_laxo": "Se puede discutir cuándo existía la evidencia con ese contenido.",
+      "riesgo_estricto": "Depender de un tercero agrega un punto de falla y un costo; una TSA caída frena la carga. **Hipótesis:** RFC 3161 describe el protocolo y la verificación del sello, no pide sellar la evidencia; exigirlo es del patrón."
+    },
+    {
+      "nombre": "Registro de cada acceso y de cada transferencia",
+      "valor": "quién, cuándo, para qué y de qué custodio a cuál",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "RFC 3227",
+          "clausula": "§4.1: hay que poder describir cómo se encontró la evidencia, cómo se manejó y todo lo que le ocurrió, incluido quién la tuvo bajo custodia y cuándo, y cuándo y cómo se transfirió la custodia (contrastada con el texto del RFC, leído el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc3227"
+        },
+        {
+          "marco": "NIST SP 800-86",
+          "clausula": "§3.1.2: seguir una cadena de custodia implica llevar un registro de cada persona que tuvo la custodia, documentar las acciones que realizó sobre la evidencia y cuándo (contrastada con el texto del documento (2006), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/86/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "MP-5: proteger y controlar los medios durante el transporte fuera de las áreas controladas, mantener la responsabilidad sobre ellos, documentar las actividades del transporte y limitarlas al personal autorizado (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "cada carga, lectura, transferencia y acción administrativa deja un evento con actor, hora, motivo y, en una transferencia, quien entrega y quien recibe, también si se rechazó",
+      "riesgo_laxo": "No se puede reconstruir quién tuvo la evidencia ni cuándo.",
+      "riesgo_estricto": "Registrar cada lectura agrega volumen y puede revelar patrones de conducta (RFC 3227 §2.3). MP-5 habla de medios en transporte físico; aplicarlo a una transferencia lógica es del patrón."
+    },
+    {
+      "nombre": "Registro de custodia protegido contra alteración",
+      "valor": "solo agregar, encadenado por hash y en un sistema aparte",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro contra el acceso, la modificación y el borrado no autorizados, y alertar si se detectan (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9(2): guardar los registros de auditoría en un repositorio que sea parte de un sistema o componente físicamente distinto del que se audita; la guía dice que así un compromiso del sistema auditado no alcanza también a los registros (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9(3): usar mecanismos criptográficos para proteger la integridad de la información y de las herramientas de auditoría; la guía menciona funciones hash firmadas con criptografía asimétrica (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "el registro de custodia solo admite agregar, cada evento incluye el hash del anterior, y una verificación periódica detecta cualquier cambio",
+      "riesgo_laxo": "Quien tiene acceso al almacenamiento edita el registro y borra su rastro.",
+      "riesgo_estricto": "El encadenado y la separación agregan operación y costo. AU-9(3) menciona funciones hash firmadas; el encadenado de eventos es la forma del patrón."
+    },
+    {
+      "nombre": "Administración del repositorio separada de la custodia",
+      "valor": "los administradores no leen, editan ni borran evidencia ni el registro",
+      "componente": "Repositorio de evidencia",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: dividir funciones entre personas o roles distintos para reducir el riesgo de abuso de privilegios sin colusión; la guía dice que quien administra el control de acceso no debe administrar también la auditoría (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9(4): autorizar la gestión de la función de registro solo a un subconjunto definido de usuarios; la guía dice que quien es auditado y tiene privilegios puede afectar la fiabilidad de los registros (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: aplicar el mínimo privilegio, con solo los accesos autorizados que sean necesarios para las tareas asignadas, también a procesos que actúan en nombre de usuarios (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "quien administra la plataforma del repositorio no tiene acceso a la evidencia ni puede editar o borrar su registro, y el custodio no administra la plataforma",
+      "riesgo_laxo": "Un administrador con privilegios amplios altera o borra evidencia y su registro.",
+      "riesgo_estricto": "Separar roles exige más personas y puede demorar un cambio urgente de la plataforma. Qué cuentas son administradoras se define con los patrones de identidades (dominio 04)."
+    },
+    {
+      "nombre": "Transferencia verificada por el receptor",
+      "valor": "el receptor recalcula el hash y confirma la recepción",
+      "componente": "Repositorio de evidencia",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-86",
+          "clausula": "§3.1.2: la cadena de custodia incluye verificar la integridad del original y de la copia (contrastada con el texto del documento (2006), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/86/final"
+        },
+        {
+          "marco": "RFC 3227",
+          "clausula": "§4.1: cuando la evidencia cambia de custodia hay que documentar cuándo y cómo ocurrió la transferencia (contrastada con el texto del RFC, leído el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc3227"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-10: dar evidencia irrefutable de que una persona o un proceso realizó una acción definida; la guía menciona las firmas digitales y los acuses digitales como técnicas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "el receptor recalcula el hash de lo recibido, lo compara con el del manifiesto y confirma la recepción; si no coincide, la evidencia queda en disputa y se alerta",
+      "riesgo_laxo": "La evidencia llega alterada o incompleta y se acepta, o el receptor niega haberla recibido.",
+      "riesgo_estricto": "Verificar y confirmar en cada traspaso suma tiempo; se compensa con la verificación automática. Ninguna fuente exige que el receptor recalcule: SP 800-86 pide verificar la integridad y RFC 3227 documentar la transferencia."
+    },
+    {
+      "nombre": "Acceso no autorizado alertado",
+      "valor": "alerta ante todo intento no autorizado de acceder, modificar o borrar",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro contra el acceso, la modificación y el borrado no autorizados, y alertar si se detectan; cita parcial: AU-9 protege la información de auditoría, así que sostiene la alerta sobre el registro de custodia y no sobre la evidencia, que cubre RFC 3227 §4.2 (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "RFC 3227",
+          "clausula": "§4.2: debería ser posible detectar el acceso no autorizado a la evidencia (contrastada con el texto del RFC, leído el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc3227"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "todo intento no autorizado de leer, modificar o borrar evidencia o su registro genera una alerta con el actor y la evidencia afectada",
+      "riesgo_laxo": "Un acceso no autorizado pasa sin que nadie lo vea.",
+      "riesgo_estricto": "Alertar todo intento puede generar ruido; se compensa con alertas por tipo y con el umbral que fije el SOC (dominio 11). Quién responde a la alerta es del dominio 11."
     }
   ]
 }
