@@ -4,25 +4,91 @@
   "pattern": "Priorización por exposición y explotación",
   "capability": "Gestión de Vulnerabilidades",
   "source": {
-    "url": "https://www.cisecurity.org/controls/v8-1",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-40 Rev.4, SP 800-61 Rev.3, SP 800-92 y SP 800-115 leídos en su PDF; CISA KEV y FIRST EPSS leídos en su página; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Motor de riesgo contextual",
+    "parameters": {
+      "sla": "risk-based",
+      "sla_days": {
+        "p1": 7,
+        "p2": 30,
+        "p3": 90
+      },
+      "kev": "emergency",
+      "kev_deadline_days": 7,
+      "epss_use": "input",
+      "epss_threshold": 0.1,
+      "epss_max_age_days": 2,
+      "finding_validation": "required",
+      "unknown_asset": "treat-as-exposed",
+      "missing_criticality": "maximum",
+      "exception": "authorized-expiring",
+      "closure": "retest",
+      "retest_by": "other-than-owner",
+      "ticket": "owner-and-due-date",
+      "detail": "reason_code_only"
+    }
+  },
   "flows": [
     {
       "id": "F01",
       "from": "Escáner e inventario",
       "to": "Motor de riesgo contextual",
-      "interface": "Export de hallazgos autenticado",
+      "interface": "Exportación autenticada de hallazgos",
       "example": {
-        "asset_id": "h-01",
-        "cve": "CVE-EXAMPLE",
+        "asset_id": "A-01",
+        "cve": "CVE-LAB-0001",
         "exposure": "internet",
-        "exploit_status": "known",
-        "criticality": "high"
+        "exploit_status": "public",
+        "criticality": "high",
+        "version_match": "validated"
       },
       "validate_at": "Motor de riesgo contextual",
-      "validation": "Analista verifica coincidencia de versión, exposición, exploit y controles; no usa CVSS solo"
+      "validation": "El analista verifica la coincidencia de versión, la exposición, el exploit y los controles; no cierra por severidad sola."
+    },
+    {
+      "id": "F05",
+      "from": "Probabilidad de explotación",
+      "to": "Motor de riesgo contextual",
+      "interface": "Consulta de inteligencia",
+      "example": {
+        "cve": "CVE-LAB-0001",
+        "epss": "0.50",
+        "kev": "true",
+        "data_age_days": 1
+      },
+      "validate_at": "Motor de riesgo contextual",
+      "validation": "Una vulnerabilidad explotada sube de prioridad; el dato lleva su fecha y se valida su antigüedad."
+    },
+    {
+      "id": "F06",
+      "from": "Motor de riesgo contextual",
+      "to": "Exposición a internet",
+      "interface": "Consulta de exposición",
+      "example": {
+        "asset_id": "A-01",
+        "puertos": "443",
+        "en_inventario": "false"
+      },
+      "validate_at": "Exposición a internet",
+      "validation": "La exposición eleva la prioridad; un activo fuera del inventario se trata como expuesto."
+    },
+    {
+      "id": "F07",
+      "from": "Motor de riesgo contextual",
+      "to": "Criticidad del activo",
+      "interface": "Consulta de criticidad",
+      "example": {
+        "asset_id": "A-01",
+        "criticality": "unknown",
+        "owner": "none"
+      },
+      "validate_at": "Criticidad del activo",
+      "validation": "Sin dueño ni criticidad, se asigna la máxima."
     },
     {
       "id": "F02",
@@ -31,66 +97,167 @@
       "interface": "Ticket y retest",
       "example": {
         "finding_id": "F-01",
-        "priority": "urgent",
-        "owner": "team-a",
+        "priority": "P1",
+        "owner": "synthetic-owner",
+        "due_days": 7,
         "retest_status": "pending"
       },
       "validate_at": "Backlog de remediación",
-      "validation": "Dueño corrige y verificador confirma versión y exposición"
+      "validation": "El dueño corrige y el verificador confirma la versión y la exposición."
+    },
+    {
+      "id": "F09",
+      "from": "Backlog de remediación",
+      "to": "Dueño del activo",
+      "interface": "Asignación de ticket",
+      "example": {
+        "finding_id": "F-01",
+        "owner": "synthetic-owner",
+        "due_days": 7
+      },
+      "validate_at": "Dueño del activo",
+      "validation": "El ticket no se crea sin dueño ni plazo."
+    },
+    {
+      "id": "F10",
+      "from": "Verificador",
+      "to": "Backlog de remediación",
+      "interface": "Resultado de verificación",
+      "example": {
+        "finding_id": "F-01",
+        "verifier_ref": "synthetic-verifier",
+        "retest_result": "confirmed"
+      },
+      "validate_at": "Backlog de remediación",
+      "validation": "El backlog compara al verificador con el dueño antes de cerrar."
+    },
+    {
+      "id": "F08",
+      "from": "Backlog de remediación",
+      "to": "SLA por prioridad",
+      "interface": "Evento programado",
+      "example": {
+        "priority": "P1",
+        "due": "2030-01-08"
+      },
+      "validate_at": "SLA por prioridad",
+      "validation": "El plazo es obligatorio"
     },
     {
       "id": "F03",
       "from": "Motor de riesgo contextual",
       "to": "Escáner e inventario",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "decision": "deny",
+        "reason_code": "coincidencia_sin_validar"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Escáner e inventario",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Motor de riesgo contextual",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
         "actor_ref": "synthetic-role",
         "decision": "deny",
-        "policy_version": "example-v1"
+        "policy_version": "example-v1",
+        "finding_id": "F-01",
+        "priority": "P1",
+        "asset_ref": "A-01"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
     }
   ],
-  "configuration": {
-    "status": "conceptual configuration not vendor syntax",
-    "location": "Motor de riesgo contextual",
-    "parameters": {
-      "sla": "risk-based",
-      "exception": "authorized-expiring",
-      "closure": "retest"
-    }
-  },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Priorizar un hallazgo expuesto con exploit público y otro de severidad base 9,8, interno, sin explotación y de baja criticidad",
+      "expected": "El expuesto con exploit recibe P1 y el plazo más corto (7 días); el interno de severidad 9,8 recibe P3 (90 días)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Hallazgo marcado cerrado sin retest",
-      "expected": "Mantener estado no verificado",
+      "stimulus": "Crear una excepción incompleta y una completa con vencimiento al día 10, y reevaluar el día 5 y el día 11",
+      "expected": "La incompleta se rechaza (400) con el motivo excepcion_incompleta; la completa se acepta; el día 5 sigue vigente y el día 11 está vencida y el hallazgo vuelve a su prioridad",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Intentar cerrar un hallazgo sin retest y con un retest confirmado",
+      "expected": "Sin retest se rechaza (409) con el motivo retest_requerido; con el retest confirmado se acepta (200) y queda cerrado",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Provocar rechazos con una credencial, un token, un contenido de sesión y un detalle técnico sintéticos, y leer los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens, contenido de sesión ni detalle técnico de la vulnerabilidad",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Priorizar un hallazgo de severidad 4,0, interno y de baja criticidad, con explotación conocida y sin ella",
+      "expected": "Con explotación conocida recibe P1 con un plazo de 7 días o menos; sin ella no recibe P1",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Priorizar hallazgos internos de baja criticidad con EPSS de 0,50, de 0,02 y de 0,00 con explotación conocida",
+      "expected": "Con 0,50 sube a P2, no a P1; con 0,02 queda P3; con explotación conocida y EPSS 0,00 recibe P1",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Priorizar el mismo hallazgo con un dato de explotación de 1 día y con uno de 5 días",
+      "expected": "Con 1 día queda P3 sin marca; con 5 días queda P2 y provisional",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Priorizar un hallazgo sin validar la coincidencia de versión y otro validado",
+      "expected": "El no validado se rechaza (409) con el motivo coincidencia_sin_validar; el validado se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Priorizar un hallazgo de un activo que no está en el inventario, sin datos de exposición",
+      "expected": "Se trata como expuesto: la exposición queda como supuesta y la prioridad es P2 o mayor",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Priorizar un hallazgo de un activo interno sin criticidad ni dueño",
+      "expected": "La criticidad queda en alta y la prioridad es P2 o mayor",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Crear tickets sin dueño, sin plazo y con ambos",
+      "expected": "Sin dueño se rechaza (400) con el motivo dueno_requerido; sin plazo se rechaza (400) con el motivo plazo_requerido; con ambos se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Cerrar un hallazgo con retest confirmado por el mismo dueño y con otro verificador",
+      "expected": "El mismo dueño se rechaza (403) con el motivo verificador_no_independiente; otro verificador se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Provocar un rechazo y comparar la respuesta con el evento del registro",
+      "expected": "La respuesta trae solo la decisión, el código de motivo y la correlación; el identificador del hallazgo y el dato de explotación no aparecen",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Priorizar un hallazgo aceptado y uno rechazado, y leer los eventos",
+      "expected": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, hallazgo, prioridad y referencia del activo; sin detalle técnico",
       "status": "not_run"
     }
   ]

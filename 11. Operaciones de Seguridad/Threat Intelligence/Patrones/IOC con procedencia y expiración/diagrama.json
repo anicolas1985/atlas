@@ -1,7 +1,7 @@
 {
   "historia": {
     "problema": "Una lista pública incluye una dirección que pertenecía a un atacante hace dos años; hoy es de un servicio legítimo que usa toda la empresa. La herramienta defensiva la bloquea automáticamente sin vigencia ni origen, y se cae un servicio crítico.",
-    "idea": "La curación comprueba el origen, la vigencia, el contexto y la licencia de redistribución de cada indicador. Los indicadores llevan fecha de validez y confianza; los vencidos o sin origen se excluyen. El bloqueo automático depende de una política aparte: confianza no es certeza."
+    "idea": "La curación comprueba el origen, la vigencia, el contexto y la licencia de redistribución de cada indicador. Los indicadores llevan fecha de validez, confianza y marca de uso; los vencidos o sin origen se excluyen. El bloqueo automático depende de una política aparte, de una confianza mínima y de una lista de activos propios que nunca se bloquean: confianza no es certeza. Un falso positivo suspende el bloqueo y una fuente comprometida se retira completa."
   },
   "etapas": [
     {
@@ -12,6 +12,10 @@
         {
           "nombre": "Procedencia de la fuente obligatoria",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Fuentes autorizadas con aprobación",
+          "enlace": "Validacion.md#v05"
         }
       ]
     },
@@ -23,28 +27,71 @@
         {
           "nombre": "Indicadores vencidos excluidos",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Vigencia por defecto y máxima",
+          "enlace": "Validacion.md#v06"
         }
       ]
     },
     {
       "nombre": "3 · Decidir el uso",
       "pregunta": "¿Se bloquea solo?",
-      "si_falla": "bloqueos por baja confianza.",
+      "si_falla": "bloqueos por baja confianza o sobre servicios propios.",
       "controles": [
         {
           "nombre": "Bloqueo automático con política separada",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Confianza mínima para bloquear",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Protección de activos propios",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
     {
-      "nombre": "4 · Registrar",
+      "nombre": "4 · Retirar y compartir",
+      "pregunta": "¿Qué se retira y qué se comparte?",
+      "si_falla": "indicadores dudosos que siguen activos o compartidos de más.",
+      "controles": [
+        {
+          "nombre": "Falso positivo suspende el bloqueo",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Retiro de indicadores de una fuente comprometida",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Redistribución según TLP",
+          "enlace": "Validacion.md#v08"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Registrar",
       "pregunta": "¿Qué se distribuyó?",
       "si_falla": "sin trazabilidad.",
       "controles": [
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de CTI",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Registro de solo anexar",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v14"
         }
       ]
     }
@@ -62,28 +109,100 @@
           "enlace": "Validacion.md#v01"
         },
         {
+          "nombre": "Un indicador llega de una fuente que nadie aprobó",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Una fuente se agrega al registro sin aprobación del responsable",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Una fuente comprometida sigue vigente y sus indicadores siguen activos",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Un indicador sin vencimiento o con una vigencia excesiva sigue vigente después de perder su utilidad",
+          "enlace": "Validacion.md#v06"
+        },
+        {
           "nombre": "Bloqueo automático por indicador de baja confianza",
           "enlace": "Validacion.md#v02"
         },
         {
+          "nombre": "Un indicador de confianza baja bloquea tráfico legítimo",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Un indicador que coincide con un servicio propio lo bloquea",
+          "enlace": "Validacion.md#v09"
+        },
+        {
           "nombre": "No se sabe de dónde vino el indicador",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Un falso positivo reportado no detiene el bloqueo mientras se revisa",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Se comparte con la comunidad o con el público un indicador que la fuente restringió",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "La respuesta revela por qué falló la validación",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "No se puede demostrar qué decisión se tomó y por qué",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Se modifica o borra un indicador o un evento ya registrado",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; SP 800-150, STIX 2.1 y TLP con su texto)",
       "items": [
-        {
-          "nombre": "NIST SP 800-53 Rev.5 · RA-3",
-          "enlace": "README.md#estándares-y-fundamentos-técnicos"
-        },
         {
           "nombre": "NIST SP 800-53 Rev.5 · SI-5",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
+          "nombre": "NIST SP 800-53 Rev.5 · PM-15",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · PM-16",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
           "nombre": "NIST SP 800-53 Rev.5 · SI-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · RA-3",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

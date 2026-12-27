@@ -4,10 +4,27 @@
   "pattern": "Descubrimiento pasivo y asignación de propietario",
   "capability": "Attack Surface Management",
   "source": {
-    "url": "https://www.cisecurity.org/controls/v8-1",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-115, SP 800-137, SP 800-92 y CSF 2.0 leídos en su PDF; MITRE ATT&CK T1596 leída en su página; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Correlador de exposición",
+    "parameters": {
+      "active_scan": "explicit-authorization",
+      "ownership_check": "required",
+      "scope": "approved",
+      "passive_sources": "allowlist",
+      "owner_assignment": "required",
+      "asset_identity": "unique-id",
+      "max_observation_age_days": 30,
+      "owner_confirmation": "assigned-owner",
+      "closure": "authorized-change",
+      "confirmation_deadline_days": 10,
+      "detail": "reason_code_only"
+    }
+  },
   "flows": [
     {
       "id": "F01",
@@ -15,13 +32,64 @@
       "to": "Correlador de exposición",
       "interface": "Fuentes pasivas autorizadas",
       "example": {
-        "hostname": "lab.example.invalid",
+        "hostname": "portal.lab.example",
         "cert_ref": "C-01",
-        "asset_ref": "unknown",
-        "observed_at": "2030-01-01"
+        "asset_ref": "A-100",
+        "source": "dns-pasivo-sintetico",
+        "observed_at": "2030-01-21"
       },
       "validate_at": "Correlador de exposición",
-      "validation": "Analista verifica propiedad y alcance; no ejecuta pruebas activas sobre tercero incierto"
+      "validation": "El analista verifica propiedad y alcance; no ejecuta pruebas activas sobre terceros."
+    },
+    {
+      "id": "F08",
+      "from": "Alcance aprobado",
+      "to": "Correlador de exposición",
+      "interface": "Lista de alcance",
+      "example": {
+        "patron": "lab.example",
+        "aprobado_por": "synthetic-approver"
+      },
+      "validate_at": "Correlador de exposición",
+      "validation": "El correlador usa solo las entradas con una aprobación registrada."
+    },
+    {
+      "id": "F09",
+      "from": "Correlador de exposición",
+      "to": "Autorización de prueba activa",
+      "interface": "Solicitud de autorización",
+      "example": {
+        "asset_ref": "A-100",
+        "autorizacion": "AUT-01",
+        "solicitante": "synthetic-analyst"
+      },
+      "validate_at": "Autorización de prueba activa",
+      "validation": "La autorización debe corresponder al activo solicitado."
+    },
+    {
+      "id": "F05",
+      "from": "Correlador de exposición",
+      "to": "Resolución de activo",
+      "interface": "Resolución",
+      "example": {
+        "hostname": "portal.lab.example",
+        "cert_ref": "C-01",
+        "asset_ref": "A-100"
+      },
+      "validate_at": "Resolución de activo",
+      "validation": "Un activo sin identificar se marca"
+    },
+    {
+      "id": "F06",
+      "from": "Resolución de activo",
+      "to": "CMDB y propiedad",
+      "interface": "Consulta de CMDB",
+      "example": {
+        "asset_ref": "A-100",
+        "owner_ref": "synthetic-owner"
+      },
+      "validate_at": "CMDB y propiedad",
+      "validation": "Sin dueño: escala"
     },
     {
       "id": "F02",
@@ -29,67 +97,154 @@
       "to": "Dueño de activo",
       "interface": "Hallazgo de activo",
       "example": {
-        "exposure_id": "X-01",
-        "hostname": "lab.example.invalid",
-        "owner_status": "unassigned",
-        "verification": "passive"
+        "exposure_id": "EX-01",
+        "hostname": "portal.lab.example",
+        "owner_status": "assigned",
+        "verification": "confirmed"
       },
       "validate_at": "Dueño de activo",
-      "validation": "Dueño confirma activo y remediación por proceso autorizado"
+      "validation": "El dueño confirma el activo y la remediación por un proceso autorizado."
+    },
+    {
+      "id": "F10",
+      "from": "Dueño de activo",
+      "to": "Correlador de exposición",
+      "interface": "Respuesta del dueño por canal autenticado",
+      "example": {
+        "exposure_id": "EX-01",
+        "actor_ref": "synthetic-owner",
+        "accion": "remediado",
+        "change_ref": "CHG-01"
+      },
+      "validate_at": "Correlador de exposición",
+      "validation": "El correlador compara la identidad del canal con el dueño asignado y exige la referencia de cambio para cerrar como remediado."
+    },
+    {
+      "id": "F07",
+      "from": "Dueño de activo",
+      "to": "Plazo de confirmación",
+      "interface": "Evento programado",
+      "example": {
+        "exposure_id": "EX-01",
+        "due_in_days": 10
+      },
+      "validate_at": "Plazo de confirmación",
+      "validation": "El silencio escala"
     },
     {
       "id": "F03",
       "from": "Correlador de exposición",
       "to": "Inventario DNS y certificados",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "decision": "deny",
+        "reason_code": "fuera_de_alcance"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Inventario DNS y certificados",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Correlador de exposición",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
-        "timestamp": "2030-01-01T00:00:00Z",
+        "timestamp": "2030-01-31T00:00:00Z",
         "actor_ref": "synthetic-role",
         "decision": "deny",
-        "policy_version": "example-v1"
+        "policy_version": "example-v1",
+        "exposure_id": "EX-01",
+        "asset_ref": "A-100"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
     }
   ],
-  "configuration": {
-    "status": "conceptual configuration not vendor syntax",
-    "location": "Correlador de exposición",
-    "parameters": {
-      "active_scan": "explicit-authorization",
-      "ownership_check": "required",
-      "scope": "approved"
-    }
-  },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Pedir una prueba activa sin autorización, con la autorización de otro activo y con la autorización del activo",
+      "expected": "Sin autorización se rechaza (403) con el motivo autorizacion_requerida; con la de otro activo se rechaza (403) con el motivo autorizacion_ajena; con la del activo se acepta la solicitud (200) y el simulador no escanea nada",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Dominio observado no pertenece a organización",
-      "expected": "Excluir de pruebas activas y registrar incertidumbre",
+      "stimulus": "Observar un dominio de la organización y un dominio parecido que no le pertenece",
+      "expected": "El dominio ajeno y el que solo termina igual que uno propio (notlab.example) se rechazan (409) con el motivo propiedad_no_verificada y no se asignan; el dominio propio se acepta (200)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Observar un activo dentro del alcance aprobado, uno fuera del alcance y uno dentro de una entrada de alcance sin aprobación registrada",
+      "expected": "El activo fuera del alcance y el de la entrada sin aprobación se rechazan (409) con el motivo fuera_de_alcance; el activo dentro del alcance aprobado se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Provocar un rechazo y una aceptación con una credencial, un token, un contenido de sesión y un contacto de dueño sintéticos, y leer los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens, contenido de sesión ni contacto del dueño",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Enviar una observación de una fuente de la lista y otra de una fuente que no está en la lista",
+      "expected": "La observación de la fuente fuera de la lista se rechaza (403) con el motivo fuente_no_autorizada; la de la lista se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Observar un activo con dueño en la CMDB y otro sin dueño",
+      "expected": "El activo con dueño se asigna a ese dueño (200); el activo sin dueño queda como sin_dueno, se escala al responsable del dominio y no se asigna a nadie",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Observar el mismo activo por su nombre de host y por su certificado",
+      "expected": "Las dos observaciones producen un solo hallazgo con el mismo exposure_id y el mismo asset_ref; no se crea un segundo hallazgo",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Observar un activo visto hace 10 días y otro visto hace 45 días",
+      "expected": "La observación de 45 días se rechaza (409) con el motivo observacion_obsoleta; la de 10 días se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Confirmar un hallazgo como el dueño asignado, como otra persona y sin identidad",
+      "expected": "Otra persona se rechaza (403) con el motivo no_es_el_dueno; sin identidad se rechaza (401) con el motivo identidad_requerida; el dueño asignado confirma (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Cerrar un hallazgo como remediado sin referencia de cambio y con una, y rechazarlo como no propio sin motivo",
+      "expected": "Remediado sin cambio se rechaza (409) con el motivo cambio_requerido; rechazarlo sin motivo se rechaza (409) con el motivo motivo_requerido; remediado con la referencia del cambio se acepta (200) y el hallazgo queda cerrado",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Hacer una observación aceptada y una rechazada, y leer los eventos",
+      "expected": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, identificador del hallazgo y del activo; sin datos personales ni secretos",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Intentar borrar y modificar un hallazgo registrado, y anexar una nota",
+      "expected": "Borrar o modificar se rechaza (403) con el motivo permiso_denegado y el hallazgo queda igual; anexar se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Revisar un hallazgo sin respuesta a los 9 días y a los 11 días, y uno ya confirmado a los 11 días",
+      "expected": "A los 9 días el hallazgo sigue pendiente; a los 11 días se escala (200) al responsable del dominio con un evento y el motivo plazo_vencido; el confirmado no se escala",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Provocar un rechazo y comparar la respuesta con el evento del registro",
+      "expected": "La respuesta trae solo la decisión, el código de motivo y la correlación; la lista de dominios propios y de fuentes no aparece",
       "status": "not_run"
     }
   ]

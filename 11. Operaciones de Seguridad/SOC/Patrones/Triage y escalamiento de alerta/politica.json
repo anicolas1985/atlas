@@ -27,6 +27,39 @@
       "valor": false
     },
     {
+      "descripcion": "Solo alertas de fuentes registradas",
+      "ruta": "triage.alert_validation",
+      "operador": "eq",
+      "valor": "registered-sources-only"
+    },
+    {
+      "descripcion": "Las alertas repetidas se agrupan por regla y activo",
+      "ruta": "triage.dedup",
+      "operador": "eq",
+      "valor": "per-rule-asset-window"
+    },
+    {
+      "descripcion": "Ventana de agrupación de 60 a 3600 segundos",
+      "ruta": "triage.dedup_window_seconds",
+      "operador": "entre",
+      "valor": [
+        60,
+        3600
+      ]
+    },
+    {
+      "descripcion": "Bajar la prioridad exige justificación y aprobación",
+      "ruta": "triage.priority_downgrade",
+      "operador": "eq",
+      "valor": "justified-and-approved"
+    },
+    {
+      "descripcion": "Criterios de incidente definidos",
+      "ruta": "triage.incident_criteria",
+      "operador": "eq",
+      "valor": "defined"
+    },
+    {
       "descripcion": "Plazo P1 acotado",
       "ruta": "sla.p1_minutes",
       "operador": "entre",
@@ -68,6 +101,11 @@
       "operador": "es_verdadero"
     },
     {
+      "descripcion": "Escalamiento idempotente",
+      "ruta": "sla.escalation_idempotent",
+      "operador": "es_verdadero"
+    },
+    {
       "descripcion": "Guardia obligatoria",
       "ruta": "escalation.oncall_required",
       "operador": "es_verdadero",
@@ -82,6 +120,41 @@
       "descripcion": "P1 notifica a la dirección",
       "ruta": "escalation.p1_notify_management",
       "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Plazo de notificación de P1 de 1 a 120 minutos",
+      "ruta": "escalation.p1_notify_minutes",
+      "operador": "entre",
+      "valor": [
+        1,
+        120
+      ]
+    },
+    {
+      "descripcion": "La notificación de P1 va por el canal acordado",
+      "ruta": "escalation.p1_notify_channel",
+      "operador": "eq",
+      "valor": "agreed"
+    },
+    {
+      "descripcion": "Aprobador independiente del solicitante",
+      "ruta": "escalation.approver_independent",
+      "operador": "es_verdadero",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Aprobación de un solo uso",
+      "ruta": "escalation.approval_single_use",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Vencimiento de la aprobación de hasta 86400 segundos",
+      "ruta": "escalation.approval_ttl_seconds",
+      "operador": "entre",
+      "valor": [
+        1,
+        86400
+      ]
     },
     {
       "descripcion": "Motivo de cierre obligatorio",
@@ -108,6 +181,22 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "El registro lleva los ocho campos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "alert_id",
+        "priority",
+        "analyst_role",
+        "decision",
+        "reason_code",
+        "sla_met",
+        "correlation_id"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }

@@ -6,6 +6,15 @@ asm:
   active_scan: explicit-authorization
   ownership_check: required
   scope: approved
+  passive_sources: allowlist
+  owner_assignment: required
+  asset_identity: unique-id
+  max_observation_age_days: 30
+  owner_confirmation: assigned-owner
+  closure: authorized-change
+  confirmation_deadline_days: 10
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,7 +23,11 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - exposure_id
+  - asset_ref
+  mode: append-only
   exclude:
   - credentials
   - tokens
   - session_contents
+  - owner_contact

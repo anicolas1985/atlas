@@ -18,7 +18,7 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Curación CTI<br/>origen, vigencia, licencia"
+          "nombre": "🛡 Curación CTI<br/>origen, vigencia, licencia"
         },
         {
           "id": "PRO",
@@ -29,6 +29,11 @@
           "id": "EXP",
           "nombre": "⏳ Expiración del indicador",
           "forma": "decision"
+        },
+        {
+          "id": "SRC",
+          "nombre": "📋 Registro de fuentes autorizadas",
+          "forma": "datos"
         }
       ]
     },
@@ -39,17 +44,35 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ SIEM o herramienta defensiva<br/>respeta el TTL",
+          "nombre": "⚙ SIEM o herramienta defensiva<br/>respeta el TTL",
           "forma": "datos"
         },
         {
           "id": "FAL",
           "nombre": "🧯 Retroalimentación de falsos positivos",
           "forma": "decision"
-        },
+        }
+      ]
+    },
+    {
+      "id": "EXT",
+      "nombre": "Comunidad de intercambio",
+      "tipo": "terceros",
+      "nodos": [
+        {
+          "id": "COM",
+          "nombre": "🤝 Comunidad y socios<br/>destinatarios según TLP"
+        }
+      ]
+    },
+    {
+      "id": "REG",
+      "nombre": "Registro",
+      "tipo": "observabilidad",
+      "nodos": [
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -63,8 +86,9 @@
       "etiqueta": "indicadores de la fuente",
       "vista": "rec",
       "interfaz": "STIX 2.1 o TAXII según la fuente",
-      "campos": "type, pattern, valid_from, confidence",
+      "campos": "type, pattern, valid_from, valid_until, confidence, created_by_ref, tlp",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El analista comprueba origen, vigencia, contexto, autorización de redistribución y confianza.",
       "stride": [
         {
@@ -84,9 +108,49 @@
             "Indicadores vencidos excluidos"
           ],
           "caso": "V01"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Un indicador llega de una fuente que nadie aprobó",
+          "mitigacion": "Aceptar solo fuentes de la lista cerrada",
+          "parametros": [
+            "Fuentes autorizadas con aprobación"
+          ],
+          "caso": "V05"
         }
-      ],
-      "confidencial": false
+      ]
+    },
+    {
+      "id": "F09",
+      "de": "B",
+      "a": "SRC",
+      "etiqueta": "alta, baja o revocación de fuente",
+      "vista": "cur",
+      "interfaz": "Administración del registro de fuentes",
+      "campos": "source_ref, accion, aprobador",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "El alta exige un aprobador; la revocación retira los indicadores de la fuente.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una fuente se agrega al registro sin aprobación del responsable",
+          "mitigacion": "Alta solo con aprobador registrado",
+          "parametros": [
+            "Fuentes autorizadas con aprobación"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una fuente comprometida sigue vigente y sus indicadores siguen activos",
+          "mitigacion": "Al revocar la fuente se retiran todos sus indicadores",
+          "parametros": [
+            "Retiro de indicadores de una fuente comprometida"
+          ],
+          "caso": "V11"
+        }
+      ]
     },
     {
       "id": "F05",
@@ -96,9 +160,10 @@
       "vista": "cur",
       "interfaz": "Registro",
       "campos": "fuente, confianza",
-      "validacion": "Sin procedencia no se publica",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "validacion": "Sin procedencia no se publica",
+      "sin_stride": "Registro de la procedencia y de la confianza dentro de la misma zona; no lleva secretos ni datos personales y no cambia el estado de ningún indicador. Riesgo residual: una procedencia declarada pero falsa, que acota la lista cerrada de fuentes (V05) y que la validación de firma o hash real compensa (manual)."
     },
     {
       "id": "F06",
@@ -108,9 +173,20 @@
       "vista": "cur",
       "interfaz": "Evento programado",
       "campos": "ioc, vencimiento",
-      "validacion": "Todo indicador expira",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "validacion": "Todo indicador expira",
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Un indicador sin vencimiento o con una vigencia excesiva sigue vigente después de perder su utilidad",
+          "mitigacion": "Vigencia por defecto y máxima",
+          "parametros": [
+            "Vigencia por defecto y máxima"
+          ],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -119,8 +195,9 @@
       "etiqueta": "indicador curado",
       "vista": "apl",
       "interfaz": "Indicador curado",
-      "campos": "indicator_ref, action, valid_until, source_ref",
+      "campos": "indicator_ref, action, valid_until, source_ref, confidence",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El consumidor respeta la vigencia y la política; no convierte confianza en certeza.",
       "stride": [
         {
@@ -133,6 +210,24 @@
           "caso": "V02"
         },
         {
+          "categoria": "D",
+          "amenaza": "Un indicador de confianza baja bloquea tráfico legítimo",
+          "mitigacion": "Confianza mínima para bloquear",
+          "parametros": [
+            "Confianza mínima para bloquear"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Un indicador que coincide con un servicio propio lo bloquea",
+          "mitigacion": "Lista de activos protegidos que nunca se bloquean",
+          "parametros": [
+            "Protección de activos propios"
+          ],
+          "caso": "V09"
+        },
+        {
           "categoria": "R",
           "amenaza": "No se sabe de dónde vino el indicador",
           "mitigacion": "Referencia de la fuente en el indicador",
@@ -141,8 +236,7 @@
           ],
           "caso": "V03"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F07",
@@ -152,9 +246,43 @@
       "vista": "apl",
       "interfaz": "Retroalimentación",
       "campos": "ioc, caso",
-      "validacion": "El indicador se revisa o se retira",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "validacion": "El indicador se revisa o se retira",
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Un falso positivo reportado no detiene el bloqueo mientras se revisa",
+          "mitigacion": "Suspender el bloqueo hasta la revisión",
+          "parametros": [
+            "Falso positivo suspende el bloqueo"
+          ],
+          "caso": "V10"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "de": "B",
+      "a": "COM",
+      "etiqueta": "compartir indicador",
+      "vista": "com",
+      "interfaz": "Intercambio con la comunidad",
+      "campos": "indicator_ref, tlp, destino",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "El destino debe estar permitido por la marca TLP del indicador.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Se comparte con la comunidad o con el público un indicador que la fuente restringió",
+          "mitigacion": "Compartir solo donde la marca TLP lo permite",
+          "parametros": [
+            "Redistribución según TLP"
+          ],
+          "caso": "V08"
+        }
+      ]
     },
     {
       "id": "F03",
@@ -165,6 +293,7 @@
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
       "stride": [
         {
@@ -172,12 +301,11 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V14"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F04",
@@ -187,18 +315,19 @@
       "vista": "apl",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política, indicator_ref, source_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión, con el indicador y la fuente",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de CTI"
           ],
-          "caso": "V04"
+          "caso": "V12"
         },
         {
           "categoria": "I",
@@ -208,26 +337,39 @@
             "Datos excluidos del registro"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se modifica o borra un indicador o un evento ya registrado",
+          "mitigacion": "Registro de solo anexar",
+          "parametros": [
+            "Registro de solo anexar"
+          ],
+          "caso": "V13"
         }
-      ],
-      "confidencial": false
+      ]
     }
   ],
   "vistas": [
     {
       "id": "rec",
       "titulo": "1. Se recibe el indicador de una fuente autorizada",
-      "texto": "Con su procedencia y un nivel de confianza."
+      "texto": "Con su procedencia y un nivel de confianza; las fuentes salen de una lista cerrada."
     },
     {
       "id": "cur",
       "titulo": "2. Se cura y se le pone fecha de expiración",
-      "texto": "El analista contrasta, asigna confianza y expiración."
+      "texto": "El analista contrasta, asigna confianza y expiración; una fuente comprometida se revoca con todos sus indicadores."
     },
     {
       "id": "apl",
       "titulo": "3. Se aplica y se retira",
-      "texto": "La herramienta defensiva lo usa mientras sea válido; los falsos positivos vuelven a la curación."
+      "texto": "La herramienta defensiva lo usa mientras sea válido y la política lo permita; los falsos positivos suspenden el bloqueo y vuelven a la curación."
+    },
+    {
+      "id": "com",
+      "titulo": "4. Se comparte solo donde la marca lo permite",
+      "texto": "La marca TLP del indicador decide si se comparte con la comunidad o con el público."
     }
   ]
 }

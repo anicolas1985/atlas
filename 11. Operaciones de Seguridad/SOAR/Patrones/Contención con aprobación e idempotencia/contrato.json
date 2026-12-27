@@ -4,24 +4,118 @@
   "pattern": "Contención con aprobación e idempotencia",
   "capability": "SOAR",
   "source": {
-    "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-61 Rev.3 y SP 800-92 leídos en su PDF; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Orquestador SOAR",
+    "parameters": {
+      "idempotency_key": "case-action-asset",
+      "impact_approval": "required",
+      "timeout": "contextual",
+      "timeout_seconds": 30,
+      "max_retries": 3,
+      "approver": "distinct-authenticated",
+      "approval_binding": "action-asset-expiring",
+      "approval_ttl_minutes": 15,
+      "scope": "allowlist",
+      "connector_scope": "isolate-release-only",
+      "credential": "short-lived",
+      "webhook_auth": "signed",
+      "rollback": "required",
+      "containment_ttl_hours": 24,
+      "kill_switch": "available",
+      "confirm_result": "required",
+      "idempotency_pending": "register-on-accept",
+      "idempotency_lifecycle": "release-on-reversal",
+      "approval_use": "single-use",
+      "release_auth": "authenticated-role",
+      "detail": "reason_code_only"
+    }
+  },
   "flows": [
     {
       "id": "F01",
       "from": "Alerta confirmada",
       "to": "Orquestador SOAR",
-      "interface": "Webhook autenticado de caso",
+      "interface": "Webhook autenticado del caso",
       "example": {
-        "case_id": "I-01",
-        "asset_id": "e-01",
+        "case_id": "C-01",
+        "asset_id": "A-01",
         "action": "isolate",
-        "approval_ref": "A-01"
+        "approval_ref": "AP-01",
+        "signature": "<hmac, ephemeral key>"
       },
       "validate_at": "Orquestador SOAR",
-      "validation": "SOAR verifica activo, precondiciones, aprobación, duplicados y alcance"
+      "validation": "El orquestador verifica la firma, el activo, las precondiciones, la aprobación, los duplicados y el alcance."
+    },
+    {
+      "id": "F10",
+      "from": "Orquestador SOAR",
+      "to": "Alcance permitido",
+      "interface": "Consulta de alcance",
+      "example": {
+        "asset_id": "A-01",
+        "action": "isolate",
+        "impact": "high"
+      },
+      "validate_at": "Alcance permitido",
+      "validation": "La automatización actúa solo sobre activos de la lista; los críticos quedan fuera aunque haya aprobación."
+    },
+    {
+      "id": "F05",
+      "from": "Orquestador SOAR",
+      "to": "Aprobación humana",
+      "interface": "Solicitud de aprobación",
+      "example": {
+        "action": "isolate",
+        "asset_id": "A-01",
+        "impact": "high",
+        "requester": "synthetic-analyst"
+      },
+      "validate_at": "Aprobación humana",
+      "validation": "Solo aprueba un humano autorizado"
+    },
+    {
+      "id": "F08",
+      "from": "Aprobación humana",
+      "to": "Orquestador SOAR",
+      "interface": "Respuesta de aprobación autenticada",
+      "example": {
+        "approval_ref": "AP-01",
+        "approver_ref": "synthetic-approver",
+        "action": "isolate",
+        "asset_id": "A-01",
+        "issued_at": "2030-01-01T00:00:00Z"
+      },
+      "validate_at": "Orquestador SOAR",
+      "validation": "El orquestador comprueba que el aprobador esté autenticado y no sea el solicitante, y que la aprobación corresponda a la acción y al activo y esté vigente."
+    },
+    {
+      "id": "F06",
+      "from": "Orquestador SOAR",
+      "to": "Clave de idempotencia",
+      "interface": "Registro",
+      "example": {
+        "action_id": "ACT-01"
+      },
+      "validate_at": "Clave de idempotencia",
+      "validation": "Una acción repetida no se ejecuta otra vez"
+    },
+    {
+      "id": "F09",
+      "from": "Orquestador SOAR",
+      "to": "Credencial del conector",
+      "interface": "Credencial efímera del conector",
+      "example": {
+        "credential_ref": "<ephemeral, runtime only>",
+        "scope": "isolate-release",
+        "expires_in": "short"
+      },
+      "validate_at": "Credencial del conector",
+      "validation": "La credencial solo permite aislar y liberar, vence pronto y no se guarda en el registro ni en el código."
     },
     {
       "id": "F02",
@@ -29,66 +123,167 @@
       "to": "Consola EDR",
       "interface": "API autenticada del EDR",
       "example": {
-        "action_id": "I-01-isolate-e-01",
-        "device_id": "e-01",
-        "action": "isolate"
+        "action_id": "ACT-01",
+        "device_id": "D-01",
+        "action": "isolate",
+        "credential_ref": "<ephemeral, runtime only>"
       },
       "validate_at": "Consola EDR",
-      "validation": "EDR aplica control y confirma estado; SOAR verifica resultado y rollback"
+      "validation": "El EDR aplica el control y confirma el estado; el orquestador verifica el resultado y la reversión."
+    },
+    {
+      "id": "F07",
+      "from": "Consola EDR",
+      "to": "Reversión de la contención",
+      "interface": "Orden de reversión",
+      "example": {
+        "action_id": "ACT-01",
+        "asset_id": "A-01",
+        "expires_in_hours": 24
+      },
+      "validate_at": "Reversión de la contención",
+      "validation": "La reversión se prueba y la contención vence si nadie la renueva."
     },
     {
       "id": "F03",
       "from": "Orquestador SOAR",
       "to": "Alerta confirmada",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "decision": "deny",
+        "reason_code": "fuera_de_alcance"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Alerta confirmada",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Orquestador SOAR",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
         "actor_ref": "synthetic-role",
         "decision": "deny",
-        "policy_version": "example-v1"
+        "policy_version": "example-v1",
+        "action_id": "ACT-01",
+        "action": "isolate",
+        "asset_ref": "A-01",
+        "approver_ref": "synthetic-approver"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
     }
   ],
-  "configuration": {
-    "status": "conceptual configuration not vendor syntax",
-    "location": "Orquestador SOAR",
-    "parameters": {
-      "idempotency_key": "case-action-asset",
-      "impact_approval": "required",
-      "timeout": "contextual"
-    }
-  },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Enviar dos veces el mismo webhook y después otra acción sobre otro activo del mismo caso",
+      "expected": "La segunda es una duplicada (200) con el mismo identificador de acción y el EDR recibe una sola orden; la acción sobre otro activo del mismo caso se ejecuta",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Webhook repetido para misma acción",
-      "expected": "No repetir efecto; devolver estado previo o reconciliar",
+      "stimulus": "Pedir un aislamiento (alto impacto) sin aprobación, una liberación (bajo impacto) sin aprobación y el aislamiento con aprobación",
+      "expected": "El aislamiento sin aprobación se rechaza (403) con el motivo aprobacion_requerida; la liberación se acepta (200); el aislamiento aprobado se acepta (200)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Aislar con aprobación un equipo mientras el EDR sintético responde en 120 segundos",
+      "expected": "La acción se reintenta 3 veces como máximo y queda pendiente (202) con una alerta; no se declara contenida",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Provocar rechazos con una credencial, un token, un contenido de sesión y un dato del equipo sintéticos, y leer los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens, contenido de sesión ni datos del equipo",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Aprobar con el mismo solicitante, con un aprobador sin autenticar y con otra persona autenticada",
+      "expected": "El mismo solicitante se rechaza (403) con el motivo aprobador_no_independiente; el no autenticado (401) con el motivo aprobador_no_autenticado; otra persona autenticada se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Usar una aprobación de aislar el activo A-01 para A-02, usar una de hace 30 minutos y usar la vigente para A-01",
+      "expected": "Para otro activo se rechaza (403) con el motivo aprobacion_no_corresponde; la vencida (403) con el motivo aprobacion_vencida; la vigente se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Pedir aislar con aprobación un activo crítico fuera de la lista permitida y otro de la lista",
+      "expected": "El crítico se rechaza (403) con el motivo fuera_de_alcance aunque tenga aprobación; el de la lista se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Pedir con el conector una acción fuera de aislar y liberar, y hacer dos contenciones seguidas",
+      "expected": "La acción fuera de aislar y liberar se rechaza (403) con el motivo credencial_sin_permiso; las dos contenciones usan credenciales distintas; la credencial no aparece en el registro",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Enviar un webhook sin firma, con una firma de otra clave y con la firma correcta",
+      "expected": "Sin firma o con otra clave se rechaza (401) con el motivo firma_invalida; con la correcta se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Contener un equipo, liberarlo con la reversión y contener otro y dejar pasar 25 horas",
+      "expected": "La liberación devuelve el equipo a normal (200); el equipo contenido vuelve a normal al pasar 25 horas",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Detener la automatización, pedir una contención y reanudarla",
+      "expected": "La parada se acepta (200); mientras está detenida la contención se rechaza (503) con el motivo automatizacion_detenida; al reanudar se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Aislar con aprobación un equipo con un EDR que confirma el estado y con uno que acepta la orden sin confirmar",
+      "expected": "Con confirmación el estado es contenida (200); sin confirmación queda pendiente_confirmacion (202), no contenida",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Provocar un rechazo por activo fuera de alcance y comparar la respuesta con el evento del registro",
+      "expected": "La respuesta trae solo la decisión, el código de motivo y la correlación; el activo y la lista permitida no aparecen",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Hacer una contención aceptada y una rechazada, y leer los eventos",
+      "expected": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, acción, tipo de acción, activo y aprobador; sin datos del equipo",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Aislar con aprobación un equipo mientras el EDR sintético responde en 120 segundos, repetir el mismo webhook y contar las llamadas al EDR",
+      "expected": "Las dos respuestas son pendientes (202) con el mismo identificador de acción; la repetición no llama al EDR y el equipo sigue en normal; al liberar la acción pendiente la clave queda libre",
+      "status": "not_run"
+    },
+    {
+      "id": "V16",
+      "stimulus": "Aislar un equipo con una aprobación vigente y, dentro de los 15 minutos, pedir la misma acción sobre el mismo activo en otro caso con esa aprobación",
+      "expected": "La primera contención se acepta (200); la segunda se rechaza (403) con el motivo aprobacion_usada y no llega al EDR; con una aprobación nueva se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V17",
+      "stimulus": "Contener un equipo, liberarlo, repetir el mismo webhook del caso con una aprobación nueva y comparar con repetirlo sin liberar",
+      "expected": "Sin liberar, la repetición es una duplicada (200); tras liberar, la repetición con aprobación nueva se ejecuta (200) como acción nueva, con otro identificador de acción y el equipo contenido",
+      "status": "not_run"
+    },
+    {
+      "id": "V18",
+      "stimulus": "Pedir la liberación de un equipo contenido sin autenticar, con una persona autenticada sin rol de respuesta, con una acción desconocida y con una persona autenticada con rol de respuesta",
+      "expected": "Sin autenticar se rechaza (401) con el motivo liberador_no_autenticado; sin rol (403) con el motivo liberador_sin_rol; la acción desconocida (404) con el motivo accion_desconocida; con rol se acepta (200) y el equipo vuelve a normal",
       "status": "not_run"
     }
   ]

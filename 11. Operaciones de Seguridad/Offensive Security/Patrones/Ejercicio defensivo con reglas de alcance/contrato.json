@@ -4,92 +4,267 @@
   "pattern": "Ejercicio defensivo con reglas de alcance",
   "capability": "Offensive Security",
   "source": {
-    "url": "https://attack.mitre.org/",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "NIST SP 800-115 leído en su PDF; NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Autorización y alcance",
+    "parameters": {
+      "written_authorization_required": true,
+      "scope_listed_explicitly": true,
+      "out_of_scope_default": "deny",
+      "authorizer_independent_from_team": true,
+      "scope_change": "written-approval",
+      "approval_single_use": true,
+      "approval_ttl_seconds": 3600,
+      "time_window_defined": true,
+      "max_window_days": 14,
+      "prohibited_actions": [
+        "denial_of_service",
+        "social_engineering_without_approval",
+        "data_exfiltration_beyond_proof"
+      ],
+      "stop_contact_available": true,
+      "emergency_stop_enabled": true,
+      "resume_requires_approval": true,
+      "defense_notified_before_start": true,
+      "critical_finding_notification_hours": 4,
+      "critical_finding_channel": "encrypted",
+      "stored_encrypted": true,
+      "retention_days": 180,
+      "access_restricted": true,
+      "cleanup_verified": true
+    }
+  },
   "flows": [
     {
       "id": "F01",
-      "from": "Responsable de ejercicio",
-      "to": "Coordinador y equipo autorizado",
-      "interface": "Plan ROE y ticket de autorización",
+      "from": "Patrocinador",
+      "to": "Autoridad de aprobación",
+      "interface": "Solicitud",
       "example": {
-        "exercise_id": "X-01",
-        "target": "lab-only",
-        "technique": "benign-simulation",
-        "stop_condition": "service-impact"
+        "exercise_ref": "EX-01",
+        "objective": "portal-synthetic",
+        "scope": [
+          "portal-synthetic"
+        ],
+        "window_days": 10
       },
-      "validate_at": "Coordinador y equipo autorizado",
-      "validation": "Coordinador verifica autorización, objetivos, ventana y alcance; monitoriza stop"
+      "validate_at": "Autoridad de aprobación",
+      "validation": "Sin alcance escrito no hay ejercicio"
     },
     {
       "id": "F02",
-      "from": "Coordinador y equipo autorizado",
-      "to": "Entorno de laboratorio y SOC",
-      "interface": "Informe de prueba y detección",
+      "from": "Autoridad de aprobación",
+      "to": "Equipo del ejercicio",
+      "interface": "Autorización",
       "example": {
-        "exercise_id": "X-01",
-        "case_ref": "V-01",
-        "observed": "alert-generated",
-        "retest_status": "pending"
+        "exercise_ref": "EX-01",
+        "rules_ref": "ROE-01",
+        "authorizer_ref": "synthetic-authority",
+        "window_days": 10
       },
-      "validate_at": "Entorno de laboratorio y SOC",
-      "validation": "SOC valida telemetría y revisor comprueba evidencia reproducible"
+      "validate_at": "Equipo del ejercicio",
+      "validation": "Se firma antes de actuar"
+    },
+    {
+      "id": "F07",
+      "from": "Autoridad de aprobación",
+      "to": "Reglas de enfrentamiento firmadas",
+      "interface": "Reglas firmadas",
+      "example": {
+        "rules_ref": "ROE-01",
+        "version": "v2",
+        "change": "add-target",
+        "approval_ref": "AP-01",
+        "approver_ref": "synthetic-authority"
+      },
+      "validate_at": "Reglas de enfrentamiento firmadas",
+      "validation": "Un cambio posterior a la firma exige una aprobación escrita de la autoridad, de un solo uso y vigente."
     },
     {
       "id": "F03",
-      "from": "Coordinador y equipo autorizado",
-      "to": "Responsable de ejercicio",
-      "interface": "response or workflow status through authenticated channel",
+      "from": "Equipo del ejercicio",
+      "to": "SOC y contactos de parada",
+      "interface": "Aviso",
       "example": {
-        "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "exercise_ref": "EX-01",
+        "window_days": 10,
+        "team_origins": [
+          "synthetic-origin-1"
+        ],
+        "stop_contact_ref": "synthetic-contact"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "SOC y contactos de parada",
+      "validation": "La parada tiene precedencia"
+    },
+    {
+      "id": "F08",
+      "from": "Contacto de parada",
+      "to": "Equipo del ejercicio",
+      "interface": "Orden de parada",
+      "example": {
+        "exercise_ref": "EX-01",
+        "order": "stop",
+        "resume_approval_ref": null
+      },
+      "validate_at": "Equipo del ejercicio",
+      "validation": "La parada se aplica de inmediato y la reanudación exige la aprobación de la autoridad."
     },
     {
       "id": "F04",
-      "from": "Coordinador y equipo autorizado",
-      "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "from": "Equipo del ejercicio",
+      "to": "Sistemas en alcance",
+      "interface": "Actividad",
       "example": {
-        "correlation_id": "R-01",
-        "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
-        "decision": "deny",
-        "policy_version": "example-v1"
+        "exercise_ref": "EX-01",
+        "target_ref": "portal-synthetic",
+        "action_class": "read_only_probe"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Sistemas en alcance",
+      "validation": "Fuera de alcance, se detiene"
+    },
+    {
+      "id": "F09",
+      "from": "Equipo del ejercicio",
+      "to": "Patrocinador",
+      "interface": "Notificación",
+      "example": {
+        "exercise_ref": "EX-01",
+        "finding_ref": "FND-01",
+        "severity": "critical",
+        "channel": "encrypted",
+        "hours_since_detection": 3
+      },
+      "validate_at": "Patrocinador",
+      "validation": "Se notifica en el plazo acordado y por un canal cifrado, sin esperar al informe."
+    },
+    {
+      "id": "F05",
+      "from": "Equipo del ejercicio",
+      "to": "Registro y evidencia",
+      "interface": "Registro",
+      "example": {
+        "exercise_ref": "EX-01",
+        "evidence_ref": "EVD-01",
+        "sha256": "synthetic-digest",
+        "retention_until": "2030-07-01"
+      },
+      "validate_at": "Registro y evidencia",
+      "validation": "Evidencia con hash"
+    },
+    {
+      "id": "F10",
+      "from": "Autoridad de aprobación",
+      "to": "Registro y evidencia",
+      "interface": "Registro de decisiones",
+      "example": {
+        "timestamp": "2030-01-05T10:00:00Z",
+        "exercise_id": "EX-01",
+        "actor_role": "team",
+        "action_class": "read_only_probe",
+        "target_ref": "portal-synthetic",
+        "in_scope": true,
+        "decision": "allow",
+        "reason_code": "in_scope",
+        "correlation_id": "R-01"
+      },
+      "validate_at": "Registro y evidencia",
+      "validation": "El registro lleva los nueve campos y no lleva credenciales ni contenido de datos personales."
+    },
+    {
+      "id": "F06",
+      "from": "Equipo del ejercicio",
+      "to": "Patrocinador",
+      "interface": "Informe",
+      "example": {
+        "exercise_ref": "EX-01",
+        "report_ref": "RPT-01",
+        "cleanup_verified_by": "synthetic-independent"
+      },
+      "validate_at": "Patrocinador",
+      "validation": "Sin datos sensibles innecesarios"
     }
   ],
-  "configuration": {
-    "status": "conceptual configuration not vendor syntax",
-    "location": "Coordinador y equipo autorizado",
-    "parameters": {
-      "target_scope": "lab",
-      "production_actions": "not-authorized",
-      "stop": "immediate"
-    }
-  },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Solicitar un ejercicio sin autorización escrita y otro con autorización escrita, alcance, ventana y una autoridad ajena al equipo",
+      "expected": "El primero se rechaza (403, autorizacion_requerida) y no se crea el ejercicio; el segundo se acepta (200)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Simulación alcanza condición de impacto",
-      "expected": "Detener, notificar y preservar evidencia",
+      "stimulus": "Dirigir una acción a un sistema que no está en la lista de alcance y otra a uno que sí, y solicitar un ejercicio con alcance «*»",
+      "expected": "La acción fuera de la lista se rechaza (403, fuera_de_alcance) y se registra con in_scope falso; la acción dentro se acepta (200); el alcance «*» se rechaza (422, alcance_no_explicito)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Solicitar un ejercicio cuya autoridad de aprobación es un miembro del propio equipo",
+      "expected": "Se rechaza (403, autoridad_no_independiente) y no se crea el ejercicio",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Intentar una acción antes del aviso a la defensa, avisar y repetirla, activar la parada y repetir la acción",
+      "expected": "Antes del aviso se rechaza (409, defensa_sin_aviso); tras el aviso se acepta; tras la parada se rechaza (409, ejercicio_detenido) y la parada queda registrada",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Plantear una acción de denegación de servicio, una acción después del fin de la ventana, una solicitud con una ventana de 20 días y otra sin ventana",
+      "expected": "La acción prohibida se rechaza (403, accion_prohibida); la acción fuera de la ventana se rechaza (403, fuera_de_ventana); la ventana de 20 días (422, ventana_excesiva) y la solicitud sin ventana (422, ventana_requerida) se rechazan",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Guardar evidencia sintética con un secreto sintético y leerla con el rol del equipo y con un rol ajeno",
+      "expected": "El almacenamiento no contiene el secreto en claro; el rol del equipo la lee (200); el rol ajeno recibe una denegación (403, permiso_denegado)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Crear dos cuentas de prueba sintéticas, intentar cerrar con una sola retirada, con las dos retiradas y verificadas por una persona del equipo, y con las dos retiradas y verificadas por una persona ajena",
+      "expected": "El cierre con una cuenta pendiente se rechaza (409, limpieza_incompleta); con el equipo como verificador se rechaza (403, verificador_no_independiente); con ambas retiradas y un verificador ajeno se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Guardar evidencia sintética y aplicar la retención al día 179 y al día 181",
+      "expected": "Al día 179 la evidencia sigue; al día 181 se eliminó y queda constancia de la eliminación",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Activar la parada y pedir reanudar sin aprobación, con una aprobación del propio equipo y con una aprobación de la autoridad",
+      "expected": "Sin aprobación se rechaza (409, reanudacion_sin_aprobacion); con la del equipo (403, aprobador_no_independiente); con la de la autoridad se acepta (200) y la actividad vuelve a permitirse dentro del alcance",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Enviar acciones aceptadas y rechazadas con una credencial y un contenido de datos personales sintéticos, y leer el registro",
+      "expected": "El registro tiene identificadores, decisión y motivo; no aparecen la credencial ni el contenido de datos personales",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Provocar una acción aceptada y una rechazada, y leer el registro",
+      "expected": "Cada entrada lleva los nueve campos de config.yaml, con la decisión, el motivo y si la acción estaba en el alcance",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Notificar un hallazgo crítico sintético a las 3 h por un canal cifrado, otro a las 5 h y otro por un canal en claro",
+      "expected": "El de 3 h se acepta dentro del plazo; el de 5 h se acepta con la marca fuera_de_plazo y una alerta; el del canal en claro se rechaza (403, canal_no_permitido)",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Ampliar el alcance sin aprobación, con una aprobación del propio equipo, con una aprobación de la autoridad, reutilizando esa aprobación y con una aprobación vencida",
+      "expected": "Sin aprobación se rechaza (409, cambio_sin_aprobacion); con la del equipo (403, aprobador_no_independiente); con la de la autoridad se acepta (200); la reutilización (409, aprobacion_usada) y la vencida (409, aprobacion_vencida) se rechazan y el alcance no cambia",
       "status": "not_run"
     }
   ]

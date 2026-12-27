@@ -1,14 +1,18 @@
 {
   "historia": {
     "problema": "Un servidor crítico deja de enviar registros por un cambio de configuración. Durante un mes, el SIEM no muestra eventos de ese servidor y nadie lo interpreta como un problema: no hay alertas porque no hay datos. Cuando ocurre un incidente, no hay registros.",
-    "idea": "El colector autentica el origen, valida el esquema y el reloj y conserva la referencia al registro original. El SIEM comprueba la cobertura, la latencia y los duplicados, y genera una alerta cuando una fuente esperada no reporta dentro de su intervalo; los campos con credenciales se excluyen."
+    "idea": "El colector autentica el origen, valida el esquema y el reloj, aísla lo inválido y conserva la referencia al registro original. El SIEM comprueba la cobertura, la latencia y los duplicados, y genera una alerta cuando una fuente esperada no reporta dentro de su intervalo; el inventario de fuentes esperadas cambia solo con una aprobación independiente; los campos con credenciales se excluyen."
   },
   "etapas": [
     {
       "nombre": "1 · Autenticar",
       "pregunta": "¿Quién envía?",
-      "si_falla": "eventos falsos.",
+      "si_falla": "eventos falsos o con secretos.",
       "controles": [
+        {
+          "nombre": "Origen autenticado",
+          "enlace": "Validacion.md#v05"
+        },
         {
           "nombre": "Campos con credenciales excluidos",
           "enlace": "Validacion.md#v03"
@@ -16,35 +20,86 @@
       ]
     },
     {
-      "nombre": "2 · Vigilar la fuente",
+      "nombre": "2 · Normalizar",
+      "pregunta": "¿El evento es confiable?",
+      "si_falla": "horas equivocadas, eventos mal formados y duplicados.",
+      "controles": [
+        {
+          "nombre": "Hora normalizada en UTC",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Desfase máximo del reloj de la fuente",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Cuarentena de eventos inválidos",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Descarte de duplicados",
+          "enlace": "Validacion.md#v09"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Vigilar la fuente",
       "pregunta": "¿Sigue reportando?",
       "si_falla": "puntos ciegos.",
       "controles": [
         {
           "nombre": "Verificación de latido de fuente",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Latencia máxima de ingesta",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Cambios del inventario con aprobación independiente",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Aprobación de un solo uso y con vencimiento",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
     {
-      "nombre": "3 · Conservar",
+      "nombre": "4 · Conservar",
       "pregunta": "¿Se puede reconstruir?",
       "si_falla": "sin evidencia.",
       "controles": [
         {
           "nombre": "Retención del registro original aprobada",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Acceso restringido al evento original",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
     {
-      "nombre": "4 · Registrar",
+      "nombre": "5 · Registrar",
       "pregunta": "¿Qué se recibió?",
       "si_falla": "sin trazabilidad.",
       "controles": [
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de ingesta",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Registro de solo anexar",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v15"
         }
       ]
     }
@@ -55,11 +110,27 @@
       "items": [
         {
           "nombre": "Un origen falso inyecta eventos",
-          "enlace": "Validacion.md#v01"
+          "enlace": "Validacion.md#v05"
         },
         {
           "nombre": "Credenciales en los campos del evento",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Un evento con la hora sin zona se ubica en una ventana equivocada",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Un evento con la hora adelantada se ordena mal y oculta actividad",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "La cuarentena conserva credenciales de los eventos rechazados",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "El evento original, con datos de la fuente, lo lee cualquiera",
+          "enlace": "Validacion.md#v12"
         },
         {
           "nombre": "Una fuente deja de reportar sin que se note",
@@ -68,11 +139,43 @@
         {
           "nombre": "Se descarta el evento original y no se puede reconstruir",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Los reenvíos de un mismo evento inflan los conteos y entierran los eventos reales",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Los eventos llegan tarde y las reglas miran una ventana ya cerrada",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Se da de baja una fuente o se alarga su intervalo sin aprobación y su silencio deja de alertar",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Una aprobación usada o vencida se reutiliza para otro cambio",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "La respuesta revela por qué falló la validación",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "No se puede demostrar qué decisión se tomó y por qué",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Se modifica o borra una entrada ya registrada",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; SP 800-92, CSF 2.0 y Sigma con su texto)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · AU-5",
@@ -88,6 +191,46 @@
         },
         {
           "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-8",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-8",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

@@ -31,10 +31,98 @@
       ]
     },
     {
+      "descripcion": "El registro excluye el contenido de sesión",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "session_contents"
+      ]
+    },
+    {
       "descripcion": "El registro no guarda credenciales",
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Fuentes de una lista cerrada con aprobación",
+      "ruta": "cti.sources",
+      "operador": "eq",
+      "valor": "approved-allowlist",
+      "fuente": "PM-15"
+    },
+    {
+      "descripcion": "Vigencia por defecto de 30 días como máximo",
+      "ruta": "cti.default_ttl_days",
+      "operador": "le",
+      "valor": 30
+    },
+    {
+      "descripcion": "Vigencia máxima de 90 días",
+      "ruta": "cti.max_ttl_days",
+      "operador": "le",
+      "valor": 90
+    },
+    {
+      "descripcion": "Confianza mínima de 70 para bloquear",
+      "ruta": "cti.min_confidence_block",
+      "operador": "ge",
+      "valor": 70
+    },
+    {
+      "descripcion": "Redistribución según TLP",
+      "ruta": "cti.tlp_redistribution",
+      "operador": "eq",
+      "valor": "respect"
+    },
+    {
+      "descripcion": "Activos propios nunca se bloquean",
+      "ruta": "cti.protected_assets",
+      "operador": "eq",
+      "valor": "never-block"
+    },
+    {
+      "descripcion": "Un falso positivo suspende el bloqueo",
+      "ruta": "cti.false_positive",
+      "operador": "eq",
+      "valor": "suspend-block",
+      "fuente": "DE.AE-08"
+    },
+    {
+      "descripcion": "Una fuente revocada retira sus indicadores",
+      "ruta": "cti.revoked_source",
+      "operador": "eq",
+      "valor": "withdraw-indicators"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "El evento lleva los ocho campos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "indicator_ref",
+        "source_ref"
+      ],
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "Registro de solo anexar",
+      "ruta": "audit.mode",
+      "operador": "eq",
+      "valor": "append-only",
+      "fuente": "AU-9"
     }
   ]
 }

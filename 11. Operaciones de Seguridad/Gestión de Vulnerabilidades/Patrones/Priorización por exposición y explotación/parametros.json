@@ -16,6 +16,34 @@
         {
           "nombre": "Excepciones autorizadas con vencimiento",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Explotación conocida fija el plazo de emergencia",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Probabilidad de explotación (EPSS) como entrada",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Frescura de los datos de explotación",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Coincidencia de versión validada",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Activo sin inventario se trata como expuesto",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Sin dueño ni criticidad: criticidad máxima",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
@@ -31,6 +59,14 @@
         {
           "nombre": "Cierre solo con retest",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Hallazgo con dueño y plazo",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Retest por quien no corrigió",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
@@ -46,6 +82,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de priorización",
+          "enlace": "Validacion.md#v14"
         }
       ]
     }
@@ -58,21 +98,31 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "RA-5: Vulnerability Monitoring and Scanning",
+          "clausula": "RA-5: monitorear y analizar vulnerabilidades, y remediar las legítimas dentro del plazo definido y de acuerdo con una evaluación de riesgo de la organización (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "RA-3: Risk Assessment",
+          "clausula": "RA-3: evaluar el riesgo identificando amenazas y vulnerabilidades y determinando la probabilidad y la magnitud del daño (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-2: identificar, informar y corregir fallos del sistema, probar las actualizaciones antes de instalarlas e instalar las relevantes para la seguridad dentro del plazo definido tras su publicación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-40 Rev.4",
+          "clausula": "§3.3: definir escenarios de respuesta (parcheo de rutina, parcheo de emergencia, mitigación de emergencia, activos que no se pueden parchear); §3.6: la importancia relativa de una vulnerabilidad se estima con el puntaje CVSS, la inteligencia sobre explotación y otras métricas (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/40/r4/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "plazos más cortos para lo expuesto o con explotación conocida",
-      "riesgo_laxo": "Lo más peligroso espera como lo trivial.",
-      "riesgo_estricto": "Plazos muy cortos sin capacidad se incumplen."
+      "recomendado": "plazos más cortos para lo expuesto o con explotación conocida; la severidad base sola no fija el plazo",
+      "riesgo_laxo": "Los críticos esperan detrás de los demás y lo explotado queda abierto semanas.",
+      "riesgo_estricto": "Más prioridades por mantener; un equipo pequeño necesita pocos niveles. Los días de cada prioridad (7, 30 y 90) son del laboratorio."
     },
     {
       "nombre": "Excepciones autorizadas con vencimiento",
@@ -81,16 +131,31 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-5: Plan of Action and Milestones",
+          "clausula": "CA-5: elaborar un plan de acción e hitos que documente las acciones de remediación previstas para corregir debilidades y reducir o eliminar vulnerabilidades conocidas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-7: responder a los hallazgos de evaluaciones, monitoreo y auditorías de acuerdo con la tolerancia al riesgo; la respuesta incluye mitigar, aceptar con justificación, transferir o evitar (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-40 Rev.4",
+          "clausula": "§3.5.5: seguir y monitorear de cerca todas las excepciones a los planes de mantenimiento y revisarlas con regularidad para saber si el plan ya puede aplicarse (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/40/r4/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "ID.RA-07: los cambios y las excepciones se gestionan, se evalúan por su impacto en el riesgo, se registran y se les da seguimiento (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "toda excepción tiene dueño, motivo, controles compensatorios y fecha límite",
-      "riesgo_laxo": "Vulnerabilidades aceptadas para siempre.",
-      "riesgo_estricto": "Plazos breves obligan a renovar sin revisar."
+      "recomendado": "toda excepción tiene dueño, motivo, controles compensatorios y fecha límite; al vencer, el hallazgo se prioriza de nuevo",
+      "riesgo_laxo": "Una excepción permanente deja la vulnerabilidad abierta sin que nadie la revise.",
+      "riesgo_estricto": "Renovar excepciones consume tiempo del dueño; se compensa con una revisión por lotes. Qué controles compensatorios bastan lo decide el dueño del riesgo."
     },
     {
       "nombre": "Cierre solo con retest",
@@ -99,39 +164,269 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "RA-5: Vulnerability Monitoring and Scanning",
+          "clausula": "RA-5: monitorear y analizar vulnerabilidades, y remediar las legítimas dentro del plazo definido y de acuerdo con una evaluación de riesgo de la organización (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-2: Flaw Remediation",
+          "clausula": "SI-2: identificar, informar y corregir fallos del sistema, probar las actualizaciones antes de instalarlas e instalar las relevantes para la seguridad dentro del plazo definido tras su publicación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-40 Rev.4",
+          "clausula": "§2.3.3: la instalación de un parche se puede verificar para comprobar que se instaló y surtió efecto; §2.3.4: monitorear que el parche siga instalado, por ejemplo ante una desinstalación o una restauración desde una copia (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/40/r4/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
       "recomendado": "un hallazgo se cierra solo tras un nuevo escaneo o prueba que confirme la corrección",
-      "riesgo_laxo": "Hallazgos cerrados que siguen abiertos.",
-      "riesgo_estricto": "El retest añade tiempo y carga al escáner."
+      "riesgo_laxo": "Un hallazgo se marca cerrado sin comprobar y sigue abierto.",
+      "riesgo_estricto": "Cada cierre espera un reescaneo; los activos que no se escanean seguido tardan en cerrarse. Ninguna fuente exige un retest por hallazgo: SP 800-40 trata de verificar el despliegue del parche."
     },
     {
       "nombre": "Datos excluidos del registro",
-      "valor": "credenciales y tokens",
+      "valor": "credenciales, tokens, contenido de sesión y valores sensibles",
       "componente": "Registro protegido",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§5.1.3: evitar registrar datos sensibles innecesarios, como contraseñas; cuando sea posible, configurar el registro para no guardarlos (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.AN-06 (N2): los registros de respuesta a incidentes pueden contener información sensible, como datos sobre vulnerabilidades explotadas (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
-      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
-      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens, contenido de sesión ni el detalle técnico de la vulnerabilidad",
+      "riesgo_laxo": "El registro se convierte en una lista de vulnerabilidades explotables y de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias al hallazgo."
+    },
+    {
+      "nombre": "Explotación conocida fija el plazo de emergencia",
+      "valor": "emergencia, hasta 7 días",
+      "componente": "Motor de riesgo contextual",
+      "fundamento": [
+        {
+          "marco": "CISA, catálogo KEV (preguntas frecuentes)",
+          "clausula": "el catálogo incluye una vulnerabilidad con un CVE asignado, evidencia confiable de explotación activa y una acción de remediación clara; CISA recomienda usarlo como entrada del marco de priorización de cada organización (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://www.cisa.gov/known-exploited-vulnerabilities"
+        },
+        {
+          "marco": "NIST SP 800-40 Rev.4",
+          "clausula": "§3.5: el catálogo KEV lista vulnerabilidades particularmente importantes de mitigar; la BOD 22-01 exige a las agencias federales remediar las nuevas en dos semanas, y otras organizaciones pueden adoptarlo de forma voluntaria; §3.5.2: el parcheo de emergencia sigue el mismo método que el de rutina, con un calendario muy acelerado (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/40/r4/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-5: monitorear y analizar vulnerabilidades, y remediar las legítimas dentro del plazo definido y de acuerdo con una evaluación de riesgo de la organización (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "una vulnerabilidad con explotación conocida recibe la prioridad más alta y un plazo de emergencia, aunque su severidad base sea baja",
+      "riesgo_laxo": "Lo que ya explotan los atacantes espera detrás de lo que solo es grave en teoría.",
+      "riesgo_estricto": "Una lista de explotadas puede ser larga y desbordar la capacidad de parcheo; el plazo de 7 días es del laboratorio y es más estricto que los 14 días de la BOD 22-01 federal."
+    },
+    {
+      "nombre": "Probabilidad de explotación (EPSS) como entrada",
+      "valor": "umbral 0,10 como entrada, nunca como riesgo",
+      "componente": "Motor de riesgo contextual",
+      "fundamento": [
+        {
+          "marco": "FIRST, EPSS (preguntas frecuentes)",
+          "clausula": "EPSS estima la probabilidad de que se observe explotación en los próximos 30 días; no es un puntaje de riesgo completo, no mide el daño ni el contexto de la organización; no hay un umbral universal, y 0,10 es una cifra citada con frecuencia que no tiene autoridad especial de EPSS; si hay evidencia directa de explotación, esa evidencia prevalece sobre EPSS (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://www.first.org/epss/faq"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "un EPSS de 0,10 o más sube la prioridad un nivel como entrada; no reemplaza la explotación conocida ni la exposición ni la criticidad",
+      "riesgo_laxo": "Un EPSS bajo se usa para ignorar una vulnerabilidad expuesta o explotada, o uno alto se toma como riesgo completo.",
+      "riesgo_estricto": "Un umbral bajo sube demasiados hallazgos y satura la capacidad; EPSS deja ese umbral a cada organización."
+    },
+    {
+      "nombre": "Frescura de los datos de explotación",
+      "valor": "hasta 2 días",
+      "componente": "Motor de riesgo contextual",
+      "fundamento": [
+        {
+          "marco": "FIRST, EPSS (preguntas frecuentes)",
+          "clausula": "los puntajes de EPSS se actualizan a diario y producen un valor entre 0 y 1 para cada CVE publicado (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://www.first.org/epss/faq"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "con datos de explotación de más de 2 días la prioridad se marca provisional y sube un nivel hasta renovar el dato",
+      "riesgo_laxo": "Se prioriza con un dato de explotación vencido y se subestima lo que cambió ayer.",
+      "riesgo_estricto": "Una fuente caída marca todo como provisional. El máximo de 2 días es del laboratorio; EPSS solo dice que actualiza a diario."
+    },
+    {
+      "nombre": "Coincidencia de versión validada",
+      "valor": "validada antes de priorizar",
+      "componente": "Motor de riesgo contextual",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§4.3: los escáneres de vulnerabilidades pueden tener una tasa alta de falsos positivos, y el nivel de riesgo que asignan puede no reflejar el riesgo real de la organización; quien evalúa debe determinar el nivel de riesgo de cada vulnerabilidad y no aceptar sin más el del escáner (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "ID.RA-01: las vulnerabilidades de los activos se identifican, se validan y se registran (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "el analista valida la coincidencia de versión y los controles que la neutralizan antes de asignar la prioridad",
+      "riesgo_laxo": "Un falso positivo recibe plazo de emergencia y quita tiempo a lo real.",
+      "riesgo_estricto": "La validación manual no escala a miles de hallazgos; se hace por muestra o solo para lo que sube de prioridad."
+    },
+    {
+      "nombre": "Activo sin inventario se trata como expuesto",
+      "valor": "expuesto hasta clasificarlo",
+      "componente": "Motor de riesgo contextual",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-8: mantener un inventario de componentes que refleje con exactitud el sistema, incluya todos sus componentes y no duplique el conteo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-40 Rev.4",
+          "clausula": "§3.2: mantener inventarios actualizados de software y activos, apoyándose en la automatización para descubrir activos nuevos; un inventario completo puede ser imposible, y el objetivo realista es uno casi completo (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/40/r4/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "un activo que no está en el inventario se trata como expuesto a internet hasta que se clasifique",
+      "riesgo_laxo": "Un activo desconocido queda con prioridad baja y es justo el que nadie parchea.",
+      "riesgo_estricto": "Los activos nuevos suben de prioridad hasta clasificarlos; el equipo debe poder clasificar rápido. Ninguna fuente dice cómo tratar un activo fuera del inventario."
+    },
+    {
+      "nombre": "Sin dueño ni criticidad: criticidad máxima",
+      "valor": "criticidad máxima",
+      "componente": "Motor de riesgo contextual",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-2: categorizar el sistema y la información que procesa, documentar el resultado con su justificación y hacer que lo apruebe quien corresponde (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-8: mantener un inventario de componentes que refleje con exactitud el sistema, incluya todos sus componentes y no duplique el conteo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "un activo sin criticidad ni dueño recibe la criticidad máxima hasta que se asigne",
+      "riesgo_laxo": "Un activo sin criticidad queda con prioridad baja por falta de datos.",
+      "riesgo_estricto": "Sube la carga de trabajo hasta clasificar; incentiva al dueño a clasificar. RA-2 trata de categorizar sistemas, no activos sueltos."
+    },
+    {
+      "nombre": "Hallazgo con dueño y plazo",
+      "valor": "dueño y plazo obligatorios",
+      "componente": "Backlog de remediación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-5: elaborar un plan de acción e hitos que documente las acciones de remediación previstas para corregir debilidades y reducir o eliminar vulnerabilidades conocidas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "ID.RA-06: las respuestas al riesgo se eligen, se priorizan, se planifican, se les da seguimiento y se comunican (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "todo hallazgo tiene un dueño y un plazo en el backlog; sin ellos no se crea el ticket",
+      "riesgo_laxo": "Un hallazgo sin dueño nadie lo corrige y nadie responde por él.",
+      "riesgo_estricto": "Asignar dueño a activos compartidos exige un acuerdo previo; mientras tanto, el ticket espera."
+    },
+    {
+      "nombre": "Retest por quien no corrigió",
+      "valor": "otra persona o el escáner",
+      "componente": "Backlog de remediación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: dividir funciones entre personas o roles distintos para reducir el riesgo de abuso de privilegios sin colusión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "el cierre lo confirma un verificador distinto del dueño que corrigió, o el escáner",
+      "riesgo_laxo": "El dueño confirma su propia corrección y un error pasa sin control.",
+      "riesgo_estricto": "Un equipo pequeño puede no tener otro verificador; el reescaneo automático lo reemplaza. AC-5 trata la separación de funciones en general, no del retest."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "código de motivo",
+      "componente": "Motor de riesgo contextual",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir, sin revelar información que pueda explotarse, y mostrarlos solo a quien corresponda (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "el origen recibe la decisión y un código de motivo; el detalle va al registro",
+      "riesgo_laxo": "La respuesta enseña qué regla o qué dato de explotación se usó y cómo evitarlos.",
+      "riesgo_estricto": "Menos información para quien pide el hallazgo; el analista consulta el registro."
+    },
+    {
+      "nombre": "Campos del evento de priorización",
+      "valor": "nueve campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría con el contenido definido en AU-3 para los tipos de evento definidos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "cada decisión deja un evento con sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, hallazgo, prioridad y referencia del activo",
+      "riesgo_laxo": "Sin esos campos no se reconstruye por qué un hallazgo tuvo esa prioridad.",
+      "riesgo_estricto": "Más campos exigen más cuidado para no registrar detalle técnico. AU-3 no fija nueve campos."
     }
   ]
 }

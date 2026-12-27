@@ -18,7 +18,7 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Orquestador SOAR<br/>precondiciones, aprobación, duplicados"
+          "nombre": "🛡 Orquestador SOAR<br/>precondiciones, aprobación, duplicados"
         },
         {
           "id": "APR",
@@ -28,6 +28,23 @@
           "id": "IDM",
           "nombre": "🔁 Clave de idempotencia",
           "forma": "decision"
+        },
+        {
+          "id": "ALC",
+          "nombre": "📋 Alcance permitido<br/>lista de activos",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "IDE",
+      "nombre": "Identidad del conector",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "CRE",
+          "nombre": "🔑 Credencial del conector<br/>efímera, solo aislar y liberar",
+          "forma": "datos"
         }
       ]
     },
@@ -38,17 +55,24 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Consola EDR<br/>aplica y confirma",
+          "nombre": "⚙ Consola EDR<br/>aplica y confirma",
           "forma": "datos"
         },
         {
           "id": "REV",
-          "nombre": "↩️ Reversión de la contención",
+          "nombre": "↩ Reversión de la contención",
           "forma": "decision"
-        },
+        }
+      ]
+    },
+    {
+      "id": "REG",
+      "nombre": "Registro",
+      "tipo": "observabilidad",
+      "nodos": [
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -62,9 +86,10 @@
       "etiqueta": "caso y acción solicitada",
       "vista": "alr",
       "interfaz": "Webhook autenticado del caso",
-      "campos": "case_id, asset_id, action, approval_ref",
+      "campos": "case_id, asset_id, action, approval_ref, signature",
       "clasificacion": "🔒 interno",
-      "validacion": "El orquestador verifica el activo, las precondiciones, la aprobación, los duplicados y el alcance.",
+      "confidencial": false,
+      "validacion": "El orquestador verifica la firma, el activo, las precondiciones, la aprobación, los duplicados y el alcance.",
       "stride": [
         {
           "categoria": "T",
@@ -83,9 +108,58 @@
             "Aprobación según impacto"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Un webhook falsificado ordena contener un activo que no tiene alerta",
+          "mitigacion": "Firma verificada y entradas validadas",
+          "parametros": [
+            "Webhook firmado"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un webhook repetido mientras la acción sigue pendiente emite otra orden al EDR",
+          "mitigacion": "Clave registrada al aceptar la orden",
+          "parametros": [
+            "Idempotencia con acción pendiente"
+          ],
+          "caso": "V15"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Tras liberar el equipo, un webhook repetido se responde como duplicado y no contiene",
+          "mitigacion": "La clave se libera al revertir o vencer",
+          "parametros": [
+            "Clave de idempotencia que caduca con la reversión"
+          ],
+          "caso": "V17"
         }
-      ],
-      "confidencial": false
+      ]
+    },
+    {
+      "id": "F10",
+      "de": "B",
+      "a": "ALC",
+      "etiqueta": "consultar el alcance",
+      "vista": "apr",
+      "interfaz": "Consulta de alcance",
+      "campos": "asset_id, action, impacto",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "La automatización actúa solo sobre activos de la lista; los críticos quedan fuera aunque haya aprobación.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "La automatización contiene un activo fuera del alcance permitido, por ejemplo uno crítico",
+          "mitigacion": "Lista de activos permitidos",
+          "parametros": [
+            "Alcance permitido de la contención"
+          ],
+          "caso": "V07"
+        }
+      ]
     },
     {
       "id": "F05",
@@ -94,10 +168,61 @@
       "etiqueta": "pedir aprobación",
       "vista": "apr",
       "interfaz": "Solicitud de aprobación",
-      "campos": "acción, activo, impacto",
+      "campos": "acción, activo, impacto, solicitante",
       "validacion": "Solo aprueba un humano autorizado",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Solicitud de lectura al aprobador: no cambia ningún estado ni lleva secretos. Las amenazas de la aprobación (suplantación, autoaprobación, reutilización) están en la respuesta, F08. Riesgo residual: una solicitud con datos de más, acotada por la respuesta mínima (V13)."
+    },
+    {
+      "id": "F08",
+      "de": "APR",
+      "a": "B",
+      "etiqueta": "aprobación humana",
+      "vista": "apr",
+      "interfaz": "Respuesta de aprobación autenticada",
+      "campos": "approval_ref, approver_ref, action, asset_id, issued_at",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "El orquestador comprueba que el aprobador esté autenticado y no sea el solicitante, y que la aprobación corresponda a la acción y al activo y esté vigente.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Una aprobación la da quien no está autenticado, o quien solicita se aprueba a sí mismo",
+          "mitigacion": "Aprobador autenticado y distinto del solicitante",
+          "parametros": [
+            "Aprobador distinto del solicitante y autenticado"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una aprobación vieja o de otro activo autoriza una contención nueva",
+          "mitigacion": "Aprobación atada a la acción y al activo, con vencimiento",
+          "parametros": [
+            "Aprobación atada a la acción y con vencimiento"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una aprobación vigente autoriza varias contenciones iguales de casos distintos",
+          "mitigacion": "La aprobación se consume con la primera orden",
+          "parametros": [
+            "Aprobación de un solo uso"
+          ],
+          "caso": "V16"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar quién aprobó la contención",
+          "mitigacion": "El evento lleva el aprobador",
+          "parametros": [
+            "Campos del evento de contención"
+          ],
+          "caso": "V14"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -109,7 +234,41 @@
       "campos": "action_id",
       "validacion": "Una acción repetida no se ejecuta otra vez",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Registro de la clave en un almacén interno del orquestador; no cruza el límite de confianza, no lleva secretos y no actúa sobre ningún activo. Riesgo residual: una clave que se pierde, que repetiría la acción y que cubre la confirmación del EDR (V12) y la clave de F01 (V01, V15 y V17)."
+    },
+    {
+      "id": "F09",
+      "de": "B",
+      "a": "CRE",
+      "etiqueta": "usar la credencial del conector",
+      "vista": "eje",
+      "tipo": "identidad",
+      "interfaz": "Credencial efímera del conector",
+      "campos": "credential_ref, scope, expires_in",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "La credencial solo permite aislar y liberar, vence pronto y no se guarda en el registro ni en el código.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "El conector tiene una credencial con más permisos de los necesarios",
+          "mitigacion": "Solo aislar y liberar, de corta vida",
+          "parametros": [
+            "Credencial del conector mínima y efímera"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "La credencial queda en el registro",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -118,14 +277,15 @@
       "etiqueta": "acción en el EDR",
       "vista": "eje",
       "interfaz": "API autenticada del EDR",
-      "campos": "action_id, device_id, action",
+      "campos": "action_id, device_id, action, credential_ref",
       "clasificacion": "🔒 confidencial",
+      "confidencial": true,
       "validacion": "El EDR aplica el control y confirma el estado; el orquestador verifica el resultado y la reversión.",
       "stride": [
         {
           "categoria": "D",
           "amenaza": "La acción se queda sin respuesta y se reintenta sin control",
-          "mitigacion": "Tiempo de espera y reintentos acotados",
+          "mitigacion": "Tiempo de espera y reintentos limitados",
           "parametros": [
             "Tiempo de espera según contexto"
           ],
@@ -134,14 +294,31 @@
         {
           "categoria": "R",
           "amenaza": "No se sabe qué acción se ejecutó y por quién",
-          "mitigacion": "Registro de acción, aprobación y resultado",
+          "mitigacion": "Evento con acción, activo y aprobador",
           "parametros": [
-            "Idempotencia por caso, acción y activo"
+            "Campos del evento de contención"
           ],
-          "caso": "V01"
+          "caso": "V14"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Se informa un equipo como contenido sin que el EDR lo confirme",
+          "mitigacion": "Contenida solo con la confirmación del EDR",
+          "parametros": [
+            "Confirmación del resultado en el EDR"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Una alerta falsa en cadena sigue contuviendo equipos y nadie puede frenarla",
+          "mitigacion": "Parada manual de la automatización",
+          "parametros": [
+            "Parada manual de la automatización"
+          ],
+          "caso": "V11"
         }
-      ],
-      "confidencial": true
+      ]
     },
     {
       "id": "F07",
@@ -150,10 +327,30 @@
       "etiqueta": "reversión disponible",
       "vista": "eje",
       "interfaz": "Orden de reversión",
-      "campos": "action_id, activo",
-      "validacion": "La reversión se prueba",
+      "campos": "action_id, activo, vence",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "validacion": "La reversión se prueba y la contención vence si nadie la renueva.",
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Un equipo queda aislado sin plazo ni forma de volver",
+          "mitigacion": "Reversión disponible y con vencimiento",
+          "parametros": [
+            "Reversión probada y con plazo"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Quien no debe liberar un equipo contenido ordena la liberación y deshace la contención",
+          "mitigacion": "Liberación solo por una persona autenticada con rol de respuesta",
+          "parametros": [
+            "Liberación autorizada"
+          ],
+          "caso": "V18"
+        }
+      ]
     },
     {
       "id": "F03",
@@ -164,6 +361,7 @@
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
       "stride": [
         {
@@ -171,12 +369,11 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V13"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F04",
@@ -186,18 +383,19 @@
       "vista": "eje",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política, action_id, action, asset_ref, approver_ref",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión, con acción, activo y aprobador",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de contención"
           ],
-          "caso": "V04"
+          "caso": "V14"
         },
         {
           "categoria": "I",
@@ -208,25 +406,24 @@
           ],
           "caso": "V04"
         }
-      ],
-      "confidencial": false
+      ]
     }
   ],
   "vistas": [
     {
       "id": "alr",
       "titulo": "1. Se confirma la alerta",
-      "texto": "Un analista confirma la detección antes de actuar."
+      "texto": "Un analista confirma la detección antes de actuar y el webhook llega firmado."
     },
     {
       "id": "apr",
       "titulo": "2. Se aprueba y se evita duplicar",
-      "texto": "Las acciones destructivas piden aprobación; la clave de idempotencia evita ejecutarlas dos veces."
+      "texto": "Las acciones destructivas piden aprobación de otra persona, la clave de idempotencia evita ejecutarlas dos veces y el alcance excluye lo crítico."
     },
     {
       "id": "eje",
       "titulo": "3. Se ejecuta y se puede revertir",
-      "texto": "La consola EDR ejecuta; toda contención tiene una reversión probada."
+      "texto": "La consola EDR ejecuta con una credencial mínima; toda contención tiene una reversión probada y un plazo."
     }
   ]
 }

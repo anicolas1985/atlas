@@ -20,6 +20,46 @@
         {
           "nombre": "Tiempo de espera según contexto",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Aprobador distinto del solicitante y autenticado",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Aprobación atada a la acción y con vencimiento",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Alcance permitido de la contención",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Credencial del conector mínima y efímera",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Webhook firmado",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Parada manual de la automatización",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Idempotencia con acción pendiente",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Aprobación de un solo uso",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "Clave de idempotencia que caduca con la reversión",
+          "enlace": "Validacion.md#v17"
         }
       ]
     },
@@ -35,6 +75,33 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de contención",
+          "enlace": "Validacion.md#v14"
+        }
+      ]
+    },
+    {
+      "nombre": "Consola EDR",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Reversión probada y con plazo",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Confirmación del resultado en el EDR",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Liberación autorizada",
+          "enlace": "Validacion.md#v18"
         }
       ]
     }
@@ -47,21 +114,21 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IR-4: Incident Handling",
+          "clausula": "IR-4: implementar una capacidad de manejo de incidentes con preparación, detección y análisis, contención, erradicación y recuperación, y asegurar que el rigor, el alcance y los resultados sean comparables y predecibles (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-10: Information Input Validation",
+          "clausula": "SI-10: comprobar la validez de las entradas, incluidos su sintaxis y su semántica, valores aceptables, longitud y rango (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V01",
-      "recomendado": "cada acción se identifica por caso, acción y activo; un duplicado no repite el efecto",
-      "riesgo_laxo": "La acción se repite y revierte o duplica el efecto.",
-      "riesgo_estricto": "Guardar claves requiere almacenamiento y retención."
+      "recomendado": "cada acción se identifica por caso, acción y activo; un duplicado no repite el efecto y otra acción o activo del mismo caso sí se ejecuta",
+      "riesgo_laxo": "Un webhook repetido aísla dos veces el mismo equipo y la segunda orden deshace el estado.",
+      "riesgo_estricto": "Una clave demasiado amplia (solo el caso) bloquea acciones legítimas distintas del mismo caso. Ninguna fuente fija la clave: es la forma del patrón."
     },
     {
       "nombre": "Aprobación según impacto",
@@ -70,57 +137,384 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IR-4: Incident Handling",
+          "clausula": "IR-4: implementar una capacidad de manejo de incidentes con preparación, detección y análisis, contención, erradicación y recuperación, y asegurar que el rigor, el alcance y los resultados sean comparables y predecibles (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-5: Separation of Duties",
+          "clausula": "AC-5: dividir funciones entre personas o roles distintos para reducir el riesgo de abuso de privilegios sin colusión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MI-01 (C1 y R1): considerar configurar tecnologías para que realicen automáticamente algunas acciones de contención, como poner en cuarentena malware o pasar un equipo comprometido a una red de remediación aislada; y permitir que quienes manejan el incidente elijan y hagan la contención a mano, en lugar de las medidas automáticas o además de ellas (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "las acciones de alto impacto exigen aprobación; las de bajo impacto pueden ser automáticas",
-      "riesgo_laxo": "Se aísla un servicio crítico por una alerta falsa.",
-      "riesgo_estricto": "Exigir aprobación en todo retrasa la contención."
+      "recomendado": "las acciones de alto impacto exigen aprobación humana; las de bajo impacto pueden ser automáticas",
+      "riesgo_laxo": "Una alerta falsa bloquea una cuenta o un equipo críticos sin que nadie lo apruebe.",
+      "riesgo_estricto": "Exigir aprobación a todo demora la contención de lo que sí es urgente. Qué acciones son de alto impacto lo decide el dueño del proceso."
     },
     {
       "nombre": "Tiempo de espera según contexto",
-      "valor": "por acción",
+      "valor": "30 segundos y 3 reintentos",
       "componente": "Orquestador SOAR",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IR-4: Incident Handling",
+          "clausula": "IR-4: implementar una capacidad de manejo de incidentes con preparación, detección y análisis, contención, erradicación y recuperación, y asegurar que el rigor, el alcance y los resultados sean comparables y predecibles (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V03",
-      "recomendado": "cada acción tiene un tiempo de espera y un número limitado de reintentos",
-      "riesgo_laxo": "Reintentos sin fin o acciones colgadas.",
-      "riesgo_estricto": "Tiempos cortos reintentan acciones lentas legítimas."
+      "recomendado": "cada acción tiene un tiempo de espera y un número limitado de reintentos; agotados, la acción queda pendiente y se alerta",
+      "riesgo_laxo": "Reintentos sin fin repiten una acción sobre un EDR que quizá sí la aplicó.",
+      "riesgo_estricto": "Pocos reintentos dejan acciones pendientes ante una falla breve. Los 30 segundos y los 3 reintentos son del laboratorio; IR-4 no fija números."
     },
     {
       "nombre": "Datos excluidos del registro",
-      "valor": "credenciales y tokens",
+      "valor": "credenciales, tokens, contenido de sesión y valores sensibles",
       "componente": "Registro protegido",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§5.1.3: evitar registrar datos sensibles innecesarios, como contraseñas; cuando sea posible, configurar el registro para no guardarlos (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.AN-06 (R1 y N2): proteger la confidencialidad y la integridad de los registros de respuesta a incidentes y dejar el acceso solo a personal autorizado, porque pueden contener información sensible (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
-      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
-      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens, contenido de sesión ni datos del equipo contenido",
+      "riesgo_laxo": "El registro de la automatización se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la acción."
+    },
+    {
+      "nombre": "Aprobador distinto del solicitante y autenticado",
+      "valor": "otra persona identificada",
+      "componente": "Orquestador SOAR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: dividir funciones entre personas o roles distintos para reducir el riesgo de abuso de privilegios sin colusión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-10: aportar evidencia irrefutable de que un individuo, o un proceso en su nombre, realizó una acción; la guía incluye aprobar información entre las acciones cubiertas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2: identificar y autenticar de forma única a los usuarios de la organización y asociar esa identificación con los procesos que actúan en su nombre (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "quien aprueba es una persona autenticada y distinta de quien solicita la acción",
+      "riesgo_laxo": "La alerta se aprueba sola o la aprueba alguien no identificado, y nadie responde por la contención.",
+      "riesgo_estricto": "Un equipo pequeño o una guardia de una persona no siempre tiene otro aprobador; se compensa con un aprobador de respaldo. Ninguna fuente nombra la aprobación de contenciones."
+    },
+    {
+      "nombre": "Aprobación atada a la acción y con vencimiento",
+      "valor": "acción, activo y 15 minutos",
+      "componente": "Orquestador SOAR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "la aprobación vale para una acción y un activo, y vence a los 15 minutos; otra acción u otro activo, o una vencida, se rechaza",
+      "riesgo_laxo": "Una aprobación vieja o de otro activo autoriza una contención que nadie revisó.",
+      "riesgo_estricto": "Un vencimiento corto obliga a aprobar de nuevo ante demoras. Los 15 minutos son del laboratorio; AC-3 trata de hacer cumplir autorizaciones, no de su vigencia."
+    },
+    {
+      "nombre": "Alcance permitido de la contención",
+      "valor": "lista de activos permitidos",
+      "componente": "Orquestador SOAR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MI (N1): decidir qué contención usar es más fácil si hay criterios y procedimientos que consideren el tipo de incidente y la duración de la medida (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: aplicar el mínimo privilegio, con solo los accesos autorizados que sean necesarios para las tareas asignadas, también a procesos que actúan en nombre de usuarios (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "la automatización solo actúa sobre activos de una lista permitida; los críticos quedan fuera y se contienen con aprobación y a mano",
+      "riesgo_laxo": "Una alerta falsa aísla un controlador de dominio o el equipo de la directora general.",
+      "riesgo_estricto": "Una lista corta deja fuera activos que sí conviene contener rápido; la lista se revisa con el dueño de cada activo."
+    },
+    {
+      "nombre": "Credencial del conector mínima y efímera",
+      "valor": "solo aislar y liberar, de corta vida",
+      "componente": "Orquestador SOAR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: aplicar el mínimo privilegio, con solo los accesos autorizados que sean necesarios para las tareas asignadas, también a procesos que actúan en nombre de usuarios (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5: gestionar los autenticadores: verificar la identidad de quien los recibe, proteger su contenido contra la divulgación y la modificación, cambiarlos o renovarlos y revocarlos cuando corresponda (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-9: identificar y autenticar de forma única a los servicios antes de establecer comunicaciones con dispositivos, usuarios u otros servicios o aplicaciones (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "el conector del EDR solo puede aislar y liberar, con una credencial de corta vida y fuera del código",
+      "riesgo_laxo": "Quien obtiene la credencial borra, apaga o aísla todo lo que el EDR administra.",
+      "riesgo_estricto": "La credencial de corta vida exige un emisor disponible; si cae, la automatización se detiene y la contención pasa a manual. Dónde se guarda y cada cuánto rota lo decide el dominio de identidades."
+    },
+    {
+      "nombre": "Webhook firmado",
+      "valor": "firma verificada",
+      "componente": "Orquestador SOAR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-9: identificar y autenticar de forma única a los servicios antes de establecer comunicaciones con dispositivos, usuarios u otros servicios o aplicaciones (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-8: proteger la confidencialidad y la integridad de la información transmitida; la guía dice que la protección lógica se logra con cifrado (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-10: comprobar la validez de las entradas, incluidos su sintaxis y su semántica, valores aceptables, longitud y rango (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "el orquestador acepta solo webhooks con firma válida y valida caso, activo y acción contra valores permitidos",
+      "riesgo_laxo": "Un webhook falsificado ordena contener un activo que no tiene alerta.",
+      "riesgo_estricto": "Rotar la clave de firma exige coordinar con la detección. Ninguna fuente fija la firma del webhook: IA-9, SC-8 y SI-10 cubren la autenticación del servicio, la integridad en tránsito y la validación de entradas."
+    },
+    {
+      "nombre": "Reversión probada y con plazo",
+      "valor": "reversión disponible y 24 horas",
+      "componente": "Consola EDR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MI (N1): considerar la duración de la medida de contención, por ejemplo una solución de emergencia que se retira en horas, una temporal que se retira en dos semanas o una permanente (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4: implementar una capacidad de manejo de incidentes con preparación, detección y análisis, contención, erradicación y recuperación, y asegurar que el rigor, el alcance y los resultados sean comparables y predecibles (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "toda contención tiene una reversión disponible y vence a las 24 horas si nadie la renueva",
+      "riesgo_laxo": "Un equipo queda aislado sin plazo ni forma de volver, o la contención de un error no se puede deshacer.",
+      "riesgo_estricto": "Un plazo corto libera un equipo que sí seguía comprometido; por eso se renueva con una decisión humana. Las 24 horas son del laboratorio; SP 800-61 Rev. 3 da ejemplos de horas y de dos semanas, no un valor."
+    },
+    {
+      "nombre": "Parada manual de la automatización",
+      "valor": "interruptor disponible",
+      "componente": "Orquestador SOAR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MI-01 (C1 y R1): considerar configurar tecnologías para que realicen automáticamente algunas acciones de contención, como poner en cuarentena malware o pasar un equipo comprometido a una red de remediación aislada; y permitir que quienes manejan el incidente elijan y hagan la contención a mano, en lugar de las medidas automáticas o además de ellas (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "un analista puede detener la contención automática y reanudarla; mientras está detenida, el orquestador no actúa",
+      "riesgo_laxo": "Una alerta falsa en cadena sigue contener equipos sin que nadie pueda frenarla.",
+      "riesgo_estricto": "Detener la automatización deja la contención en manos del equipo; se reserva a quien responde al incidente."
+    },
+    {
+      "nombre": "Confirmación del resultado en el EDR",
+      "valor": "requerida",
+      "componente": "Consola EDR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4: implementar una capacidad de manejo de incidentes con preparación, detección y análisis, contención, erradicación y recuperación, y asegurar que el rigor, el alcance y los resultados sean comparables y predecibles (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-5: rastrear y documentar los incidentes, con el estado de cada uno y la información necesaria para el análisis (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "la acción no se declara contenida hasta que el EDR confirma el estado; sin confirmación queda pendiente",
+      "riesgo_laxo": "Se informa un equipo como contenido cuando el EDR nunca aplicó la orden.",
+      "riesgo_estricto": "Esperar la confirmación alarga el cierre del caso. IR-5 pide rastrear el estado de cada incidente; ninguna fuente exige confirmar cada acción."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "código de motivo",
+      "componente": "Orquestador SOAR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir, sin revelar información que pueda explotarse, y mostrarlos solo a quien corresponda (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "el origen recibe la decisión y un código de motivo; el detalle va al registro",
+      "riesgo_laxo": "La respuesta enseña qué activos están fuera de alcance y cómo evitar la aprobación.",
+      "riesgo_estricto": "Menos información para quien dispara la acción; el analista consulta el registro."
+    },
+    {
+      "nombre": "Campos del evento de contención",
+      "valor": "diez campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría con el contenido definido en AU-3 para los tipos de evento definidos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "cada decisión deja un evento con sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, acción, tipo de acción, activo y aprobador",
+      "riesgo_laxo": "Sin esos campos no se reconstruye qué se contuvo, quién lo aprobó ni por qué.",
+      "riesgo_estricto": "Más campos exigen más cuidado para no registrar datos del equipo. AU-3 no fija diez campos."
+    },
+    {
+      "nombre": "Idempotencia con acción pendiente",
+      "valor": "clave registrada al aceptar la orden",
+      "componente": "Orquestador SOAR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4: implementar una capacidad de manejo de incidentes con preparación, detección y análisis, contención, erradicación y recuperación, y asegurar que el rigor, el alcance y los resultados sean comparables y predecibles (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-10: comprobar la validez de las entradas, incluidos su sintaxis y su semántica, valores aceptables, longitud y rango (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V15",
+      "recomendado": "la clave de idempotencia se registra al aceptar la orden, no al confirmarla; un webhook repetido mientras la acción sigue pendiente devuelve la misma acción pendiente y no vuelve a llamar al EDR",
+      "riesgo_laxo": "Un EDR lento deja la acción pendiente, el sistema que dispara el webhook reintenta y la orden se emite otra vez sobre un equipo que quizá ya la aplicó.",
+      "riesgo_estricto": "Una clave registrada al aceptar bloquea la orden hasta que la acción se libere o venza (24 horas en el laboratorio); si la orden nunca llegó al EDR, alguien debe liberarla para reintentar. Ninguna fuente fija cuándo se registra la clave: es la forma del patrón."
+    },
+    {
+      "nombre": "Aprobación de un solo uso",
+      "valor": "una contención por aprobación",
+      "componente": "Orquestador SOAR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V16",
+      "recomendado": "una aprobación autoriza una sola orden al EDR; usada, se consume, y otra contención de la misma acción y activo, aunque sea dentro de los 15 minutos, exige una aprobación nueva",
+      "riesgo_laxo": "Una aprobación vigente autoriza varias contenciones iguales que nadie revisó, por ejemplo la de un caso distinto sobre el mismo activo.",
+      "riesgo_estricto": "Cada reintento legítimo tras una acción liberada o vencida exige otra aprobación, y eso demora la contención. Que una aprobación valga para varias órdenes puede ser una decisión deliberada del dueño del proceso; el laboratorio parte de un solo uso. AC-3 no trata del consumo de una autorización."
+    },
+    {
+      "nombre": "Clave de idempotencia que caduca con la reversión",
+      "valor": "se libera al revertir o vencer",
+      "componente": "Orquestador SOAR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4: implementar una capacidad de manejo de incidentes con preparación, detección y análisis, contención, erradicación y recuperación, y asegurar que el rigor, el alcance y los resultados sean comparables y predecibles (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V17",
+      "recomendado": "la clave de una acción se libera cuando la contención se revierte o vence; una alerta nueva sobre el mismo caso, acción y activo se trata como una acción nueva y pide aprobación nueva",
+      "riesgo_laxo": "Tras liberar el equipo, una alerta repetida del mismo caso se responde «duplicada» con el equipo normal y la automatización informa éxito sin contener.",
+      "riesgo_estricto": "Liberar la clave permite repetir la acción: por eso exige aprobación nueva (V16) y no se libera mientras la acción siga vigente. Ninguna fuente fija el ciclo de vida de la clave."
+    },
+    {
+      "nombre": "Liberación autorizada",
+      "valor": "persona autenticada con rol de respuesta",
+      "componente": "Consola EDR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: aplicar el mínimo privilegio, con solo los accesos autorizados que sean necesarios para las tareas asignadas, también a procesos que actúan en nombre de usuarios (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V18",
+      "recomendado": "solo una persona autenticada con rol de respuesta ordena una liberación; una orden sin autenticar, de alguien sin ese rol o sobre una acción desconocida se rechaza",
+      "riesgo_laxo": "Quien obtiene acceso al orquestador libera un equipo contenido y deshace la contención sin que nadie lo apruebe.",
+      "riesgo_estricto": "Exigir rol de respuesta demora la liberación cuando la persona de guardia no lo tiene; se compensa con un respaldo. El vencimiento de 24 horas (V10) no depende de esta orden. Ninguna fuente nombra la autorización de una reversión."
     }
   ]
 }

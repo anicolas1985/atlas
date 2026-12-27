@@ -20,6 +20,30 @@
         {
           "nombre": "Fuentes faltantes: no concluyente",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Consulta versionada con huella",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Ventana de tiempo explícita",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Línea base con período y versión",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Revisor independiente",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Tope de ventana y de tiempo de consulta",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
@@ -35,6 +59,29 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de búsqueda",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Registro de hallazgos de solo anexar",
+          "enlace": "Validacion.md#v12"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro de hallazgos",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Detección solo con evidencia reproducible",
+          "enlace": "Validacion.md#v09"
         }
       ]
     }
@@ -47,21 +94,26 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6: Least Privilege",
+          "clausula": "AC-6: aplicar el mínimo privilegio, con solo los accesos autorizados que sean necesarios para las tareas asignadas, también a procesos que actúan en nombre de usuarios (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-9: Protection of Audit Information",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro del acceso, la modificación y el borrado no autorizados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§5.1.3: los usuarios no deben tener acceso a la mayoría de los registros; si necesitan crear entradas, privilegios de solo anexar y, si es posible, sin lectura, y sin poder renombrar ni borrar (contrastada con el texto del documento, leído el 2026-12-26; apoyo parcial: trata del acceso de los usuarios a los archivos de registro, no de las consultas de solo lectura a un SIEM)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "las consultas de búsqueda no modifican datos; se versionan",
-      "riesgo_laxo": "La búsqueda altera la evidencia.",
-      "riesgo_estricto": "Un acceso estrictamente de lectura limita ciertas transformaciones."
+      "recomendado": "la cuenta de búsqueda lee del SIEM y no puede escribir, modificar ni borrar datos",
+      "riesgo_laxo": "La búsqueda altera o destruye la evidencia que debía analizar.",
+      "riesgo_estricto": "Una transformación que necesita escribir (por ejemplo, un enriquecimiento) se hace en un conjunto aparte, no en la fuente."
     },
     {
       "nombre": "Alcance de datos autorizado",
@@ -70,16 +122,21 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-3: Access Enforcement",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: aplicar el mínimo privilegio, con solo los accesos autorizados que sean necesarios para las tareas asignadas, también a procesos que actúan en nombre de usuarios (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "la búsqueda usa solo conjuntos de datos autorizados para ese propósito",
+      "recomendado": "la búsqueda usa solo los conjuntos de datos autorizados para ese propósito",
       "riesgo_laxo": "Se accede a datos sin base ni autorización.",
-      "riesgo_estricto": "Un alcance estrecho limita hallazgos."
+      "riesgo_estricto": "Un alcance estrecho limita los hallazgos; ampliarlo exige una autorización nueva."
     },
     {
       "nombre": "Fuentes faltantes: no concluyente",
@@ -88,34 +145,245 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-4: System Monitoring",
+          "clausula": "SI-4: monitorear el sistema para detectar ataques e indicadores de posibles ataques, y analizar los eventos y anomalías detectados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-11: retener los registros de auditoría el tiempo definido para apoyar investigaciones posteriores de incidentes (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "DE.AE-03: correlacionar información de múltiples fuentes; la recomendación es reunir los registros de otras fuentes en pocos servidores de registro (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V03",
-      "recomendado": "si falta una fuente requerida, el resultado se marca como no concluyente",
+      "recomendado": "si falta una fuente requerida o su retención no cubre la ventana, el resultado se marca como no concluyente",
       "riesgo_laxo": "Se concluye «no hay actividad» con datos incompletos.",
-      "riesgo_estricto": "Muchas búsquedas «no concluyentes» frustran; se prioriza la cobertura."
+      "riesgo_estricto": "Muchas búsquedas «no concluyentes» frustran; se prioriza la cobertura. Ninguna fuente define el resultado «no concluyente»: es una regla del patrón."
     },
     {
       "nombre": "Datos excluidos del registro",
-      "valor": "credenciales y tokens",
+      "valor": "credenciales, tokens, contenido de sesión y valores sensibles",
       "componente": "Registro protegido",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§5.1.3: evitar registrar datos sensibles innecesarios, como contraseñas; cuando sea posible, configurar el registro para no guardarlos (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.AN-06 (N2): los registros de respuesta a incidentes pueden contener información sensible, como datos de vulnerabilidades explotadas y de usuarios que hicieron acciones indebidas (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
-      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
-      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens, contenido de sesión ni valores de los eventos",
+      "riesgo_laxo": "El registro de la búsqueda se convierte en otra fuente de secretos y de datos personales.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con una referencia a la evidencia."
+    },
+    {
+      "nombre": "Consulta versionada con huella",
+      "valor": "versión y huella obligatorias",
+      "componente": "Analista de hunting",
+      "fundamento": [
+        {
+          "marco": "Sigma (SigmaHQ), documentación de reglas",
+          "clausula": "cada regla lleva un identificador único (UUID v4 recomendado) y un campo de estado; el identificador cambia solo si cambia la lógica de la regla. Cobertura parcial: describe reglas de detección, no consultas de búsqueda (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://sigmahq.io/docs/basics/rules.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "cada búsqueda registra la versión de la consulta y su huella; sin versión no se ejecuta",
+      "riesgo_laxo": "El resultado no se puede reproducir ni atribuir a una consulta concreta.",
+      "riesgo_estricto": "Versionar cada ajuste de la consulta agrega trabajo al analista."
+    },
+    {
+      "nombre": "Ventana de tiempo explícita",
+      "valor": "inicio y fin en UTC",
+      "componente": "Analista de hunting",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§2.3.1: los relojes inexactos de cada equipo producen marcas de tiempo inexactas y dificultan el análisis de registros de varios equipos (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§5.5: sincronizar el reloj de cada sistema con una fuente de tiempo común para que sus marcas coincidan con las de otros sistemas (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "la búsqueda declara el inicio y el fin de la ventana en UTC; sin ventana no se ejecuta",
+      "riesgo_laxo": "Dos analistas miran ventanas distintas y no pueden comparar ni repetir el resultado.",
+      "riesgo_estricto": "Una ventana rígida deja fuera actividad previa que el hallazgo podría necesitar; se amplía con una búsqueda nueva."
+    },
+    {
+      "nombre": "Línea base con período y versión",
+      "valor": "14 días mínimos, versionada",
+      "componente": "Analista de hunting",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§5.2.1: revisar los registros con regularidad permite entender la línea base de las entradas típicas; con el tiempo, la revisión se vuelve más rápida y se concentra en lo importante (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-4: monitorear el sistema para detectar ataques e indicadores de posibles ataques, y analizar los eventos y anomalías detectados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "una anomalía se compara con una línea base de al menos 14 días y con versión; con menos datos el resultado es no concluyente",
+      "riesgo_laxo": "Se llama anómalo a lo normal, o normal a lo anómalo, por comparar con una base mal formada.",
+      "riesgo_estricto": "Exigir 14 días retrasa la búsqueda en activos nuevos. El número es una hipótesis de laboratorio; ninguna fuente fija un mínimo."
+    },
+    {
+      "nombre": "Revisor independiente",
+      "valor": "otra persona reproduce la consulta",
+      "componente": "Analista de hunting",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: dividir funciones entre personas o roles distintos para reducir el riesgo de abuso de privilegios sin colusión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "quien revisa y reproduce la búsqueda es una persona distinta de quien la escribió",
+      "riesgo_laxo": "El autor confirma su propio resultado y un error de consulta pasa sin revisión.",
+      "riesgo_estricto": "Un equipo pequeño no siempre tiene un revisor disponible; el costo es la demora. AC-5 trata la separación de funciones en general, no la revisión de búsquedas."
+    },
+    {
+      "nombre": "Detección solo con evidencia reproducible",
+      "valor": "revisión reproducida y falsos positivos declarados",
+      "componente": "Registro de hallazgos",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "DE.AE-08 (R1): aplicar los criterios de incidente a las características conocidas y supuestas de la actividad analizada y considerar los falsos positivos conocidos (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "Sigma (SigmaHQ), documentación de reglas",
+          "clausula": "cada regla declara su estado (stable, test, experimental, deprecated o unsupported) y una lista de falsos positivos conocidos (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://sigmahq.io/docs/basics/rules.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "una propuesta de detección exige una búsqueda reproducida por el revisor y falsos positivos declarados; entra como experimental",
+      "riesgo_laxo": "Una regla sin evidencia genera alertas falsas que erosionan la confianza en la detección.",
+      "riesgo_estricto": "Retrasa la detección de patrones que se vieron una sola vez; pueden seguir como búsqueda recurrente."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "código de motivo",
+      "componente": "Analista de hunting",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir, sin revelar información que pueda explotarse, y mostrarlos solo a quien corresponda (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "el origen recibe la decisión y un código de motivo; el detalle va al registro",
+      "riesgo_laxo": "La respuesta enseña qué dataset o regla existe y cómo evitarlos.",
+      "riesgo_estricto": "Menos información para quien pide la búsqueda; el analista consulta el registro."
+    },
+    {
+      "nombre": "Campos del evento de búsqueda",
+      "valor": "nueve campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría con el contenido definido en AU-3 para los tipos de evento definidos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "cada búsqueda deja un evento con sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, identificador de la búsqueda, versión de la consulta y cobertura",
+      "riesgo_laxo": "Sin esos campos no se reconstruye qué se buscó, con qué consulta y con qué cobertura.",
+      "riesgo_estricto": "Más campos exigen más cuidado para no registrar valores de los eventos. AU-3 no fija nueve campos."
+    },
+    {
+      "nombre": "Registro de hallazgos de solo anexar",
+      "valor": "solo anexar",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro del acceso, la modificación y el borrado no autorizados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§5.1.3: los usuarios no deben poder renombrar, borrar ni hacer otras operaciones sobre los archivos de registro (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.AN-06 (R1): proteger la confidencialidad y la integridad de los registros de respuesta a incidentes y permitir el acceso solo a personal autorizado (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "el registro de hallazgos solo admite anexar; modificar o borrar una entrada se rechaza",
+      "riesgo_laxo": "Un hallazgo incómodo se borra o se reescribe y no queda rastro.",
+      "riesgo_estricto": "Corregir un error exige una entrada nueva que referencie la anterior."
+    },
+    {
+      "nombre": "Tope de ventana y de tiempo de consulta",
+      "valor": "7 días y 60 segundos",
+      "componente": "Analista de hunting",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "la ventana máxima es de 7 días y una consulta se cancela a los 60 segundos; más allá se divide la búsqueda",
+      "riesgo_laxo": "Una consulta sin tope agota el SIEM y degrada la detección de producción.",
+      "riesgo_estricto": "Los topes obligan a dividir búsquedas largas. Los valores son del laboratorio: el README declara la consulta costosa como escenario de fallo, pero ninguna fuente fija un número."
     }
   ]
 }

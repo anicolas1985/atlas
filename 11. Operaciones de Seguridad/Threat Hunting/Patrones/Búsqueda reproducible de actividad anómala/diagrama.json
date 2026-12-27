@@ -1,50 +1,86 @@
 {
   "historia": {
     "problema": "Una persona busca durante un día señales de un ataque, no encuentra nada y concluye que «no hay actividad». No consultó dos fuentes clave porque estaban caídas, y su consulta no quedó guardada. Meses después nadie sabe qué se cubrió y qué no.",
-    "idea": "Cada búsqueda parte de una hipótesis y una ventana. La consulta es de solo lectura, se versiona y se ejecuta sobre un conjunto autorizado. El resultado registra cobertura y limitaciones; si faltan fuentes, la conclusión es «no concluyente», no «no hay actividad». Un revisor puede reproducir la consulta."
+    "idea": "Cada búsqueda parte de una hipótesis y una ventana explícita. La consulta es de solo lectura, se versiona con una huella y se ejecuta sobre un conjunto autorizado, con tope de costo. El resultado registra cobertura y limitaciones; si faltan fuentes o línea base, la conclusión es «no concluyente», no «no hay actividad». Otra persona reproduce la consulta, y solo lo reproducido pasa a detección."
   },
   "etapas": [
     {
       "nombre": "1 · Plantear",
-      "pregunta": "¿Qué se busca?",
-      "si_falla": "búsquedas sin rumbo.",
+      "pregunta": "¿Qué se busca, con qué ventana?",
+      "si_falla": "búsquedas sin rumbo y sin comparación.",
       "controles": [
         {
           "nombre": "Alcance de datos autorizado",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Ventana de tiempo explícita",
+          "enlace": "Validacion.md#v06"
         }
       ]
     },
     {
       "nombre": "2 · Consultar sin tocar",
-      "pregunta": "¿Solo lectura?",
-      "si_falla": "evidencia alterada.",
+      "pregunta": "¿Solo lectura y con tope?",
+      "si_falla": "evidencia alterada o SIEM agotado.",
       "controles": [
         {
           "nombre": "Consultas de solo lectura",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Tope de ventana y de tiempo de consulta",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Consulta versionada con huella",
+          "enlace": "Validacion.md#v05"
         }
       ]
     },
     {
       "nombre": "3 · Concluir con límites",
-      "pregunta": "¿Qué se cubrió?",
+      "pregunta": "¿Qué se cubrió y contra qué se comparó?",
       "si_falla": "falsas conclusiones.",
       "controles": [
         {
           "nombre": "Fuentes faltantes: no concluyente",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Línea base con período y versión",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Revisor independiente",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
     {
       "nombre": "4 · Registrar",
-      "pregunta": "¿Se puede repetir?",
-      "si_falla": "sin reproducibilidad.",
+      "pregunta": "¿Se puede repetir y auditar?",
+      "si_falla": "sin reproducibilidad ni rastro.",
       "controles": [
+        {
+          "nombre": "Detección solo con evidencia reproducible",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Campos del evento de búsqueda",
+          "enlace": "Validacion.md#v11"
+        },
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Registro de hallazgos de solo anexar",
+          "enlace": "Validacion.md#v12"
         }
       ]
     }
@@ -62,17 +98,65 @@
           "enlace": "Validacion.md#v02"
         },
         {
+          "nombre": "Las búsquedas del mismo tema usan ventanas distintas y no se pueden comparar",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "La cuenta de búsqueda escribe o borra datos del SIEM",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "La cuenta de búsqueda lee un conjunto que no corresponde a la hipótesis",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Una consulta sin tope agota el SIEM",
+          "enlace": "Validacion.md#v13"
+        },
+        {
           "nombre": "Se concluye «sin actividad» sin cobertura suficiente",
           "enlace": "Validacion.md#v03"
         },
         {
           "nombre": "La búsqueda no se puede reproducir",
-          "enlace": "Validacion.md#v01"
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Una anomalía se declara con una línea base que no alcanza",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "El hallazgo copia valores sensibles de los eventos",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "El autor revisa su propia búsqueda y un error pasa sin control",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Una regla sin evidencia reproducible ni falsos positivos conocidos pasa a la detección permanente",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "La respuesta revela por qué falló la validación",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "No se puede demostrar qué búsqueda se hizo, con qué consulta y con qué cobertura",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Se modifica o borra un hallazgo o un evento ya registrado",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; NIST SP 800-92 y SP 800-61 Rev.3, MITRE ATT&CK y Sigma con su texto)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · AC-6",
@@ -88,6 +172,26 @@
         },
         {
           "nombre": "NIST SP 800-53 Rev.5 · SI-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

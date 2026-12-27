@@ -1,28 +1,40 @@
 {
   "historia": {
     "problema": "Un equipo despliega un portal de pruebas en la nube con un dominio propio y lo olvida. Meses después aparece en una lista pública con una versión vulnerable. Nadie sabía que existía, y cuando se encuentra, nadie sabe a quién pertenece.",
-    "idea": "El correlador reúne datos de fuentes pasivas autorizadas (registros de DNS, certificados) y propone activos expuestos. Un analista verifica que el activo es de la organización y está en el alcance; solo entonces se asigna a un dueño, que confirma y remedia por el proceso autorizado. No se hacen pruebas activas sobre terceros."
+    "idea": "El correlador reúne datos de fuentes pasivas de una lista cerrada (registros de DNS, certificados) y propone activos expuestos. Verifica que el activo es de la organización y está en un alcance aprobado, lo une con otras observaciones del mismo activo y lo asigna a un dueño. Solo el dueño asignado confirma, y cierra como remediado con un cambio autorizado; si no responde en el plazo, el caso escala. No se hacen pruebas activas sin autorización del activo."
   },
   "etapas": [
     {
       "nombre": "1 · Descubrir sin tocar",
       "pregunta": "¿Con qué fuentes?",
-      "si_falla": "pruebas sobre terceros.",
+      "si_falla": "pruebas sobre terceros o activos que no existen.",
       "controles": [
         {
           "nombre": "Pruebas activas con autorización explícita",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Fuentes pasivas autorizadas",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Frescura de la observación",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
     {
       "nombre": "2 · Verificar",
-      "pregunta": "¿Es nuestro?",
-      "si_falla": "actuar sobre activos ajenos.",
+      "pregunta": "¿Es nuestro y es uno solo?",
+      "si_falla": "actuar sobre activos ajenos o duplicados.",
       "controles": [
         {
           "nombre": "Verificación de propiedad obligatoria",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Identificador único de activo",
+          "enlace": "Validacion.md#v07"
         }
       ]
     },
@@ -38,13 +50,48 @@
       ]
     },
     {
-      "nombre": "4 · Registrar",
-      "pregunta": "¿Quién es el dueño?",
-      "si_falla": "activos sin responsable.",
+      "nombre": "4 · Asignar y cerrar",
+      "pregunta": "¿Quién es el dueño y cómo cierra?",
+      "si_falla": "activos sin responsable o cerrados sin remediar.",
+      "controles": [
+        {
+          "nombre": "Propietario obligatorio por activo",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Confirmación del dueño asignado",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Plazo de confirmación y escalamiento",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Cierre con cambio autorizado",
+          "enlace": "Validacion.md#v10"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Registrar",
+      "pregunta": "¿Se puede auditar?",
+      "si_falla": "sin rastro, o con datos sensibles en el registro.",
       "controles": [
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de descubrimiento",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Registro de solo anexar",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v14"
         }
       ]
     }
@@ -62,17 +109,65 @@
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "Activos expuestos sin dueño",
+          "nombre": "Una observación de una fuente no autorizada se toma como evidencia",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "No se puede demostrar cuándo se vio el activo y una observación vieja se trata como actual",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "El alcance se amplía sin aprobación y habilita actuar sobre dominios que nadie aprobó",
           "enlace": "Validacion.md#v03"
         },
         {
+          "nombre": "Una autorización dada para un activo se usa para pedir una prueba sobre otro",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Dos observaciones del mismo activo crean dos hallazgos y el dueño recibe duplicados o contradictorios",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Activos expuestos sin dueño",
+          "enlace": "Validacion.md#v06"
+        },
+        {
           "nombre": "No se sabe quién respondió",
-          "enlace": "Validacion.md#v02"
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Alguien que no es el dueño asignado confirma o rechaza el hallazgo",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Un hallazgo se cierra como remediado sin que nadie haya aprobado un cambio",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "El dueño no responde y el hallazgo queda abierto sin que nadie lo escale",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "La respuesta revela por qué falló la validación",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "No se puede demostrar qué decisión se tomó y por qué",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Se modifica o borra un hallazgo o un evento ya registrado",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; SP 800-115, SP 800-137, CSF 2.0 y ATT&CK con su texto)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · RA-5",
@@ -88,6 +183,30 @@
         },
         {
           "nombre": "NIST SP 800-53 Rev.5 · CA-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

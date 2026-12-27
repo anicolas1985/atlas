@@ -29,6 +29,16 @@
           "id": "LAT",
           "nombre": "💓 Latido por fuente",
           "forma": "decision"
+        },
+        {
+          "id": "CUA",
+          "nombre": "🚧 Cuarentena de eventos inválidos",
+          "forma": "datos"
+        },
+        {
+          "id": "RAW",
+          "nombre": "🧾 Evento original conservado<br/>acceso restringido",
+          "forma": "datos"
         }
       ]
     },
@@ -53,6 +63,23 @@
           "forma": "datos"
         }
       ]
+    },
+    {
+      "id": "OPE",
+      "nombre": "Operación de fuentes",
+      "tipo": "gobierno",
+      "nodos": [
+        {
+          "id": "INV",
+          "nombre": "📋 Inventario de fuentes esperadas<br/>propietario e intervalo",
+          "forma": "doc"
+        },
+        {
+          "id": "SOC",
+          "nombre": "🧑‍💻 SOC<br/>recibe la alerta",
+          "forma": "actor"
+        }
+      ]
     }
   ],
   "flujos": [
@@ -65,16 +92,17 @@
       "interfaz": "Syslog TLS o HTTPS según la fuente",
       "campos": "event_id, source_id, event_time, action, src_ref",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El colector autentica el origen, valida esquema y reloj; el normalizador conserva la referencia al evento original.",
       "stride": [
         {
           "categoria": "S",
           "amenaza": "Un origen falso inyecta eventos",
-          "mitigacion": "Autenticar la fuente",
+          "mitigacion": "Autenticar la fuente y exigir que su identidad coincida con el identificador que declara, para que no se haga pasar por otra",
           "parametros": [
-            "Verificación de latido de fuente"
+            "Origen autenticado"
           ],
-          "caso": "V01"
+          "caso": "V05"
         },
         {
           "categoria": "I",
@@ -84,9 +112,26 @@
             "Campos con credenciales excluidos"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un evento con la hora sin zona se ubica en una ventana equivocada",
+          "mitigacion": "Llevar la hora a UTC y enviar a cuarentena el evento sin zona",
+          "parametros": [
+            "Hora normalizada en UTC"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un evento con la hora adelantada se ordena mal y oculta actividad",
+          "mitigacion": "Cuarentena del evento con desfase mayor que el máximo",
+          "parametros": [
+            "Desfase máximo del reloj de la fuente"
+          ],
+          "caso": "V07"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F05",
@@ -96,21 +141,58 @@
       "vista": "nor",
       "interfaz": "Transformación",
       "campos": "campos, tipos, hora",
-      "validacion": "Evento inválido va a cuarentena",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "validacion": "Evento inválido va a cuarentena",
+      "sin_stride": "Transformación dentro del colector, sin cruzar un límite de confianza ni tocar identidades ni secretos: el evento ya se autenticó y se le quitaron las credenciales en F01. Riesgo residual: un mapeo de campos equivocado que no invalida el evento; V08 cubre el evento inválido, no el mapeo erróneo."
     },
     {
-      "id": "F06",
+      "id": "F09",
       "de": "B",
-      "a": "LAT",
-      "etiqueta": "registrar latido",
-      "vista": "det",
-      "interfaz": "Seguimiento de fuente",
-      "campos": "source, último evento",
-      "validacion": "Sin latido en el plazo, alerta",
+      "a": "CUA",
+      "etiqueta": "evento inválido a cuarentena",
+      "vista": "nor",
+      "interfaz": "Cuarentena",
+      "campos": "source_id, reason_code, campos permitidos",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "validacion": "La cuarentena conserva el motivo y el conteo, sin campos con credenciales.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La cuarentena conserva credenciales de los eventos rechazados",
+          "mitigacion": "Quitar los campos con credenciales antes de guardar el evento en cuarentena",
+          "parametros": [
+            "Campos con credenciales excluidos",
+            "Cuarentena de eventos inválidos"
+          ],
+          "caso": "V08"
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "de": "B",
+      "a": "RAW",
+      "etiqueta": "conservar el evento original",
+      "vista": "nor",
+      "tipo": "telemetria",
+      "interfaz": "Almacén del original",
+      "campos": "event_id, source_id, raw_ref, retention_until",
+      "clasificacion": "🔒 evidencia sensible",
+      "confidencial": true,
+      "validacion": "El original se conserva sin campos con credenciales, con acceso solo del rol de análisis y con retención aprobada.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "El evento original, con datos de la fuente, lo lee cualquiera",
+          "mitigacion": "Lectura solo del rol de análisis",
+          "parametros": [
+            "Acceso restringido al evento original"
+          ],
+          "caso": "V12"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -121,6 +203,7 @@
       "interfaz": "Evento normalizado",
       "campos": "event_id, event_type, ingest_time, source_id",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El SIEM comprueba cobertura, latencia y duplicados, y alerta cuando falta una fuente.",
       "stride": [
         {
@@ -140,9 +223,72 @@
             "Retención del registro original aprobada"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Los reenvíos de un mismo evento inflan los conteos y entierran los eventos reales",
+          "mitigacion": "Descartar y contabilizar los duplicados por fuente e identificador",
+          "parametros": [
+            "Descarte de duplicados"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Los eventos llegan tarde y las reglas miran una ventana ya cerrada",
+          "mitigacion": "Medir la latencia y alertar por encima del máximo",
+          "parametros": [
+            "Latencia máxima de ingesta"
+          ],
+          "caso": "V10"
         }
-      ],
-      "confidencial": false
+      ]
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "LAT",
+      "etiqueta": "registrar latido",
+      "vista": "det",
+      "interfaz": "Seguimiento de fuente",
+      "campos": "source, último evento",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "Sin latido en el plazo, alerta",
+      "sin_stride": "El colector anota la hora del último evento de cada fuente dentro de su misma zona; no lleva identidades ni valores de los eventos y no cambia nada. Riesgo residual: que el seguimiento falle junto con la fuente, que acota el silencio máximo (V01)."
+    },
+    {
+      "id": "F08",
+      "de": "INV",
+      "a": "LAT",
+      "etiqueta": "fuentes esperadas e intervalos",
+      "vista": "ope",
+      "tipo": "telemetria",
+      "interfaz": "Inventario aprobado",
+      "campos": "source_id, owner_ref, expected_interval_seconds, approval_id",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "Un alta, un cambio de intervalo o una baja exigen una aprobación de una persona distinta, de un solo uso y vigente.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se da de baja una fuente o se alarga su intervalo sin aprobación y su silencio deja de alertar",
+          "mitigacion": "Exigir una aprobación de una persona distinta del solicitante",
+          "parametros": [
+            "Cambios del inventario con aprobación independiente"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una aprobación usada o vencida se reutiliza para otro cambio",
+          "mitigacion": "La aprobación sirve una vez y vence",
+          "parametros": [
+            "Aprobación de un solo uso y con vencimiento"
+          ],
+          "caso": "V11"
+        }
+      ]
     },
     {
       "id": "F07",
@@ -152,9 +298,23 @@
       "vista": "det",
       "interfaz": "Alerta",
       "campos": "source, tiempo sin datos",
-      "validacion": "El silencio se trata como incidente",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "validacion": "El silencio se trata como incidente",
+      "sin_stride": "Alerta interna que pasa de la zona del colector (borde) a la del motor SIEM (aplicación), ambas bajo el mismo operador y sin salir de la organización, por lo que el cruce de zona no cambia quién emite ni quién recibe; lleva el nombre de la fuente y el tiempo de silencio, sin identidades ni secretos. Riesgo residual: que la alerta no llegue o no se atienda, que cubre V01 en parte y es operación del SOC (otra capacidad)."
+    },
+    {
+      "id": "F11",
+      "de": "SIL",
+      "a": "SOC",
+      "etiqueta": "aviso al SOC",
+      "vista": "det",
+      "interfaz": "Alerta interna",
+      "campos": "source_id, silence_seconds, reason_code",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "El SOC recibe la alerta con la fuente y el tiempo de silencio.",
+      "sin_stride": "Aviso interno que pasa de la zona del motor SIEM (aplicación) a la de operación de fuentes (gobierno), ambas dentro de la organización y bajo el mismo operador, por lo que el cruce de zona no cambia quién emite ni quién recibe; lleva el nombre de la fuente y el tiempo de silencio, sin identidades, secretos ni valores de los eventos. Riesgo residual: que el SOC no atienda el aviso, que es operación del SOC (otra capacidad; dominios 02 y 12) y solo se registra aquí."
     },
     {
       "id": "F03",
@@ -165,6 +325,7 @@
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
       "stride": [
         {
@@ -172,12 +333,11 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V15"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F04",
@@ -187,18 +347,19 @@
       "vista": "det",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política, source_id, event_id",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión, con la fuente y el identificador del evento",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de ingesta"
           ],
-          "caso": "V04"
+          "caso": "V14"
         },
         {
           "categoria": "I",
@@ -208,9 +369,17 @@
             "Datos excluidos del registro"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se modifica o borra una entrada ya registrada",
+          "mitigacion": "Registro de solo anexar",
+          "parametros": [
+            "Registro de solo anexar"
+          ],
+          "caso": "V13"
         }
-      ],
-      "confidencial": false
+      ]
     }
   ],
   "vistas": [
@@ -228,6 +397,11 @@
       "id": "det",
       "titulo": "3. Se detecta la pérdida de una fuente",
       "texto": "Si una fuente deja de enviar su latido, se alerta; el silencio no se confunde con normalidad."
+    },
+    {
+      "id": "ope",
+      "titulo": "4. Se gobierna el inventario de fuentes",
+      "texto": "Las fuentes esperadas y sus intervalos cambian solo con una aprobación independiente, de un solo uso y vigente."
     }
   ]
 }

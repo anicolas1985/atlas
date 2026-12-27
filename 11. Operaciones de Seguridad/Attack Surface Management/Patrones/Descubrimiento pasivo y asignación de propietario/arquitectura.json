@@ -12,17 +12,34 @@
       ]
     },
     {
+      "id": "ALZ",
+      "nombre": "Alcance y autorización",
+      "tipo": "gobierno",
+      "nodos": [
+        {
+          "id": "ALC",
+          "nombre": "📋 Alcance aprobado<br/>dominios y rangos",
+          "forma": "datos"
+        },
+        {
+          "id": "AUT",
+          "nombre": "✅ Autorización de prueba activa",
+          "forma": "decision"
+        }
+      ]
+    },
+    {
       "id": "COR",
       "nombre": "Correlador de exposición",
       "tipo": "borde",
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Correlador de exposición<br/>propiedad y alcance"
+          "nombre": "🛡 Correlador de exposición<br/>propiedad y alcance"
         },
         {
           "id": "CMD",
-          "nombre": "🗂️ CMDB y propiedad",
+          "nombre": "🗂 CMDB y propiedad",
           "forma": "datos"
         },
         {
@@ -39,17 +56,24 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Dueño de activo<br/>confirma y remedia",
+          "nombre": "⚙ Dueño de activo<br/>confirma y remedia",
           "forma": "datos"
         },
         {
           "id": "SLA",
-          "nombre": "⏱️ Plazo de confirmación",
+          "nombre": "⏱ Plazo de confirmación",
           "forma": "decision"
-        },
+        }
+      ]
+    },
+    {
+      "id": "REG",
+      "nombre": "Registro",
+      "tipo": "observabilidad",
+      "nodos": [
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -63,8 +87,9 @@
       "etiqueta": "observaciones de fuentes pasivas",
       "vista": "des",
       "interfaz": "Fuentes pasivas autorizadas",
-      "campos": "hostname, cert_ref, asset_ref, observed_at",
+      "campos": "hostname, cert_ref, asset_ref, source, observed_at",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El analista verifica propiedad y alcance; no ejecuta pruebas activas sobre terceros.",
       "stride": [
         {
@@ -84,9 +109,72 @@
             "Pruebas activas con autorización explícita"
           ],
           "caso": "V01"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Una observación de una fuente no autorizada se toma como evidencia",
+          "mitigacion": "Aceptar solo fuentes de la lista cerrada",
+          "parametros": [
+            "Fuentes pasivas autorizadas"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar cuándo se vio el activo y una observación vieja se trata como actual",
+          "mitigacion": "Rechazar observaciones con más de 30 días",
+          "parametros": [
+            "Frescura de la observación"
+          ],
+          "caso": "V08"
         }
-      ],
-      "confidencial": false
+      ]
+    },
+    {
+      "id": "F08",
+      "de": "ALC",
+      "a": "B",
+      "etiqueta": "alcance aprobado",
+      "vista": "alc",
+      "interfaz": "Lista de alcance",
+      "campos": "patron, aprobado_por",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "El correlador usa solo las entradas con una aprobación registrada.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El alcance se amplía sin aprobación y habilita actuar sobre dominios que nadie aprobó",
+          "mitigacion": "Usar solo entradas de alcance con aprobación registrada",
+          "parametros": [
+            "Alcance aprobado"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "de": "B",
+      "a": "AUT",
+      "etiqueta": "solicitar prueba activa",
+      "vista": "alc",
+      "interfaz": "Solicitud de autorización",
+      "campos": "asset_ref, autorizacion, solicitante",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "La autorización debe corresponder al activo solicitado.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una autorización dada para un activo se usa para pedir una prueba sobre otro",
+          "mitigacion": "La autorización debe corresponder al activo",
+          "parametros": [
+            "Pruebas activas con autorización explícita"
+          ],
+          "caso": "V01"
+        }
+      ]
     },
     {
       "id": "F05",
@@ -95,10 +183,21 @@
       "etiqueta": "resolver activo",
       "vista": "cor",
       "interfaz": "Resolución",
-      "campos": "dominio, certificado",
-      "validacion": "Un activo sin identificar se marca",
+      "campos": "dominio, certificado, asset_ref",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "validacion": "Un activo sin identificar se marca",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Dos observaciones del mismo activo crean dos hallazgos y el dueño recibe duplicados o contradictorios",
+          "mitigacion": "Un identificador único por activo",
+          "parametros": [
+            "Identificador único de activo"
+          ],
+          "caso": "V07"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -108,9 +207,10 @@
       "vista": "cor",
       "interfaz": "Consulta de CMDB",
       "campos": "asset_id, dueño",
-      "validacion": "Sin dueño: escala",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "validacion": "Sin dueño: escala",
+      "sin_stride": "Consulta de lectura a la CMDB dentro de la misma zona; lleva el identificador del activo y una referencia al dueño, sin secretos ni credenciales, y no cambia nada. Riesgo residual: una CMDB con dueños desactualizados, que acota el caso de activo sin dueño (V06) y que F10 compensa porque solo el dueño asignado confirma (V09)."
     },
     {
       "id": "F02",
@@ -121,28 +221,60 @@
       "interfaz": "Hallazgo de activo",
       "campos": "exposure_id, hostname, owner_status, verification",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El dueño confirma el activo y la remediación por un proceso autorizado.",
       "stride": [
         {
           "categoria": "D",
           "amenaza": "Activos expuestos sin dueño",
-          "mitigacion": "Asignar propietario a cada activo",
+          "mitigacion": "Asignar propietario a cada activo y escalar si no lo hay",
           "parametros": [
-            "Alcance aprobado"
+            "Propietario obligatorio por activo"
           ],
-          "caso": "V03"
+          "caso": "V06"
         },
         {
           "categoria": "R",
           "amenaza": "No se sabe quién respondió",
-          "mitigacion": "Registro de propiedad y decisión",
+          "mitigacion": "Registro de la propiedad, de la decisión y de quién respondió",
           "parametros": [
-            "Verificación de propiedad obligatoria"
+            "Campos del evento de descubrimiento"
           ],
-          "caso": "V02"
+          "caso": "V11"
         }
-      ],
-      "confidencial": false
+      ]
+    },
+    {
+      "id": "F10",
+      "de": "C",
+      "a": "B",
+      "etiqueta": "confirmación o rechazo del dueño",
+      "vista": "due",
+      "interfaz": "Respuesta del dueño por canal autenticado",
+      "campos": "exposure_id, actor_ref, accion, change_ref, motivo",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "El correlador compara la identidad del canal con el dueño asignado y exige la referencia de cambio para cerrar como remediado.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Alguien que no es el dueño asignado confirma o rechaza el hallazgo",
+          "mitigacion": "Solo el dueño asignado responde; la identidad la entrega el canal",
+          "parametros": [
+            "Confirmación del dueño asignado"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un hallazgo se cierra como remediado sin que nadie haya aprobado un cambio",
+          "mitigacion": "Cierre solo con referencia de un cambio autorizado",
+          "parametros": [
+            "Cierre con cambio autorizado"
+          ],
+          "caso": "V10"
+        }
+      ]
     },
     {
       "id": "F07",
@@ -152,9 +284,20 @@
       "vista": "due",
       "interfaz": "Evento programado",
       "campos": "caso, vencimiento",
-      "validacion": "El silencio escala",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "validacion": "El silencio escala",
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "El dueño no responde y el hallazgo queda abierto sin que nadie lo escale",
+          "mitigacion": "Escalar al responsable del dominio al vencer el plazo",
+          "parametros": [
+            "Plazo de confirmación y escalamiento"
+          ],
+          "caso": "V13"
+        }
+      ]
     },
     {
       "id": "F03",
@@ -165,6 +308,7 @@
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
       "stride": [
         {
@@ -172,12 +316,11 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V14"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F04",
@@ -187,47 +330,61 @@
       "vista": "due",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política, exposure_id, asset_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión, con el hallazgo y el activo",
+          "parametros": [
+            "Campos del evento de descubrimiento"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales, tokens y datos personales del dueño",
           "parametros": [
             "Datos excluidos del registro"
           ],
           "caso": "V04"
         },
         {
-          "categoria": "I",
-          "amenaza": "El registro guarda credenciales o tokens",
-          "mitigacion": "Excluir credenciales y tokens",
+          "categoria": "T",
+          "amenaza": "Se modifica o borra un hallazgo o un evento ya registrado",
+          "mitigacion": "Registro de solo anexar",
           "parametros": [
-            "Datos excluidos del registro"
+            "Registro de solo anexar"
           ],
-          "caso": "V04"
+          "caso": "V12"
         }
-      ],
-      "confidencial": false
+      ]
     }
   ],
   "vistas": [
     {
       "id": "des",
       "titulo": "1. Se descubren activos de forma pasiva",
-      "texto": "Registros DNS, certificados y otras fuentes sin escanear de manera intrusiva."
+      "texto": "Registros DNS, certificados y otras fuentes de una lista cerrada, sin escanear de manera intrusiva."
+    },
+    {
+      "id": "alc",
+      "titulo": "2. Se acota con alcance y autorización",
+      "texto": "Solo se actúa dentro del alcance aprobado; una prueba activa exige la autorización del activo."
     },
     {
       "id": "cor",
-      "titulo": "2. Se correlaciona con la CMDB",
-      "texto": "El correlador resuelve el activo y su propietario."
+      "titulo": "3. Se correlaciona con la CMDB",
+      "texto": "El correlador resuelve el activo con un identificador único y su propietario."
     },
     {
       "id": "due",
-      "titulo": "3. El dueño confirma o rechaza",
-      "texto": "Sin respuesta en el plazo, el caso escala; el activo sin dueño queda marcado."
+      "titulo": "4. El dueño confirma o rechaza",
+      "texto": "Solo el dueño asignado responde; sin respuesta en el plazo, el caso escala; el activo sin dueño queda marcado."
     }
   ]
 }

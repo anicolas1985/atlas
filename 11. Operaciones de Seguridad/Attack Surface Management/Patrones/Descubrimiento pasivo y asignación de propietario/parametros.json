@@ -20,6 +20,26 @@
         {
           "nombre": "Alcance aprobado",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Fuentes pasivas autorizadas",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Propietario obligatorio por activo",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Identificador único de activo",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Frescura de la observación",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
@@ -35,6 +55,37 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de descubrimiento",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Registro de solo anexar",
+          "enlace": "Validacion.md#v12"
+        }
+      ]
+    },
+    {
+      "nombre": "Dueño de activo",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Confirmación del dueño asignado",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Cierre con cambio autorizado",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Plazo de confirmación y escalamiento",
+          "enlace": "Validacion.md#v13"
         }
       ]
     }
@@ -47,21 +98,26 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "RA-5: Vulnerability Monitoring and Scanning",
+          "clausula": "RA-5: analizar los resultados del monitoreo de vulnerabilidades y remediar las vulnerabilidades legítimas según una evaluación de riesgo de la organización (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-8: Penetration Testing",
+          "clausula": "CA-8: realizar pruebas de penetración con la frecuencia y sobre los sistemas que defina la organización; la guía las describe como una evaluación especializada que va más allá del escaneo automatizado de vulnerabilidades (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§7.2: el plan de evaluación o las reglas de enfrentamiento (ROE) deben seguirse salvo que se obtenga un permiso específico para desviarse, normalmente por escrito (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "el descubrimiento es pasivo; cualquier prueba activa requiere autorización del dueño y alcance",
-      "riesgo_laxo": "Pruebas contra activos de terceros.",
-      "riesgo_estricto": "Solo pasivo puede dejar activos sin verificar."
+      "recomendado": "el descubrimiento es pasivo; una prueba activa exige una autorización explícita del dueño para ese activo",
+      "riesgo_laxo": "Pruebas activas contra activos de terceros o sin que el dueño lo sepa.",
+      "riesgo_estricto": "Solo pasivo puede dejar activos sin verificar; se compensa pidiendo la autorización."
     },
     {
       "nombre": "Verificación de propiedad obligatoria",
@@ -70,16 +126,26 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-8: System Component Inventory",
+          "clausula": "CM-8: mantener un inventario de componentes que refleje el sistema con exactitud, incluya todos sus componentes, no cuente dos veces ninguno y tenga la información necesaria para rendir cuentas de cada componente; revisarlo y actualizarlo con la frecuencia definida (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST CSF 2.0 (CSWP 29)",
+          "clausula": "ID.AM-01 e ID.AM-02: se mantienen inventarios del hardware y del software, servicios y sistemas gestionados por la organización (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://www.nist.gov/publications/nist-cybersecurity-framework-csf-20"
+        },
+        {
+          "marco": "NIST SP 800-137",
+          "clausula": "capítulo 2, ejemplo del inventario de componentes (antes de §2.1): si el inventario resulta inexacto, se analiza la causa de la inexactitud y se responde, por ejemplo, actualizando el inventario (contrastada con el texto del documento, leído el 2026-12-26; apoyo parcial: trata de la exactitud del inventario, no de verificar la propiedad de un dominio)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/137/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
       "recomendado": "antes de asignar o actuar, se comprueba que el activo pertenece a la organización",
-      "riesgo_laxo": "Se actúa sobre activos ajenos.",
-      "riesgo_estricto": "Verificar retrasa la asignación."
+      "riesgo_laxo": "Se asigna y se actúa sobre activos ajenos, por ejemplo un dominio parecido registrado por un tercero.",
+      "riesgo_estricto": "Verificar retrasa la asignación. Ninguna fuente define cómo se prueba la propiedad de un dominio: es una regla del patrón."
     },
     {
       "nombre": "Alcance aprobado",
@@ -88,34 +154,253 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-2: Control Assessments",
+          "clausula": "CA-2: elaborar un plan de evaluación de controles que describa su alcance y asegurar que lo revise y apruebe el responsable de autorizar o su delegado antes de evaluar (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "Apéndice B, §1.2: el alcance de las reglas de enfrentamiento identifica los límites de la prueba en términos de acciones y resultados esperados (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "el descubrimiento se limita a dominios y rangos aprobados",
+      "recomendado": "el descubrimiento se limita a dominios y rangos con una aprobación registrada",
       "riesgo_laxo": "Actividad fuera del alcance legal o contractual.",
-      "riesgo_estricto": "Un alcance estrecho deja activos sin descubrir."
+      "riesgo_estricto": "Un alcance estrecho deja activos sin descubrir. CA-2 trata de evaluar controles y SP 800-115 de pruebas de seguridad; ninguno trata del alcance de un descubrimiento pasivo."
     },
     {
       "nombre": "Datos excluidos del registro",
-      "valor": "credenciales y tokens",
+      "valor": "credenciales, tokens, contenido de sesión y contacto del dueño",
       "componente": "Registro protegido",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§5.1.3: evitar registrar datos sensibles innecesarios, como contraseñas; cuando sea posible, configurar el registro para no guardarlos (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
-      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
-      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens, contenido de sesión ni el contacto personal del dueño",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos y de datos personales.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia. Ninguna fuente enumera el contacto del dueño: es criterio del patrón."
+    },
+    {
+      "nombre": "Fuentes pasivas autorizadas",
+      "valor": "lista cerrada",
+      "componente": "Correlador de exposición",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§4.1: el descubrimiento pasivo registra las direcciones de los equipos activos observando el tráfico sin enviar ningún paquete de sondeo, tarda más que el activo y puede no ver equipos que no emiten tráfico durante el período; la información recibida rara vez es del todo exacta (contrastada con el texto del documento, leído el 2026-12-26; apoyo parcial: describe el descubrimiento pasivo de red con un sniffer, no la consulta de registros DNS ni de certificados de terceros)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        },
+        {
+          "marco": "MITRE ATT&CK, técnica T1596",
+          "clausula": "los adversarios pueden buscar en bases de datos técnicas abiertas, como registros de dominios y certificados y colecciones públicas de datos de red, información sobre sus víctimas para usarla al apuntar (contrastada con el texto de la página, leída el 2026-12-26; apoyo parcial: describe el uso de esas fuentes por adversarios, no una lista de fuentes autorizadas)",
+          "enlace": "https://attack.mitre.org/techniques/T1596/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "el correlador acepta observaciones solo de las fuentes pasivas de una lista cerrada que aprueba el responsable del patrón",
+      "riesgo_laxo": "Una fuente no revisada introduce activos falsos o datos con restricciones de uso.",
+      "riesgo_estricto": "Una lista corta deja pasar activos que otra fuente sí vería. La lista es del patrón."
+    },
+    {
+      "nombre": "Propietario obligatorio por activo",
+      "valor": "un dueño por activo",
+      "componente": "Correlador de exposición",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-8 (guía): la información necesaria para rendir cuentas de un componente incluye, entre otros datos, el nombre del sistema y los propietarios del software, y para componentes en red los nombres de máquina y las direcciones de red (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-8 (guía): la guía explica que evitar el doble conteo evita la falta de rendición de cuentas que ocurre cuando no se conoce el propietario del componente ni su sistema, y que para ello hace falta un identificador único por componente (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "cada activo tiene un dueño; sin dueño, se marca y se escala al responsable del dominio en lugar de asignarlo al azar",
+      "riesgo_laxo": "Hallazgos sobre activos que nadie atiende.",
+      "riesgo_estricto": "Exigir dueño frena activos legítimos mientras se completa la CMDB. Quién recibe la escalada lo decide la organización."
+    },
+    {
+      "nombre": "Identificador único de activo",
+      "valor": "un identificador por activo",
+      "componente": "Correlador de exposición",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-8: mantener un inventario de componentes que refleje el sistema con exactitud, incluya todos sus componentes, no cuente dos veces ninguno y tenga la información necesaria para rendir cuentas de cada componente; revisarlo y actualizarlo con la frecuencia definida (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-8 (guía): la guía explica que evitar el doble conteo evita la falta de rendición de cuentas que ocurre cuando no se conoce el propietario del componente ni su sistema, y que para ello hace falta un identificador único por componente (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "varias observaciones del mismo activo (nombre de host, certificado) se unen en un solo hallazgo con un identificador único",
+      "riesgo_laxo": "Dos hallazgos del mismo activo llegan a dueños distintos o se cuentan dos veces.",
+      "riesgo_estricto": "Unir de más mezcla activos distintos. El criterio de unión es del patrón."
+    },
+    {
+      "nombre": "Frescura de la observación",
+      "valor": "30 días",
+      "componente": "Correlador de exposición",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-8: mantener un inventario de componentes que refleje el sistema con exactitud, incluya todos sus componentes, no cuente dos veces ninguno y tenga la información necesaria para rendir cuentas de cada componente; revisarlo y actualizarlo con la frecuencia definida (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§4.1: las herramientas de descubrimiento continuo o programado a intervalos regulares dan resultados más exactos que las ejecuciones esporádicas (contrastada con el texto del documento, leído el 2026-12-26; apoyo parcial: trata del descubrimiento de red, no del vencimiento de una observación)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "una observación con más de 30 días no se asigna; se pide una observación nueva",
+      "riesgo_laxo": "Se asigna un activo que ya no existe o que cambió de dueño.",
+      "riesgo_estricto": "Un plazo corto rechaza fuentes que se actualizan poco. El valor es una hipótesis de laboratorio: ninguna fuente fija un número."
+    },
+    {
+      "nombre": "Confirmación del dueño asignado",
+      "valor": "solo el dueño asignado",
+      "componente": "Dueño de activo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "solo el dueño asignado confirma, rechaza o remedia un hallazgo, y la identidad la entrega el canal autenticado",
+      "riesgo_laxo": "Cualquiera cierra un hallazgo ajeno y lo borra de la lista de pendientes.",
+      "riesgo_estricto": "Un solo dueño bloquea el cierre si no está disponible; se resuelve con un suplente registrado. AC-3 trata de hacer cumplir autorizaciones, no de dueños de activos."
+    },
+    {
+      "nombre": "Cierre con cambio autorizado",
+      "valor": "referencia de cambio",
+      "componente": "Dueño de activo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: revisar los cambios propuestos sujetos a control de configuración y aprobarlos o rechazarlos considerando su impacto en seguridad y privacidad, documentar la decisión e implementar solo los cambios aprobados; la guía incluye entre estos cambios los que remedian vulnerabilidades (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-5: analizar los resultados del monitoreo de vulnerabilidades y remediar las vulnerabilidades legítimas según una evaluación de riesgo de la organización (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "un hallazgo se cierra como remediado solo con la referencia de un cambio autorizado; rechazarlo como no propio exige un motivo",
+      "riesgo_laxo": "Un hallazgo se da por remediado sin que nadie haya cambiado nada.",
+      "riesgo_estricto": "Exigir un cambio retrasa el cierre de lo que se remedia con una acción menor."
+    },
+    {
+      "nombre": "Campos del evento de descubrimiento",
+      "valor": "ocho campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría con el contenido definido en AU-3 para los tipos de evento definidos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "cada decisión deja un evento con sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, identificador del hallazgo y del activo",
+      "riesgo_laxo": "Sin esos campos no se reconstruye qué se decidió sobre qué activo.",
+      "riesgo_estricto": "Más campos exigen más cuidado para no registrar datos personales. AU-3 no fija ocho campos."
+    },
+    {
+      "nombre": "Registro de solo anexar",
+      "valor": "solo anexar",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro del acceso, la modificación y el borrado no autorizados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§5.1.3: los usuarios no deben poder renombrar, borrar ni hacer otras operaciones sobre los archivos de registro (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "el registro de hallazgos y de decisiones solo admite anexar; modificar o borrar una entrada se rechaza",
+      "riesgo_laxo": "Un hallazgo incómodo se borra o se reescribe y no queda rastro.",
+      "riesgo_estricto": "Corregir un error exige una entrada nueva que referencie la anterior."
+    },
+    {
+      "nombre": "Plazo de confirmación y escalamiento",
+      "valor": "10 días",
+      "componente": "Dueño de activo",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "si el dueño no responde en 10 días, el hallazgo se escala al responsable del dominio y queda registrado",
+      "riesgo_laxo": "Un hallazgo sin respuesta queda abierto sin que nadie lo vea.",
+      "riesgo_estricto": "Un plazo corto escala hallazgos que el dueño sí atiende. Ninguna fuente fija un número: el valor es del laboratorio."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "código de motivo",
+      "componente": "Correlador de exposición",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir, sin revelar información que pueda explotarse, y mostrarlos solo a quien corresponda (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V14",
+      "recomendado": "el origen recibe la decisión y un código de motivo; el detalle va al registro",
+      "riesgo_laxo": "La respuesta enseña por qué una observación se rechazó y cómo evitarlo.",
+      "riesgo_estricto": "Menos información para quien opera la fuente; el analista consulta el registro."
     }
   ]
 }

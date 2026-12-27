@@ -1,17 +1,25 @@
 {
   "historia": {
     "problema": "Llega una alerta de inicio de sesión desde un país inusual un viernes por la tarde. El analista de turno la deja «para después» porque hay otras cincuenta; no hay un plazo ni a quién subirla. El lunes se descubre que era una cuenta de administración comprometida y que el atacante estuvo tres días dentro.",
-    "idea": "Cada alerta se enriquece con contexto, se clasifica por impacto y confianza y recibe un plazo de atención según su prioridad. Si el plazo vence o la prioridad es alta, escala a una persona concreta, y toda decisión (incluido «falso positivo») queda registrada con su motivo."
+    "idea": "Cada alerta se valida como dato no confiable, se enriquece con contexto, se clasifica por impacto y confianza y recibe un plazo de atención según su prioridad. Si el plazo vence o la prioridad es alta, escala a una persona concreta, una sola vez por nivel; bajar una prioridad exige una aprobación de otra persona, y toda decisión (incluido «falso positivo») queda registrada con su motivo."
   },
   "etapas": [
     {
       "nombre": "1 · Recibir con dueño",
       "pregunta": "¿Toda alerta queda en la cola y con un responsable?",
-      "si_falla": "alertas perdidas o ignoradas.",
+      "si_falla": "alertas perdidas, falsas o ignoradas.",
       "controles": [
         {
           "nombre": "Alerta sin dueño no permitida",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Alerta validada como dato no confiable",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Agrupación de alertas repetidas",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
@@ -34,6 +42,14 @@
         {
           "nombre": "Plazos por prioridad",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Bajar la prioridad con justificación y aprobación",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Aprobación de un solo uso y con vencimiento",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
@@ -49,6 +65,18 @@
         {
           "nombre": "Responsable nombrado y guardia",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Escalamiento idempotente por alerta y nivel",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Notificación a la dirección en P1",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Criterios de declaración de incidente",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
@@ -62,8 +90,12 @@
           "enlace": "Validacion.md#v06"
         },
         {
-          "nombre": "Registro sin datos sensibles",
+          "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Campos del registro de casos",
+          "enlace": "Validacion.md#v14"
         }
       ]
     }
@@ -73,32 +105,104 @@
       "titulo": "Riesgos cubiertos",
       "items": [
         {
-          "nombre": "Alertas ignoradas o perdidas",
+          "nombre": "Alertas perdidas o sin dueño",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "Prioridad mal asignada",
+          "nombre": "Una alerta falsa de una fuente no registrada entra a la cola",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "El texto de una alerta pide cambiar su prioridad o su dueño",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Una avalancha de alertas repetidas satura la cola",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Prioridad baja por falta de contexto",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Una alerta crítica espera detrás de otras de baja prioridad",
           "enlace": "Validacion.md#v03"
         },
         {
-          "nombre": "Plazos vencidos sin escalar",
+          "nombre": "Se baja la prioridad de un P1 sin motivo ni aprobación",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Una aprobación usada o vencida se reutiliza para bajar otra alerta",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "El plazo vence y nadie escala",
           "enlace": "Validacion.md#v04"
         },
         {
-          "nombre": "Decisiones sin registro",
+          "nombre": "Escalamiento sin persona responsable",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Cada revisión repite el aviso y la guardia se satura",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "El aviso de un P1 llega por un canal no acordado y expone el caso",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "La dirección se entera tarde de un incidente grave",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "No se sabe por qué se declaró o no se declaró un incidente",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "El traspaso copia la carga completa y datos sensibles",
           "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Decisiones sin registro",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "El registro guarda credenciales, la carga completa o datos personales",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Cierres sin motivo que impiden mejorar la detección",
+          "enlace": "Validacion.md#v06"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (por tema, sin contrastar)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; SP 800-61 Rev.3 con su texto)",
       "items": [
         {
-          "nombre": "NIST SP 800-61 · respuesta a incidentes",
+          "nombre": "NIST SP 800-53 Rev.5 · IR-4",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 · IR-4, IR-5",
+          "nombre": "NIST SP 800-53 Rev.5 · IR-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IR-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

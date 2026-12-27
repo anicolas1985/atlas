@@ -6,6 +6,21 @@ siem:
   source_heartbeat: contextual
   raw_retention: approved
   token_fields: excluded
+  max_silence_seconds: 900
+  raw_retention_days: 90
+  authenticated_sources_only: true
+  timestamps: utc-normalized
+  max_clock_skew_seconds: 300
+  invalid_events: quarantine
+  dedup: by-source-and-event-id
+  max_ingest_latency_seconds: 60
+  inventory_changes: approved
+  approver_independent: true
+  approval_single_use: true
+  approval_ttl_seconds: 3600
+  raw_access: restricted
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,6 +29,9 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - source_id
+  - event_id
+  mode: append-only
   exclude:
   - credentials
   - tokens

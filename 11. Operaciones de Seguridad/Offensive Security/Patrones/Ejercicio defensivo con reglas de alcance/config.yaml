@@ -7,6 +7,9 @@ authorization:
   scope_listed_explicitly: true
   out_of_scope_default: deny
   authorizer_independent_from_team: true
+  scope_change: written-approval
+  approval_single_use: true
+  approval_ttl_seconds: 3600
 rules:
   time_window_defined: true
   max_window_days: 14
@@ -16,9 +19,11 @@ rules:
   - data_exfiltration_beyond_proof
   stop_contact_available: true
   emergency_stop_enabled: true
+  resume_requires_approval: true
 communication:
   defense_notified_before_start: true
   critical_finding_notification_hours: 4
+  critical_finding_channel: encrypted
 evidence:
   stored_encrypted: true
   retention_days: 180
@@ -33,6 +38,8 @@ audit:
   - target_ref
   - in_scope
   - decision
+  - reason_code
+  - correlation_id
   exclude:
   - credentials
   - personal_data_contents

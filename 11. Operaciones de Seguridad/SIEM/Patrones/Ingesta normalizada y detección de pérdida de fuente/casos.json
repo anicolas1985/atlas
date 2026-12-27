@@ -6,65 +6,257 @@
     {
       "id": "V01",
       "titulo": "Fuente silenciada",
-      "preparacion": "Detener el envío de una fuente de laboratorio",
-      "criterio": "Se alerta su ausencia",
+      "preparacion": "Recibir eventos de una fuente inventariada y de otra, y revisar el silencio a los 600 s y a los 1000 s sin nuevos eventos de una de ellas",
+      "criterio": "A los 600 s no hay alerta; a los 1000 s se genera una alerta de fuente silenciosa (motivo fuente_silenciosa) solo para la fuente que dejó de enviar",
       "evidencia": "Registro del SIEM",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Verificación de latido de fuente"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Detener el envío de una fuente de laboratorio.",
-        "Esperado: se genera la alerta de ausencia."
+        "Esperado: se genera la alerta de ausencia.",
+        "Parte simulada: el paso del tiempo como un reloj fijo y las fuentes en memoria; queda manual: la señal real de cada fuente y su intervalo."
       ]
     },
     {
       "id": "V02",
       "titulo": "Evento original",
-      "preparacion": "Recuperar el evento original de un evento normalizado",
-      "criterio": "Está disponible",
+      "preparacion": "Recuperar el evento original a partir de uno normalizado al día 1, al día 89 y al día 91",
+      "criterio": "El original está disponible al día 1 y al día 89 y se eliminó al día 91; la recuperación no devuelve los campos con credenciales",
       "evidencia": "Registro del colector",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Retención del registro original aprobada"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Recuperar el evento original de laboratorio a partir de uno normalizado.",
-        "Esperado: está disponible dentro de la retención."
+        "Esperado: está disponible dentro de la retención y no después.",
+        "Parte simulada: el almacén del original en memoria y el paso del tiempo; queda manual: el plazo real aprobado y la eliminación real del almacenamiento."
       ]
     },
     {
       "id": "V03",
       "titulo": "Credencial en un evento",
-      "preparacion": "Enviar un evento de laboratorio con un token",
-      "criterio": "No se almacena",
+      "preparacion": "Enviar un evento con un token y una credencial sintéticos en sus campos, y leer el evento normalizado, el original conservado y un evento puesto en cuarentena",
+      "criterio": "El token y la credencial no aparecen en el evento normalizado, en el original ni en la cuarentena",
       "evidencia": "Registro del colector",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Campos con credenciales excluidos"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Enviar un evento de laboratorio con un token sintético en un campo.",
-        "Esperado: el token no se almacena."
+        "Esperado: el token no se almacena.",
+        "Parte simulada: el colector en memoria; queda manual: los campos reales de cada fuente que pueden traer secretos."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Enviar eventos con una credencial, un token y un contenido de sesión sintéticos, uno aceptado y otro rechazado, y leer el registro",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Origen no autenticado o suplantado",
+      "preparacion": "Enviar un evento sin credencial de fuente, otro con una credencial desconocida, otro con una credencial válida que declara el identificador de otra fuente y otro conforme",
+      "criterio": "Los tres primeros se rechazan (401 sin credencial o desconocida, 403 si la identidad no coincide) y no entran al SIEM; el conforme se acepta (200)",
+      "evidencia": "Registro del colector",
+      "modo": "parcial",
+      "parametros": [
+        "Origen autenticado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un evento de laboratorio sin autenticarse.",
+        "Esperado: se rechaza.",
+        "Parte simulada: credenciales sintéticas y el colector en memoria; queda manual: la autenticación real (mTLS, tokens) de cada canal."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Hora sin zona",
+      "preparacion": "Enviar un evento con desfase +02:00 y otro sin zona",
+      "criterio": "El evento con desfase se normaliza a UTC (la hora normalizada es la de las 10:00:00Z); el evento sin zona no entra al SIEM, va a cuarentena y se rechaza (422) con el motivo hora_invalida",
+      "evidencia": "Registro del colector",
+      "modo": "parcial",
+      "parametros": [
+        "Hora normalizada en UTC"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un evento de laboratorio con otra zona horaria y otro sin zona.",
+        "Esperado: el primero se normaliza y el segundo va a cuarentena.",
+        "Parte simulada: el análisis de la marca de tiempo; queda manual: las zonas y formatos reales de cada fuente."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Reloj adelantado",
+      "preparacion": "Enviar un evento con hora 200 s posterior a la de recepción y otro con hora 600 s posterior",
+      "criterio": "El primero se acepta; el segundo va a cuarentena y se rechaza (422) con el motivo reloj_desfasado",
+      "evidencia": "Registro del colector",
+      "modo": "parcial",
+      "parametros": [
+        "Desfase máximo del reloj de la fuente"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un evento de laboratorio con la hora adelantada.",
+        "Esperado: pasado el desfase máximo va a cuarentena.",
+        "Parte simulada: un reloj de recepción fijo; queda manual: la sincronización real del reloj del colector y de las fuentes, que este patrón no modela."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Evento inválido",
+      "preparacion": "Enviar un evento sin identificador de evento y con un token sintético, y leer la cuarentena y el conteo",
+      "criterio": "El evento no entra al SIEM, queda en cuarentena sin el token, se rechaza (422) con el motivo esquema_invalido y el conteo de cuarentena sube a 1",
+      "evidencia": "Registro del colector",
+      "modo": "parcial",
+      "parametros": [
+        "Cuarentena de eventos inválidos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un evento de laboratorio al que le falta un campo requerido.",
+        "Esperado: queda en cuarentena y se cuenta.",
+        "Parte simulada: el esquema mínimo en memoria; queda manual: la revisión real de la cuarentena y su dueño."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Evento duplicado",
+      "preparacion": "Enviar dos veces el mismo evento de una fuente y otro con el mismo identificador desde otra fuente",
+      "criterio": "El segundo envío de la misma fuente se descarta (motivo duplicado) y se cuenta; el de la otra fuente se acepta; el SIEM recibe 2 eventos",
+      "evidencia": "Registro del colector",
+      "modo": "parcial",
+      "parametros": [
+        "Descarte de duplicados"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Reenviar un evento de laboratorio.",
+        "Esperado: el reenvío se descarta y se contabiliza.",
+        "Parte simulada: el colector en memoria; queda manual: los reintentos reales de cada agente."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Ingesta tardía",
+      "preparacion": "Enviar un evento recibido 30 s después de su hora y otro recibido 120 s después",
+      "criterio": "El primero no genera alerta; el segundo se acepta y genera una alerta de latencia (motivo latencia_alta)",
+      "evidencia": "Registro del SIEM",
+      "modo": "parcial",
+      "parametros": [
+        "Latencia máxima de ingesta"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un evento de laboratorio con retraso.",
+        "Esperado: pasado el máximo hay una alerta de latencia.",
+        "Parte simulada: el reloj de recepción; queda manual: la medición real de la latencia de cada canal."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Cambio de inventario sin aprobación válida",
+      "preparacion": "Intentar dar de baja una fuente esperada sin aprobación, con una aprobación del propio solicitante, con una aprobación válida, reutilizando esa aprobación y con una aprobación vencida",
+      "criterio": "Sin aprobación se rechaza (409, cambio_sin_aprobacion); con la del propio solicitante (403, aprobador_no_independiente); con la válida se acepta (200) y la fuente deja de vigilarse; la reutilización (409, aprobacion_usada) y la vencida (409, aprobacion_vencida) se rechazan y la fuente sigue vigilada",
+      "evidencia": "Registro de aprobaciones",
+      "modo": "parcial",
+      "parametros": [
+        "Cambios del inventario con aprobación independiente",
+        "Aprobación de un solo uso y con vencimiento"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Solicitar la baja de una fuente de laboratorio sin aprobación y con una aprobación propia.",
+        "Esperado: se rechazan; una aprobación de otra persona se acepta una sola vez y mientras no venza.",
+        "Parte simulada: aprobaciones sintéticas con identificador y reloj fijo; queda manual: el proceso real de aprobación y la identidad real de quien aprueba."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Lectura del evento original",
+      "preparacion": "Leer un evento original con el rol de análisis y con otro rol",
+      "criterio": "El rol de análisis lo lee (200); el otro rol recibe una denegación (403, permiso_denegado) sin el contenido",
+      "evidencia": "Registro del colector",
+      "modo": "parcial",
+      "parametros": [
+        "Acceso restringido al evento original"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer un evento original de laboratorio con un rol sin permiso.",
+        "Esperado: se deniega.",
+        "Parte simulada: los roles en memoria; queda manual: los permisos reales del almacenamiento."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Entrada borrada o reescrita",
+      "preparacion": "Intentar borrar y modificar una entrada del registro de la ingesta, y anexar una nota",
+      "criterio": "Borrar o modificar se rechaza (403, permiso_denegado) y la entrada queda igual; anexar se acepta (200)",
+      "evidencia": "Registro del SIEM",
+      "modo": "parcial",
+      "parametros": [
+        "Registro de solo anexar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar modificar una entrada del registro de laboratorio.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el registro en memoria; queda manual: la protección real del almacenamiento."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Evento de ingesta incompleto",
+      "preparacion": "Provocar una aceptación y una cuarentena, y leer el registro",
+      "criterio": "Cada entrada lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, fuente e identificador del evento; sin valores del evento",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de ingesta"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer el evento de una aceptación y el de una cuarentena.",
+        "Esperado: los ocho campos y sin valores.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real y su integridad."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Rechazo con detalle de más",
+      "preparacion": "Provocar un rechazo y comparar la respuesta con la entrada del registro",
+      "criterio": "La respuesta trae solo la decisión, el código de motivo y la correlación; el campo y el valor que fallaron no aparecen",
+      "evidencia": "Respuesta y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo y leer la respuesta.",
+        "Esperado: decisión y código de motivo.",
+        "Parte simulada: la respuesta del simulador; queda manual: los mensajes de error reales del colector."
       ]
     }
   ]

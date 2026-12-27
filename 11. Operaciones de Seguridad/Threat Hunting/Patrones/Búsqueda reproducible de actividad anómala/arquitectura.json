@@ -23,7 +23,7 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Analista de hunting<br/>cobertura, calidad, ventana"
+          "nombre": "🛡 Analista de hunting<br/>cobertura, calidad, ventana"
         },
         {
           "id": "CON",
@@ -33,6 +33,22 @@
         {
           "id": "BAS",
           "nombre": "📊 Línea base de actividad normal",
+          "forma": "datos"
+        },
+        {
+          "id": "REV",
+          "nombre": "🔎 Revisor independiente<br/>reproduce la consulta"
+        }
+      ]
+    },
+    {
+      "id": "SIE",
+      "nombre": "Plataforma de datos de seguridad",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "SIM",
+          "nombre": "🗂 SIEM de solo lectura<br/>eventos de las fuentes",
           "forma": "datos"
         }
       ]
@@ -44,17 +60,24 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Registro de hallazgos<br/>resultado con limitaciones",
+          "nombre": "⚙ Registro de hallazgos<br/>resultado con limitaciones",
           "forma": "datos"
         },
         {
           "id": "DET",
-          "nombre": "🛡️ Propuesta de detección",
+          "nombre": "🛡 Propuesta de detección",
           "forma": "doc"
-        },
+        }
+      ]
+    },
+    {
+      "id": "REG",
+      "nombre": "Registro",
+      "tipo": "observabilidad",
+      "nodos": [
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -71,7 +94,8 @@
       "campos": "fuentes, cobertura",
       "validacion": "Se declara la cobertura",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Lectura de metadatos del catálogo (qué fuentes existen y su cobertura); no lleva eventos, identidad ni secretos y no cambia nada. Riesgo residual: un catálogo desactualizado, que se trata en F02 con el resultado no concluyente (V03)."
     },
     {
       "id": "F01",
@@ -83,6 +107,7 @@
       "campos": "hunt_id, hypothesis, window, source",
       "clasificacion": "🔒 interno",
       "validacion": "El analista verifica cobertura, calidad, ventana y autorización, y documenta la consulta.",
+      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -101,9 +126,58 @@
             "Alcance de datos autorizado"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Las búsquedas del mismo tema usan ventanas distintas y no se pueden comparar",
+          "mitigacion": "Ventana de tiempo explícita",
+          "parametros": [
+            "Ventana de tiempo explícita"
+          ],
+          "caso": "V06"
         }
-      ],
-      "confidencial": false
+      ]
+    },
+    {
+      "id": "F09",
+      "de": "B",
+      "a": "SIM",
+      "etiqueta": "ejecutar la consulta",
+      "vista": "bus",
+      "interfaz": "Consulta con la cuenta de búsqueda",
+      "campos": "hunt_id, query_version, source, window, cost_estimate_s",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "El SIEM aplica los permisos de la cuenta de búsqueda y el tope de ventana y de tiempo antes de ejecutar.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "La cuenta de búsqueda escribe o borra datos del SIEM",
+          "mitigacion": "Consultas de solo lectura",
+          "parametros": [
+            "Consultas de solo lectura"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "La cuenta de búsqueda lee un conjunto que no corresponde a la hipótesis",
+          "mitigacion": "Alcance de datos autorizado",
+          "parametros": [
+            "Alcance de datos autorizado"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Una consulta sin tope agota el SIEM",
+          "mitigacion": "Tope de ventana y de tiempo de consulta",
+          "parametros": [
+            "Tope de ventana y de tiempo de consulta"
+          ],
+          "caso": "V13"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -112,10 +186,11 @@
       "etiqueta": "versionar la consulta",
       "vista": "bus",
       "interfaz": "Control de versión",
-      "campos": "consulta, parámetros",
+      "campos": "consulta, parámetros, versión, huella",
       "validacion": "La búsqueda se puede repetir",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Registro de la consulta en el control de versiones del equipo; no cruza el límite de confianza ni lleva secretos ni datos de eventos. Riesgo residual: que la versión citada no sea la ejecutada, que se trata en F02 con la huella (V05)."
     },
     {
       "id": "F07",
@@ -124,10 +199,11 @@
       "etiqueta": "comparar con lo normal",
       "vista": "bus",
       "interfaz": "Comparación",
-      "campos": "métricas",
+      "campos": "métricas, versión de la línea base, días de datos",
       "validacion": "Una anomalía exige contexto",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Cálculo interno sobre métricas agregadas del SIEM; no cruza el límite de confianza, no toca identidad ni secretos y no cambia datos. Riesgo residual: una línea base mal formada, que se acota con un mínimo de días y con una versión (V07)."
     },
     {
       "id": "F02",
@@ -136,9 +212,10 @@
       "etiqueta": "resultado con limitación",
       "vista": "hal",
       "interfaz": "Resultado con limitación",
-      "campos": "hunt_id, query_version, matches, coverage, evidence_ref",
+      "campos": "hunt_id, query_version, query_hash, matches, coverage, evidence_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El revisor reproduce la consulta sobre el mismo conjunto; no confunde falta de eventos con ausencia de actividad.",
+      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
@@ -152,14 +229,54 @@
         {
           "categoria": "R",
           "amenaza": "La búsqueda no se puede reproducir",
-          "mitigacion": "Consulta versionada y conjunto fijado",
+          "mitigacion": "Consulta versionada con huella y conjunto fijado",
           "parametros": [
-            "Consultas de solo lectura"
+            "Consulta versionada con huella"
           ],
-          "caso": "V01"
+          "caso": "V05"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Una anomalía se declara con una línea base que no alcanza",
+          "mitigacion": "Línea base de 14 días mínimos y versionada",
+          "parametros": [
+            "Línea base con período y versión"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El hallazgo copia valores sensibles de los eventos",
+          "mitigacion": "Solo referencias a la evidencia; sin valores",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
         }
-      ],
-      "confidencial": false
+      ]
+    },
+    {
+      "id": "F10",
+      "de": "REV",
+      "a": "C",
+      "etiqueta": "revisión independiente",
+      "vista": "hal",
+      "interfaz": "Reproducción de la consulta",
+      "campos": "hunt_id, query_version, reviewer_ref, reproduced",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "El registro compara al revisor con el autor y la huella reproducida con la original.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "El autor revisa su propia búsqueda y un error pasa sin control",
+          "mitigacion": "Revisor distinto del autor",
+          "parametros": [
+            "Revisor independiente"
+          ],
+          "caso": "V08"
+        }
+      ]
     },
     {
       "id": "F08",
@@ -168,10 +285,21 @@
       "etiqueta": "convertir en detección",
       "vista": "hal",
       "interfaz": "Propuesta",
-      "campos": "regla, evidencia",
+      "campos": "regla, evidencia, falsos positivos, estado",
       "validacion": "Solo con evidencia reproducible",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una regla sin evidencia reproducible ni falsos positivos conocidos pasa a la detección permanente",
+          "mitigacion": "Propuesta solo con revisión reproducida y falsos positivos declarados",
+          "parametros": [
+            "Detección solo con evidencia reproducible"
+          ],
+          "caso": "V09"
+        }
+      ]
     },
     {
       "id": "F03",
@@ -183,18 +311,18 @@
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V10"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F04",
@@ -204,18 +332,19 @@
       "vista": "hal",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política, hunt_id, query_version, coverage",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "amenaza": "No se puede demostrar qué búsqueda se hizo, con qué consulta y con qué cobertura",
+          "mitigacion": "Evento correlacionado con la consulta y la cobertura",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de búsqueda"
           ],
-          "caso": "V04"
+          "caso": "V11"
         },
         {
           "categoria": "I",
@@ -225,9 +354,17 @@
             "Datos excluidos del registro"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se modifica o borra un hallazgo o un evento ya registrado",
+          "mitigacion": "Registro de solo anexar",
+          "parametros": [
+            "Registro de hallazgos de solo anexar"
+          ],
+          "caso": "V12"
         }
-      ],
-      "confidencial": false
+      ]
     }
   ],
   "vistas": [
@@ -239,12 +376,12 @@
     {
       "id": "bus",
       "titulo": "2. Se ejecuta la búsqueda versionada",
-      "texto": "La consulta queda versionada y se compara con la línea base."
+      "texto": "La consulta queda versionada, se ejecuta en el SIEM con tope y se compara con la línea base."
     },
     {
       "id": "hal",
       "titulo": "3. Los hallazgos se registran",
-      "texto": "Cada hallazgo, también el negativo, queda registrado; lo útil pasa a detección permanente."
+      "texto": "Cada hallazgo, también el negativo, queda registrado y revisado por otra persona; lo útil pasa a detección permanente."
     }
   ]
 }
