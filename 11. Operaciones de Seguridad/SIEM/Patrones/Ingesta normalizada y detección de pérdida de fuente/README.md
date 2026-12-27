@@ -49,7 +49,7 @@ flowchart LR
   A["👤 Agente de logs<br/>envía eventos"]
  end
  subgraph COL["Colector y normalizador<br/>&nbsp;"]
-  B["🛡 Colector y normalizador<br/>origen, esquema, reloj"]
+  B["🛡️ Colector y normalizador<br/>origen, esquema, reloj"]
  end
  A -->|"F01 · evento enviado"| B
  B -->|"F03 · resultado"| A
@@ -74,13 +74,13 @@ Convierte al esquema común; lo que no cumple se aísla.
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
 flowchart LR
  subgraph COL["Colector y normalizador<br/>&nbsp;"]
-  B["🛡 Colector y normalizador<br/>origen, esquema, reloj"]
+  B["🛡️ Colector y normalizador<br/>origen, esquema, reloj"]
   ESQ[/"📐 Esquema común<br/>campos normalizados"/]
   CUA[("🚧 Cuarentena de eventos inválidos")]
   RAW[("🧾 Evento original conservado<br/>acceso restringido")]
  end
  subgraph SIE["Motor SIEM<br/>&nbsp;"]
-  C[("⚙ Motor SIEM<br/>cobertura y latencia")]
+  C[("⚙️ Motor SIEM<br/>cobertura y latencia")]
  end
  B -->|"F05 · normalizar al esquema"| ESQ
  B -->|"F09 · evento inválido a cuarentena"| CUA
@@ -111,12 +111,12 @@ Si una fuente deja de enviar su latido, se alerta; el silencio no se confunde co
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
 flowchart LR
  subgraph COL["Colector y normalizador<br/>&nbsp;"]
-  B["🛡 Colector y normalizador<br/>origen, esquema, reloj"]
+  B["🛡️ Colector y normalizador<br/>origen, esquema, reloj"]
   LAT{{"💓 Latido por fuente"}}
  end
  subgraph SIE["Motor SIEM<br/>&nbsp;"]
   SIL{{"🔕 Alerta de fuente silenciosa"}}
-  L[("🗄 Registro protegido")]
+  L[("🗄️ Registro protegido")]
  end
  subgraph OPE["Operación de fuentes<br/>&nbsp;"]
   SOC(["🧑‍💻 SOC<br/>recibe la alerta"])
@@ -181,14 +181,14 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 sequenceDiagram
  autonumber
  participant n_A as 👤 Agente de logs<br/>envía eventos
- participant n_B as 🛡 Colector y normalizador<br/>origen, esquema, reloj
+ participant n_B as 🛡️ Colector y normalizador<br/>origen, esquema, reloj
  participant n_ESQ as 📐 Esquema común<br/>campos normalizados
  participant n_LAT as 💓 Latido por fuente
  participant n_CUA as 🚧 Cuarentena de eventos inválidos
  participant n_RAW as 🧾 Evento original conservado<br/>acceso restringido
- participant n_C as ⚙ Motor SIEM<br/>cobertura y latencia
+ participant n_C as ⚙️ Motor SIEM<br/>cobertura y latencia
  participant n_SIL as 🔕 Alerta de fuente silenciosa
- participant n_L as 🗄 Registro protegido
+ participant n_L as 🗄️ Registro protegido
  participant n_INV as 📋 Inventario de fuentes esperadas<br/>propietario e intervalo
  actor n_SOC as 🧑‍💻 SOC<br/>recibe la alerta
  rect rgb(224,242,254)
