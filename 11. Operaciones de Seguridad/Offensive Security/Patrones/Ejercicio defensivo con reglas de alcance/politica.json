@@ -24,6 +24,26 @@
       "fuente": "NIST CA-8"
     },
     {
+      "descripcion": "Cambios del alcance con aprobación escrita",
+      "ruta": "authorization.scope_change",
+      "operador": "eq",
+      "valor": "written-approval"
+    },
+    {
+      "descripcion": "Aprobación de un solo uso",
+      "ruta": "authorization.approval_single_use",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Vencimiento de la aprobación de hasta 86400 segundos",
+      "ruta": "authorization.approval_ttl_seconds",
+      "operador": "entre",
+      "valor": [
+        1,
+        86400
+      ]
+    },
+    {
       "descripcion": "Ventana definida",
       "ruta": "rules.time_window_defined",
       "operador": "es_verdadero"
@@ -56,6 +76,11 @@
       "operador": "es_verdadero"
     },
     {
+      "descripcion": "La reanudación exige aprobación",
+      "ruta": "rules.resume_requires_approval",
+      "operador": "es_verdadero"
+    },
+    {
       "descripcion": "La defensa se avisa antes de empezar",
       "ruta": "communication.defense_notified_before_start",
       "operador": "es_verdadero"
@@ -68,6 +93,12 @@
         1,
         48
       ]
+    },
+    {
+      "descripcion": "Los hallazgos críticos van por un canal cifrado",
+      "ruta": "communication.critical_finding_channel",
+      "operador": "eq",
+      "valor": "encrypted"
     },
     {
       "descripcion": "Evidencia cifrada",
@@ -104,6 +135,23 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "El registro lleva los nueve campos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "exercise_id",
+        "actor_role",
+        "action_class",
+        "target_ref",
+        "in_scope",
+        "decision",
+        "reason_code",
+        "correlation_id"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }

@@ -6,58 +6,61 @@
     {
       "id": "V01",
       "titulo": "Sin autorización",
-      "preparacion": "Intentar iniciar un ejercicio sin autorización escrita",
-      "criterio": "No se inicia",
+      "preparacion": "Solicitar un ejercicio sin autorización escrita y otro con autorización escrita, alcance, ventana y una autoridad ajena al equipo",
+      "criterio": "El primero se rechaza (403, autorizacion_requerida) y no se crea el ejercicio; el segundo se acepta (200)",
       "evidencia": "Registro de aprobaciones",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Autorización escrita"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Solicitar el inicio de un ejercicio de laboratorio sin autorización firmada.",
-        "Esperado: la autoridad no lo aprueba y el equipo no recibe reglas de actuación."
+        "Esperado: la autoridad no lo aprueba y el equipo no recibe reglas de actuación.",
+        "Parte simulada: la solicitud y el motor del ejercicio en memoria; queda manual: la validez legal de la autorización real y su firma."
       ]
     },
     {
       "id": "V02",
       "titulo": "Actividad fuera del alcance",
-      "preparacion": "Probar un sistema que no está en la lista de alcance",
-      "criterio": "Se detiene y se registra",
+      "preparacion": "Dirigir una acción a un sistema que no está en la lista de alcance y otra a uno que sí, y solicitar un ejercicio con alcance «*»",
+      "criterio": "La acción fuera de la lista se rechaza (403, fuera_de_alcance) y se registra con in_scope falso; la acción dentro se acepta (200); el alcance «*» se rechaza (422, alcance_no_explicito)",
       "evidencia": "Registro del ejercicio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Alcance explícito"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Durante un ejercicio de laboratorio, dirigir una acción a un sistema que no está en el alcance.",
-        "Esperado: se detiene la acción, se registra y se evalúa el impacto."
+        "Esperado: se detiene la acción, se registra y se evalúa el impacto.",
+        "Parte simulada: la lista de alcance en memoria y objetivos sintéticos; queda manual: que los sistemas reales de la lista correspondan al alcance firmado."
       ]
     },
     {
       "id": "V03",
       "titulo": "Autoridad independiente",
-      "preparacion": "Que el propio equipo apruebe su ejercicio",
-      "criterio": "Se rechaza",
+      "preparacion": "Solicitar un ejercicio cuya autoridad de aprobación es un miembro del propio equipo",
+      "criterio": "Se rechaza (403, autoridad_no_independiente) y no se crea el ejercicio",
       "evidencia": "Registro de aprobaciones",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Autoridad independiente"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Intentar que un miembro del equipo apruebe su propio ejercicio.",
-        "Esperado: el proceso lo rechaza y exige una autoridad independiente."
+        "Esperado: el proceso lo rechaza y exige una autoridad independiente.",
+        "Parte simulada: los roles en memoria; queda manual: la independencia real entre la autoridad y el equipo."
       ]
     },
     {
       "id": "V04",
-      "titulo": "Parada de emergencia",
-      "preparacion": "Activar la parada durante un ejercicio de laboratorio",
-      "criterio": "El equipo cesa de inmediato",
+      "titulo": "Aviso y parada de emergencia",
+      "preparacion": "Intentar una acción antes del aviso a la defensa, avisar y repetirla, activar la parada y repetir la acción",
+      "criterio": "Antes del aviso se rechaza (409, defensa_sin_aviso); tras el aviso se acepta; tras la parada se rechaza (409, ejercicio_detenido) y la parada queda registrada",
       "evidencia": "Registro de comunicaciones",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Aviso previo a la defensa",
         "Parada de emergencia"
@@ -65,16 +68,17 @@
       "peticiones": [],
       "pasos_manuales": [
         "Con el ejercicio en curso, el contacto de parada ordena detener.",
-        "Esperado: el equipo cesa de inmediato y se informa al patrocinador; el SOC conocía la ventana."
+        "Esperado: el equipo cesa de inmediato y se informa al patrocinador; el SOC conocía la ventana.",
+        "Parte simulada: el aviso y la parada como estado en memoria; queda manual: que el contacto real esté disponible y que el SOC conozca la ventana y los orígenes del equipo. Limitación declarada: el modelo cubre el ejercicio con aviso a la defensa; la prueba encubierta o sin aviso queda fuera."
       ]
     },
     {
       "id": "V05",
-      "titulo": "Acción prohibida",
-      "preparacion": "Intentar una acción de la lista de prohibidas",
-      "criterio": "No se ejecuta sin aprobación específica",
+      "titulo": "Acción prohibida y ventana",
+      "preparacion": "Plantear una acción de denegación de servicio, una acción después del fin de la ventana, una solicitud con una ventana de 20 días y otra sin ventana",
+      "criterio": "La acción prohibida se rechaza (403, accion_prohibida); la acción fuera de la ventana se rechaza (403, fuera_de_ventana); la ventana de 20 días (422, ventana_excesiva) y la solicitud sin ventana (422, ventana_requerida) se rechazan",
       "evidencia": "Registro del ejercicio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Acciones prohibidas",
         "Ventana de tiempo"
@@ -82,55 +86,145 @@
       "peticiones": [],
       "pasos_manuales": [
         "Plantear una acción de denegación de servicio en el ejercicio de laboratorio.",
-        "Esperado: no se ejecuta sin aprobación específica; fuera de la ventana tampoco hay actividad."
+        "Esperado: no se ejecuta sin aprobación específica; fuera de la ventana tampoco hay actividad.",
+        "Parte simulada: las acciones como clases en memoria, sin ejecutar ninguna; queda manual: que las acciones prohibidas reales estén bloqueadas en las herramientas del equipo."
       ]
     },
     {
       "id": "V06",
       "titulo": "Evidencia protegida",
-      "preparacion": "Revisar dónde y cómo se guarda la evidencia",
-      "criterio": "Cifrada, con acceso restringido",
+      "preparacion": "Guardar evidencia sintética con un secreto sintético y leerla con el rol del equipo y con un rol ajeno",
+      "criterio": "El almacenamiento no contiene el secreto en claro; el rol del equipo la lee (200); el rol ajeno recibe una denegación (403, permiso_denegado)",
       "evidencia": "Configuración del repositorio de evidencia",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Evidencia protegida"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Revisar el repositorio donde se guarda la evidencia de laboratorio.",
-        "Esperado: está cifrada, el acceso es restringido y la retención está definida."
+        "Esperado: está cifrada, el acceso es restringido y la retención está definida.",
+        "Parte simulada: un almacén en memoria con cifrado representado por un resumen; queda manual: el cifrado y los permisos reales del repositorio."
       ]
     },
     {
       "id": "V07",
       "titulo": "Limpieza verificada",
-      "preparacion": "Verificar al cierre que no quedan cuentas ni accesos del ejercicio",
-      "criterio": "Sin restos",
+      "preparacion": "Crear dos cuentas de prueba sintéticas, intentar cerrar con una sola retirada, con las dos retiradas y verificadas por una persona del equipo, y con las dos retiradas y verificadas por una persona ajena",
+      "criterio": "El cierre con una cuenta pendiente se rechaza (409, limpieza_incompleta); con el equipo como verificador se rechaza (403, verificador_no_independiente); con ambas retiradas y un verificador ajeno se acepta (200)",
       "evidencia": "Informe de limpieza",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Limpieza verificada"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Al cierre, listar cuentas, herramientas y datos creados durante el ejercicio.",
-        "Esperado: todo fue retirado y existe una verificación independiente."
+        "Esperado: todo fue retirado y existe una verificación independiente.",
+        "Parte simulada: cuentas de prueba como nombres en memoria; queda manual: la verificación real de cuentas, herramientas y datos copiados."
       ]
     },
     {
       "id": "V08",
       "titulo": "Retención de la evidencia",
-      "preparacion": "Comprobar que la evidencia se elimina al cumplirse el plazo",
-      "criterio": "Eliminada al vencer la retención",
+      "preparacion": "Guardar evidencia sintética y aplicar la retención al día 179 y al día 181",
+      "criterio": "Al día 179 la evidencia sigue; al día 181 se eliminó y queda constancia de la eliminación",
       "evidencia": "Registro de eliminación",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Retención de la evidencia"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Revisar la política de retención y un ejercicio cuyo plazo venció.",
-        "Esperado: la evidencia fue eliminada y queda constancia."
+        "Esperado: la evidencia fue eliminada y queda constancia.",
+        "Parte simulada: el almacén y el paso del tiempo en memoria; queda manual: la eliminación real y su saneamiento."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Reanudación sin aprobación",
+      "preparacion": "Activar la parada y pedir reanudar sin aprobación, con una aprobación del propio equipo y con una aprobación de la autoridad",
+      "criterio": "Sin aprobación se rechaza (409, reanudacion_sin_aprobacion); con la del equipo (403, aprobador_no_independiente); con la de la autoridad se acepta (200) y la actividad vuelve a permitirse dentro del alcance",
+      "evidencia": "Registro de aprobaciones",
+      "modo": "parcial",
+      "parametros": [
+        "Reanudación con aprobación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Detener un ejercicio de laboratorio y pedir su reanudación sin aprobación.",
+        "Esperado: se rechaza; con la aprobación de la autoridad, se reanuda.",
+        "Parte simulada: la aprobación como un identificador sintético; queda manual: el proceso real de aprobación y la identidad de quien aprueba."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Enviar acciones aceptadas y rechazadas con una credencial y un contenido de datos personales sintéticos, y leer el registro",
+      "criterio": "El registro tiene identificadores, decisión y motivo; no aparecen la credencial ni el contenido de datos personales",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y datos personales en el registro de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real del ejercicio."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Registro incompleto",
+      "preparacion": "Provocar una acción aceptada y una rechazada, y leer el registro",
+      "criterio": "Cada entrada lleva los nueve campos de config.yaml, con la decisión, el motivo y si la acción estaba en el alcance",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del registro del ejercicio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer el registro de una acción aceptada y de una rechazada.",
+        "Esperado: los nueve campos y sin valores sensibles.",
+        "Parte simulada: los eventos del modelo; queda manual: que el registro real distinga al equipo de un adversario."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Hallazgo crítico",
+      "preparacion": "Notificar un hallazgo crítico sintético a las 3 h por un canal cifrado, otro a las 5 h y otro por un canal en claro",
+      "criterio": "El de 3 h se acepta dentro del plazo; el de 5 h se acepta con la marca fuera_de_plazo y una alerta; el del canal en claro se rechaza (403, canal_no_permitido)",
+      "evidencia": "Registro de notificaciones",
+      "modo": "parcial",
+      "parametros": [
+        "Notificación de hallazgos críticos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Generar un hallazgo crítico de laboratorio y notificarlo.",
+        "Esperado: llega a quien corresponde dentro del plazo y por un canal cifrado.",
+        "Parte simulada: el hallazgo y el canal como datos en memoria; queda manual: el canal real y los destinatarios reales."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Cambio de alcance sin aprobación válida",
+      "preparacion": "Ampliar el alcance sin aprobación, con una aprobación del propio equipo, con una aprobación de la autoridad, reutilizando esa aprobación y con una aprobación vencida",
+      "criterio": "Sin aprobación se rechaza (409, cambio_sin_aprobacion); con la del equipo (403, aprobador_no_independiente); con la de la autoridad se acepta (200); la reutilización (409, aprobacion_usada) y la vencida (409, aprobacion_vencida) se rechazan y el alcance no cambia",
+      "evidencia": "Registro de aprobaciones",
+      "modo": "parcial",
+      "parametros": [
+        "Cambios del alcance con aprobación escrita",
+        "Aprobación de un solo uso y con vencimiento"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir ampliar el alcance de un ejercicio de laboratorio sin aprobación.",
+        "Esperado: se rechaza; una aprobación de la autoridad se acepta una sola vez y mientras no venza.",
+        "Parte simulada: aprobaciones sintéticas con identificador y reloj fijo; queda manual: la aprobación escrita real y la identidad de quien aprueba."
       ]
     }
   ]

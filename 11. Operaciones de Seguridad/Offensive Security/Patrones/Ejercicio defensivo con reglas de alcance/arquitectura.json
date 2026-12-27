@@ -7,13 +7,18 @@
       "nodos": [
         {
           "id": "P",
-          "nombre": "🧑‍💼 Patrocinador",
+          "nombre": "🧑💼 Patrocinador",
           "forma": "actor"
         },
         {
           "id": "A",
           "nombre": "✅ Autoridad de aprobación",
           "forma": "decision"
+        },
+        {
+          "id": "ROE",
+          "nombre": "📜 Reglas de enfrentamiento firmadas<br/>alcance, ventana y prohibiciones",
+          "forma": "doc"
         }
       ]
     },
@@ -24,7 +29,7 @@
       "nodos": [
         {
           "id": "E",
-          "nombre": "🧑‍💻 Equipo del ejercicio<br/>reglas de actuación"
+          "nombre": "🧑💻 Equipo del ejercicio<br/>reglas de actuación"
         }
       ]
     },
@@ -35,7 +40,12 @@
       "nodos": [
         {
           "id": "D",
-          "nombre": "🛡️ SOC y contactos de parada",
+          "nombre": "🛡 SOC y contactos de parada",
+          "forma": "actor"
+        },
+        {
+          "id": "CON",
+          "nombre": "📞 Contacto de parada<br/>disponible en la ventana",
           "forma": "actor"
         }
       ]
@@ -58,7 +68,7 @@
       "nodos": [
         {
           "id": "L",
-          "nombre": "🗄️ Registro y evidencia",
+          "nombre": "🗄 Registro y evidencia",
           "forma": "datos"
         }
       ]
@@ -74,6 +84,7 @@
       "interfaz": "Solicitud",
       "campos": "objetivo, alcance, ventana",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "Sin alcance escrito no hay ejercicio",
       "stride": [
         {
@@ -85,8 +96,7 @@
           ],
           "caso": "V01"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F02",
@@ -97,6 +107,7 @@
       "interfaz": "Autorización",
       "campos": "reglas, límites",
       "clasificacion": "🔒 interno",
+      "confidencial": true,
       "validacion": "Se firma antes de actuar",
       "stride": [
         {
@@ -117,8 +128,39 @@
           ],
           "caso": "V03"
         }
-      ],
-      "confidencial": true
+      ]
+    },
+    {
+      "id": "F07",
+      "de": "A",
+      "a": "ROE",
+      "etiqueta": "firma y cambios de las reglas",
+      "vista": "aut",
+      "interfaz": "Reglas firmadas",
+      "campos": "alcance, ventana, aprobación, versión",
+      "clasificacion": "🔒 interno",
+      "confidencial": true,
+      "validacion": "Un cambio posterior a la firma exige una aprobación escrita de la autoridad, de un solo uso y vigente.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se amplía el alcance firmado sin aprobación",
+          "mitigacion": "Exigir una aprobación escrita de la autoridad para cambiar el alcance",
+          "parametros": [
+            "Cambios del alcance con aprobación escrita"
+          ],
+          "caso": "V13"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una aprobación usada o vencida se reutiliza para otro cambio",
+          "mitigacion": "La aprobación sirve una vez y vence",
+          "parametros": [
+            "Aprobación de un solo uso y con vencimiento"
+          ],
+          "caso": "V13"
+        }
+      ]
     },
     {
       "id": "F03",
@@ -129,6 +171,7 @@
       "interfaz": "Aviso",
       "campos": "ventana, contactos",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "La parada tiene precedencia",
       "stride": [
         {
@@ -141,8 +184,39 @@
           ],
           "caso": "V04"
         }
-      ],
-      "confidencial": false
+      ]
+    },
+    {
+      "id": "F08",
+      "de": "CON",
+      "a": "E",
+      "etiqueta": "parada y reanudación",
+      "vista": "eje",
+      "interfaz": "Orden de parada",
+      "campos": "ejercicio, orden, aprobación de reanudación",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "La parada se aplica de inmediato y la reanudación exige la aprobación de la autoridad.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "El equipo sigue actuando tras la orden de parada",
+          "mitigacion": "La parada tiene precedencia sobre cualquier otra actividad",
+          "parametros": [
+            "Parada de emergencia"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "El equipo reanuda por su cuenta tras una parada",
+          "mitigacion": "Reanudar solo con la aprobación de la autoridad",
+          "parametros": [
+            "Reanudación con aprobación"
+          ],
+          "caso": "V09"
+        }
+      ]
     },
     {
       "id": "F04",
@@ -153,6 +227,7 @@
       "interfaz": "Actividad",
       "campos": "objetivo, acciones",
       "clasificacion": "🔒 sistemas de negocio",
+      "confidencial": true,
       "validacion": "Fuera de alcance, se detiene",
       "stride": [
         {
@@ -164,9 +239,49 @@
             "Ventana de tiempo"
           ],
           "caso": "V05"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una acción se dirige a un sistema fuera de la lista",
+          "mitigacion": "Verificar el objetivo contra el alcance antes de actuar y denegar lo que no figura",
+          "parametros": [
+            "Alcance explícito"
+          ],
+          "caso": "V02"
         }
-      ],
-      "confidencial": true
+      ]
+    },
+    {
+      "id": "F09",
+      "de": "E",
+      "a": "P",
+      "etiqueta": "hallazgo crítico",
+      "vista": "cie",
+      "interfaz": "Notificación",
+      "campos": "hallazgo, gravedad, plazo",
+      "clasificacion": "🔒 evidencia sensible",
+      "confidencial": true,
+      "validacion": "Se notifica en el plazo acordado y por un canal cifrado, sin esperar al informe.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "El detalle de un hallazgo crítico viaja por un canal que lo expone",
+          "mitigacion": "Notificar solo por un canal cifrado",
+          "parametros": [
+            "Notificación de hallazgos críticos"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "El hallazgo crítico llega tarde a quien debe actuar",
+          "mitigacion": "Plazo de notificación con alerta si se supera",
+          "parametros": [
+            "Notificación de hallazgos críticos"
+          ],
+          "caso": "V12"
+        }
+      ]
     },
     {
       "id": "F05",
@@ -178,6 +293,7 @@
       "interfaz": "Registro",
       "campos": "acciones, resultados",
       "clasificacion": "🔒 evidencia sensible",
+      "confidencial": true,
       "validacion": "Evidencia con hash",
       "stride": [
         {
@@ -189,9 +305,50 @@
             "Limpieza verificada"
           ],
           "caso": "V06"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "La evidencia se conserva más allá de lo necesario",
+          "mitigacion": "Eliminar la evidencia al vencer la retención y dejar constancia",
+          "parametros": [
+            "Retención de la evidencia"
+          ],
+          "caso": "V08"
         }
-      ],
-      "confidencial": true
+      ]
+    },
+    {
+      "id": "F10",
+      "de": "A",
+      "a": "L",
+      "etiqueta": "aprobaciones y decisiones registradas",
+      "vista": "cie",
+      "tipo": "telemetria",
+      "interfaz": "Registro de decisiones",
+      "campos": "timestamp, exercise_id, actor_role, action_class, target_ref, in_scope, decision, reason_code, correlation_id",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "El registro lleva los nueve campos y no lleva credenciales ni contenido de datos personales.",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se distingue lo que hizo el equipo de lo que haría un adversario ni qué se autorizó",
+          "mitigacion": "Un registro con los nueve campos de cada acción y de cada decisión",
+          "parametros": [
+            "Campos del registro del ejercicio"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o contenido de datos personales",
+          "mitigacion": "Excluir credenciales y datos personales del registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V10"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -202,6 +359,7 @@
       "interfaz": "Informe",
       "campos": "hallazgos, lecciones",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "Sin datos sensibles innecesarios",
       "stride": [
         {
@@ -213,8 +371,7 @@
           ],
           "caso": "V07"
         }
-      ],
-      "confidencial": false
+      ]
     }
   ],
   "vistas": [

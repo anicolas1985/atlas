@@ -4,22 +4,30 @@
       "nombre": "Autorización y alcance",
       "artefactos": [
         {
-          "nombre": "Autorización y reglas de actuación",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "Sin autorización",
+          "nombre": "Autorización escrita",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "Actividad fuera del alcance",
+          "nombre": "Alcance explícito",
           "enlace": "Validacion.md#v02"
         },
         {
           "nombre": "Autoridad independiente",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Cambios del alcance con aprobación escrita",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Aprobación de un solo uso y con vencimiento",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
@@ -27,18 +35,34 @@
       "nombre": "Reglas y comunicación",
       "artefactos": [
         {
-          "nombre": "Reglas, aviso y parada",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
+          "nombre": "Ventana de tiempo",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Acciones prohibidas",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Aviso previo a la defensa",
+          "enlace": "Validacion.md#v04"
+        },
+        {
           "nombre": "Parada de emergencia",
           "enlace": "Validacion.md#v04"
         },
         {
-          "nombre": "Acción prohibida",
-          "enlace": "Validacion.md#v05"
+          "nombre": "Reanudación con aprobación",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Notificación de hallazgos críticos",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
@@ -46,7 +70,7 @@
       "nombre": "Evidencia y cierre",
       "artefactos": [
         {
-          "nombre": "Evidencia y limpieza",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
@@ -56,8 +80,31 @@
           "enlace": "Validacion.md#v06"
         },
         {
+          "nombre": "Retención de la evidencia",
+          "enlace": "Validacion.md#v08"
+        },
+        {
           "nombre": "Limpieza verificada",
           "enlace": "Validacion.md#v07"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro del ejercicio",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Campos del registro del ejercicio",
+          "enlace": "Validacion.md#v11"
         }
       ]
     }
@@ -70,12 +117,17 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-115",
-          "clausula": "planificación y autorización (sección sin contrastar)",
+          "clausula": "§6.5: el plan de evaluación responde quién está autorizado para evaluar y qué sistemas y redes están autorizados; si la organización no controla parte de la red, el dueño de esa red normalmente también debe consentir por escrito, y al firmar el plan todas las partes reconocen y aprueban la evaluación (contrastada con el texto del documento, leído el 2026-12-27)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-2: elaborar un plan de evaluación de controles que describa su alcance y asegurar que lo revise y apruebe el responsable de autorizar o su delegado antes de evaluar (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
+      "revision": "revisada",
       "prueba": "V01",
       "recomendado": "ningún ejercicio sin una autorización escrita y firmada; su validez legal la revisa el responsable competente",
       "riesgo_laxo": "Pruebas sin respaldo con consecuencias legales y operativas.",
@@ -85,13 +137,24 @@
       "nombre": "Alcance explícito",
       "valor": "lista de sistemas",
       "componente": "Autorización y alcance",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§6.5: el plan debe identificar los sistemas autorizados, por ejemplo por direcciones IP o rangos, y listar los sistemas que no están autorizados, como mínimo por dirección IP y preferiblemente por nombre (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        },
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§6.5: el plan de evaluación responde quién está autorizado para evaluar y qué sistemas y redes están autorizados; si la organización no controla parte de la red, el dueño de esa red normalmente también debe consentir por escrito, y al firmar el plan todas las partes reconocen y aprueban la evaluación (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "alcance como lista de sistemas; lo que no figura está fuera",
+      "recomendado": "alcance como lista de sistemas, con los excluidos nombrados; lo que no figura está fuera",
       "riesgo_laxo": "Se toca un sistema que no se debía.",
-      "riesgo_estricto": "Un alcance demasiado estrecho limita el valor del ejercicio."
+      "riesgo_estricto": "Un alcance demasiado estrecho limita el valor del ejercicio. SP 800-115 no dice que todo lo no listado deba denegarse: esa regla por defecto es del patrón."
     },
     {
       "nombre": "Autoridad independiente",
@@ -100,72 +163,147 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-8 Penetration Testing (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "clausula": "CA-2: elaborar un plan de evaluación de controles que describa su alcance y asegurar que lo revise y apruebe el responsable de autorizar o su delegado antes de evaluar (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-8 (guía): todas las partes acuerdan las reglas de enfrentamiento antes de comenzar los escenarios de prueba de penetración; la guía añade que los riesgos guían el nivel de independencia del personal que prueba (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V03",
       "recomendado": "quien aprueba no pertenece al equipo que ejecuta",
       "riesgo_laxo": "El equipo se autoriza a sí mismo.",
-      "riesgo_estricto": "Más coordinación para aprobar."
+      "riesgo_estricto": "Más coordinación para aprobar. CA-8 trata de la independencia de quienes prueban y CA-2 de que apruebe el responsable de autorizar; ninguna dice que el aprobador sea ajeno al equipo."
     },
     {
       "nombre": "Ventana de tiempo",
       "valor": "máximo 14 días",
       "componente": "Reglas y comunicación",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§7.1: la coordinación ayuda a que la evaluación no ocurra durante actualizaciones u otros momentos en que cambia la seguridad del sistema, por ejemplo en ventanas de mantenimiento o de baja utilización (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        },
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§6.5: el plan de evaluación responde quién está autorizado para evaluar y qué sistemas y redes están autorizados; si la organización no controla parte de la red, el dueño de esa red normalmente también debe consentir por escrito, y al firmar el plan todas las partes reconocen y aprueban la evaluación (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        }
+      ],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V05",
-      "recomendado": "ventana definida y acotada; el máximo es criterio de ingeniería (hipótesis)",
+      "recomendado": "ventana definida y acotada; fuera de ella no hay actividad; el máximo es criterio de ingeniería (hipótesis)",
       "riesgo_laxo": "Actividad sin fin que se confunde con un ataque real.",
-      "riesgo_estricto": "Una ventana corta puede impedir pruebas profundas."
+      "riesgo_estricto": "Una ventana corta puede impedir pruebas profundas. Los 14 días son del laboratorio; SP 800-115 no fija un máximo."
     },
     {
       "nombre": "Acciones prohibidas",
       "valor": "denegación de servicio y exfiltración más allá de la prueba",
       "componente": "Reglas y comunicación",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§6.5: el plan debe indicar de forma explícita las actividades prohibidas, de modo que no quede margen de interpretación (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        },
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§2.3: cuando una prueba interactúa con un sistema puede haber paradas inesperadas y condiciones de denegación de servicio; excluir las pruebas que se sabe que las causan puede reducir esos impactos (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        },
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§6.3: si es probable que una técnica cause una denegación de servicio, probablemente debería usarse contra un sistema que no sea de producción (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        }
+      ],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V05",
       "recomendado": "lista explícita de acciones no permitidas sin aprobación específica",
       "riesgo_laxo": "Una prueba agresiva interrumpe el negocio o saca datos reales.",
-      "riesgo_estricto": "Limita la profundidad de algunas pruebas."
+      "riesgo_estricto": "Limita la profundidad de algunas pruebas. La lista concreta (denegación de servicio, ingeniería social sin aprobación, exfiltración más allá de la prueba) es del patrón."
     },
     {
       "nombre": "Aviso previo a la defensa",
       "valor": "antes del inicio",
       "componente": "Reglas y comunicación",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§7.1: la coordinación ayuda a que la evaluación no ocurra durante actualizaciones u otros momentos en que cambia la seguridad del sistema, por ejemplo en ventanas de mantenimiento o de baja utilización (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        },
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§6.5: el plan debe identificar las direcciones IP desde las que se evalúa, para que los administradores distingan los ataques de prueba de los ataques maliciosos reales, y debe definir cómo se tratará la actividad de prueba detectada cuando la prueba es encubierta o no anunciada (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        },
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§2.4.2: la prueba encubierta se hace sin conocimiento del personal de TI, pero con el pleno conocimiento y permiso de la alta dirección, y algunas organizaciones designan a un tercero de confianza que evita que se inicien medidas de respuesta sin verificar el origen de la actividad (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        }
+      ],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V04",
-      "recomendado": "la defensa conoce la ventana y los orígenes esperados; el nivel de detalle depende del objetivo",
+      "recomendado": "la defensa conoce la ventana y los orígenes esperados del equipo; el nivel de detalle depende del objetivo",
       "riesgo_laxo": "El SOC reacciona como ante un incidente real.",
-      "riesgo_estricto": "Avisar de más reduce el valor de medir la detección (ejercicios ciegos requieren un contacto único informado)."
+      "riesgo_estricto": "Avisar de más reduce el valor de medir la detección: en una prueba encubierta solo la dirección y un contacto de confianza conocen la ventana (SP 800-115 §2.4.2). El modelo cubre el ejercicio con aviso."
     },
     {
       "nombre": "Parada de emergencia",
       "valor": "habilitada",
       "componente": "Reglas y comunicación",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§7.2: si se detecta un incidente durante la evaluación, se recomienda que los evaluadores dejen de evaluar los sistemas implicados mientras la organización responde (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        },
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§6.5: el plan de evaluación responde quién está autorizado para evaluar y qué sistemas y redes están autorizados; si la organización no controla parte de la red, el dueño de esa red normalmente también debe consentir por escrito, y al firmar el plan todas las partes reconocen y aprueban la evaluación (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        }
+      ],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V04",
-      "recomendado": "una persona de contacto disponible durante la ventana puede detener el ejercicio",
+      "recomendado": "una persona de contacto disponible durante la ventana puede detener el ejercicio y la parada tiene precedencia sobre cualquier otra actividad",
       "riesgo_laxo": "No hay forma de detener una actividad que causa daño.",
-      "riesgo_estricto": "Una parada ágil puede interrumpir pruebas por falsas alarmas."
+      "riesgo_estricto": "Una parada ágil puede interrumpir pruebas por falsas alarmas. SP 800-115 recomienda dejar de evaluar los sistemas implicados ante un incidente; una parada general a cargo de un contacto es del patrón."
     },
     {
       "nombre": "Evidencia protegida",
       "valor": "cifrada y con acceso restringido",
       "componente": "Evidencia y cierre",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§7.4.2: los datos sensibles de la evaluación se almacenan aislados física o lógicamente de los recursos de la red diaria, con acceso limitado a quienes lo necesitan y cifrados; si la retención no está definida por la organización, se especifica en el plan o en las reglas de enfrentamiento (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        },
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§7.4.3: las reglas de enfrentamiento deben tratar los requisitos y el proceso para transmitir información sensible del sistema por una red; entre los métodos seguros está cifrar los archivos o los canales de comunicación (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-8 (guía): la prueba de penetración puede exponer a quienes la realizan información protegida por leyes o reglamentos, y las reglas de enfrentamiento, los contratos u otros mecanismos pueden comunicar cómo protegerla (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V06",
       "recomendado": "cifrar, restringir el acceso y definir la retención; el plazo lo fija el requisito aplicable (criterio a resolver)",
       "riesgo_laxo": "La evidencia con datos reales se filtra.",
@@ -175,25 +313,189 @@
       "nombre": "Retención de la evidencia",
       "valor": "180 días",
       "componente": "Evidencia y cierre",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§7.4.2: los datos sensibles de la evaluación se almacenan aislados física o lógicamente de los recursos de la red diaria, con acceso limitado a quienes lo necesitan y cifrados; si la retención no está definida por la organización, se especifica en el plan o en las reglas de enfrentamiento (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-11: retener los registros de auditoría el tiempo definido para apoyar investigaciones posteriores de incidentes (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V08",
-      "recomendado": "plazo definido por el responsable según el requisito aplicable (hipótesis)",
+      "recomendado": "plazo definido por el responsable según el requisito aplicable; al vencer se elimina y queda constancia (hipótesis)",
       "riesgo_laxo": "Se pierde la evidencia antes de la revisión.",
-      "riesgo_estricto": "Mayor exposición de datos sensibles."
+      "riesgo_estricto": "Mayor exposición de datos sensibles. Los 180 días son del laboratorio; ninguna fuente fija un plazo."
     },
     {
       "nombre": "Limpieza verificada",
       "valor": "obligatoria",
       "componente": "Evidencia y cierre",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§6.4.2: si se instalan herramientas en un sistema del cliente, el equipo debe asegurarse de retirarlas, junto con los archivos que generen, al terminar la prueba (contrastada con el texto del documento, leído el 2026-12-27; apoyo parcial: trata de herramientas y archivos, no de cuentas de prueba)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        },
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§7.4.4: cuando los datos de la evaluación ya no se necesitan, los sistemas, documentos y medios se sanean; si una organización prohíbe a los evaluadores externos acceder a los datos tras el informe final, una persona calificada de la organización evaluada debe verificar el saneamiento (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        }
+      ],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V07",
-      "recomendado": "cuentas de prueba, herramientas y datos copiados se retiran y se verifica",
+      "recomendado": "cuentas de prueba, herramientas y datos copiados se retiran y una persona ajena al equipo lo verifica",
       "riesgo_laxo": "Quedan accesos y datos del ejercicio abiertos.",
-      "riesgo_estricto": "Costo de verificar al cierre."
+      "riesgo_estricto": "Costo de verificar al cierre. Las fuentes tratan de herramientas, archivos y datos; retirar las cuentas de prueba y la verificación por una persona ajena al equipo son del patrón."
+    },
+    {
+      "nombre": "Reanudación con aprobación",
+      "valor": "aprobación de la autoridad",
+      "componente": "Reglas y comunicación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§7.1: ante un incidente se recomienda que las actividades cesen hasta que se atienda y se dé a los evaluadores la aprobación para reanudar según el plan o las reglas de enfrentamiento (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        },
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§7.2: el plan o las reglas de enfrentamiento se siguen salvo que se obtenga un permiso específico para desviarse, normalmente por escrito, del firmante original o de quien esté al mando (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "tras una parada, el equipo no reanuda hasta que la autoridad, no el equipo, lo apruebe",
+      "riesgo_laxo": "El equipo reanuda por su cuenta una actividad que se detuvo por un motivo real.",
+      "riesgo_estricto": "Retrasa la reanudación tras una falsa alarma. SP 800-115 pide la aprobación para reanudar, pero no dice quién debe darla."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y datos personales",
+      "componente": "Registro del ejercicio",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§7.4.1: el registro de actividades de los evaluadores da una pista de auditoría y permite distinguir sus acciones de las de adversarios reales, e incluye como mínimo fecha y hora, nombre del evaluador, identificador del sistema de evaluación y del sistema objetivo, herramienta, comando y comentarios (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-8 (guía): la prueba de penetración puede exponer a quienes la realizan información protegida por leyes o reglamentos, y las reglas de enfrentamiento, los contratos u otros mecanismos pueden comunicar cómo protegerla (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales ni contenido de datos personales",
+      "riesgo_laxo": "El registro del ejercicio se convierte en otra fuente de secretos y de datos personales.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia protegida. Ninguna fuente enumera esa exclusión."
+    },
+    {
+      "nombre": "Campos del registro del ejercicio",
+      "valor": "nueve campos",
+      "componente": "Registro del ejercicio",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-2: identificar los tipos de eventos que el sistema puede registrar, especificar los que se registran y justificar que bastan para investigaciones posteriores de incidentes (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría con el contenido definido en AU-3 para los tipos de evento definidos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§7.4.1: el registro de actividades de los evaluadores da una pista de auditoría y permite distinguir sus acciones de las de adversarios reales, e incluye como mínimo fecha y hora, nombre del evaluador, identificador del sistema de evaluación y del sistema objetivo, herramienta, comando y comentarios (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "cada acción y cada decisión deja un registro con hora, ejercicio, rol, clase de acción, objetivo, si está en el alcance, decisión, motivo y correlación",
+      "riesgo_laxo": "No se distinguen las acciones del equipo de las de un adversario real ni se reconstruye qué se autorizó.",
+      "riesgo_estricto": "Más campos exigen cuidado para no registrar valores sensibles. SP 800-115 lista campos mínimos del registro del evaluador; los nueve campos son criterio del patrón."
+    },
+    {
+      "nombre": "Notificación de hallazgos críticos",
+      "valor": "4 h por canal cifrado",
+      "componente": "Reglas y comunicación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§7.1: el CIO, el CISO y el ISSO deben ser informados de las vulnerabilidades críticas de alto impacto tan pronto como se descubren (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        },
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§7.4.3: las reglas de enfrentamiento deben tratar los requisitos y el proceso para transmitir información sensible del sistema por una red; entre los métodos seguros está cifrar los archivos o los canales de comunicación (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "un hallazgo crítico se comunica en el plazo acordado a quien corresponde y por un canal cifrado, sin esperar al informe",
+      "riesgo_laxo": "La organización conoce tarde una vulnerabilidad grave, o el hallazgo viaja por un canal que lo expone.",
+      "riesgo_estricto": "Un plazo muy corto interrumpe al equipo por hallazgos que no son críticos. Las 4 h son del laboratorio; SP 800-115 dice «tan pronto como se descubren»."
+    },
+    {
+      "nombre": "Cambios del alcance con aprobación escrita",
+      "valor": "aprobación escrita del firmante",
+      "componente": "Autorización y alcance",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§7.2: el plan o las reglas de enfrentamiento se siguen salvo que se obtenga un permiso específico para desviarse, normalmente por escrito, del firmante original o de quien esté al mando (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        },
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "§6.5: el plan de evaluación responde quién está autorizado para evaluar y qué sistemas y redes están autorizados; si la organización no controla parte de la red, el dueño de esa red normalmente también debe consentir por escrito, y al firmar el plan todas las partes reconocen y aprueban la evaluación (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "ampliar o cambiar el alcance firmado exige una aprobación escrita de la autoridad que lo firmó, no del equipo",
+      "riesgo_laxo": "El equipo amplía el alcance durante el ejercicio y actúa sobre sistemas que nadie autorizó.",
+      "riesgo_estricto": "Retrasa ajustes legítimos durante el ejercicio."
+    },
+    {
+      "nombre": "Aprobación de un solo uso y con vencimiento",
+      "valor": "un uso y 3600 s (laboratorio)",
+      "componente": "Autorización y alcance",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "cada aprobación sirve para un solo cambio o una sola reanudación y vence; una aprobación usada o vencida se rechaza",
+      "riesgo_laxo": "Una aprobación antigua se reutiliza para un cambio que nadie aprobó.",
+      "riesgo_estricto": "Un vencimiento corto obliga a repetir la aprobación si el cambio se retrasa. Ninguna fuente leída fija que una aprobación sirva una vez ni su vencimiento."
     }
   ]
 }
