@@ -4,22 +4,38 @@
       "nombre": "Cola de triage",
       "artefactos": [
         {
-          "nombre": "Prioridades y plazos",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "Alerta sin dueño",
+          "nombre": "Alerta sin dueño no permitida",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "Prioridad con contexto",
+          "nombre": "Enriquecimiento previo al triage",
           "enlace": "Validacion.md#v02"
         },
         {
-          "nombre": "Plazo por prioridad",
+          "nombre": "Plazos por prioridad",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Alerta validada como dato no confiable",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Bajar la prioridad con justificación y aprobación",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Aprobación de un solo uso y con vencimiento",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Agrupación de alertas repetidas",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
@@ -27,18 +43,30 @@
       "nombre": "Escalamiento",
       "artefactos": [
         {
-          "nombre": "Guardia y escalamiento",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "Escalamiento por plazo",
+          "nombre": "Escalamiento automático",
           "enlace": "Validacion.md#v04"
         },
         {
-          "nombre": "Responsable nombrado",
+          "nombre": "Responsable nombrado y guardia",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Notificación a la dirección en P1",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Criterios de declaración de incidente",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Escalamiento idempotente por alerta y nivel",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -46,18 +74,22 @@
       "nombre": "Registro de casos",
       "artefactos": [
         {
-          "nombre": "Cierre y campos",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "Cierre con motivo",
+          "nombre": "Motivo de cierre obligatorio",
           "enlace": "Validacion.md#v06"
         },
         {
-          "nombre": "Registro sin datos sensibles",
+          "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Campos del registro de casos",
+          "enlace": "Validacion.md#v14"
         }
       ]
     }
@@ -67,25 +99,42 @@
       "nombre": "Alerta sin dueño no permitida",
       "valor": "toda alerta con dueño",
       "componente": "Cola de triage",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "DE.AE-06 (R1 y R3): generar alertas y entregarlas al personal y a las herramientas de ciberseguridad y respuesta, como el SOC; considerar crear y asignar tickets automáticamente en el sistema de tickets cuando ocurran ciertos tipos de alertas (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-5: rastrear y documentar los incidentes, con el estado de cada uno y la información necesaria para el análisis (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V01",
       "recomendado": "toda alerta entra a la cola y tiene un responsable asignado",
       "riesgo_laxo": "Alertas que nadie atiende.",
-      "riesgo_estricto": "Asignar a todo exige capacidad; puede requerir agrupar alertas repetitivas."
+      "riesgo_estricto": "Asignar a todo exige capacidad; puede requerir agrupar alertas repetitivas. DE.AE-06 menciona crear y asignar tickets de forma automática; que no haya alertas sin dueño es criterio del patrón."
     },
     {
       "nombre": "Enriquecimiento previo al triage",
       "valor": "obligatorio",
       "componente": "Cola de triage",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "DE.AE-07 (R1): integrar información de contexto actualizada, como los inventarios de activos, en el análisis de eventos adversos (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V02",
-      "recomendado": "enriquecer con criticidad del activo y rol del usuario antes de priorizar; si falta, se marca",
+      "recomendado": "enriquecer con criticidad del activo y rol del usuario antes de priorizar; si falta, se marca y la prioridad sube un nivel",
       "riesgo_laxo": "Se priorizan alertas sin contexto.",
-      "riesgo_estricto": "Depende de inventarios y directorios actualizados."
+      "riesgo_estricto": "Depende de inventarios y directorios actualizados. DE.AE-07 pide integrar contexto, no qué prioridad dar si falta."
     },
     {
       "nombre": "Plazos por prioridad",
@@ -94,28 +143,44 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-61 Rev.3",
-          "clausula": "priorización y plazos (sin contrastar la sección)",
+          "clausula": "RS.MA-03 (R2): priorizar la rapidez de la respuesta de cada incidente según su alcance, su impacto probable, su carácter urgente y la disponibilidad de recursos (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MA (R1, R2 y N2): por la limitación de recursos los incidentes no deben atenderse por orden de llegada; el triage, la priorización y la escalación deben basarse en un conjunto de factores de evaluación de riesgo, como la criticidad del activo, el impacto funcional y el impacto en los datos (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MA-02 (R1): hacer una revisión preliminar de un nuevo informe de incidente para verificar que ocurrió un incidente y estimar su gravedad y el nivel de urgencia de la respuesta (contrastada con el texto del documento, leído el 2026-12-27)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
+      "revision": "hipotesis",
       "prueba": "V03",
-      "recomendado": "un plazo de atención por nivel; los valores son hipótesis de laboratorio y deben alinearse con el riesgo y los acuerdos de servicio",
+      "recomendado": "un plazo de atención por nivel y una prioridad por impacto y confianza; los valores son hipótesis de laboratorio y deben alinearse con el riesgo y los acuerdos de servicio",
       "riesgo_laxo": "Alertas críticas esperan demasiado.",
-      "riesgo_estricto": "Plazos agresivos sin capacidad se incumplen y pierden credibilidad."
+      "riesgo_estricto": "Plazos agresivos sin capacidad se incumplen y pierden credibilidad. SP 800-61r3 pide priorizar la rapidez, no fija plazos; los factores que enumera no incluyen la confianza de la alerta."
     },
     {
       "nombre": "Escalamiento automático",
       "valor": "al vencer el plazo",
       "componente": "Escalamiento",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MA-04 (N1 y R1): escalar suele significar aumentar recursos o plazos y elevar suele significar involucrar a un nivel superior de la dirección; se debe rastrear y validar el estado de todos los incidentes en curso para detectar los que necesitan más recursos o un cambio de estrategia (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V04",
       "recomendado": "escalar de forma automática a la siguiente persona al vencer el plazo",
       "riesgo_laxo": "Un plazo vencido pasa desapercibido.",
-      "riesgo_estricto": "Escalamientos excesivos si los plazos están mal calibrados."
+      "riesgo_estricto": "Escalamientos excesivos si los plazos están mal calibrados. RS.MA-04 describe la escalación pero no que sea automática al vencer un plazo."
     },
     {
       "nombre": "Responsable nombrado y guardia",
@@ -124,52 +189,234 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IR-4 Incident Handling (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "clausula": "IR-4: implementar una capacidad de manejo de incidentes con preparación, detección y análisis, contención, erradicación y recuperación, y asegurar que el rigor, el alcance y los resultados sean comparables y predecibles (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MA-01 (C1): considerar designar un responsable del incidente para cada incidente (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V05",
       "recomendado": "cada escalamiento nombra a una persona y existe una guardia efectiva fuera de horario",
       "riesgo_laxo": "Nadie actúa fuera de horario.",
-      "riesgo_estricto": "Costo de la guardia y fatiga del equipo."
+      "riesgo_estricto": "Costo de la guardia y fatiga del equipo. IR-4 pide una capacidad de manejo de incidentes y RS.MA-01 sugiere designar un responsable; ninguna trata de guardias fuera de horario."
     },
     {
       "nombre": "Motivo de cierre obligatorio",
       "valor": "requerido",
       "componente": "Registro de casos",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4: incorporar las lecciones aprendidas de las actividades de manejo de incidentes en los procedimientos, la capacitación y las pruebas de respuesta, e implementar los cambios resultantes (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "DE.AE-08 (R1): aplicar los criterios de incidente a las características conocidas y supuestas de la actividad analizada y considerar los falsos positivos conocidos para decidir si se declara un incidente (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V06",
       "recomendado": "todo cierre, incluido el falso positivo, lleva su motivo y retroalimenta a detección",
       "riesgo_laxo": "El ruido de la detección nunca mejora.",
-      "riesgo_estricto": "Fricción al cerrar rápido; compensar con motivos predefinidos."
+      "riesgo_estricto": "Fricción al cerrar rápido; compensar con motivos predefinidos. IR-4 pide incorporar las lecciones aprendidas y DE.AE-08 considerar los falsos positivos conocidos; el motivo obligatorio al cerrar es del patrón."
     },
     {
       "nombre": "Notificación a la dirección en P1",
-      "valor": "activa",
+      "valor": "activa, 30 min por el canal acordado",
       "componente": "Escalamiento",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.CO-02 (R1 y R2): al analizar y priorizar un incidente, coordinar con las personas adecuadas dentro y fuera de la organización y seguir procedimientos que incluyan qué se informa a quién y cuándo (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MA-04 (N1 y R1): escalar suele significar aumentar recursos o plazos y elevar suele significar involucrar a un nivel superior de la dirección; se debe rastrear y validar el estado de todos los incidentes en curso para detectar los que necesitan más recursos o un cambio de estrategia (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-6: exigir que el personal informe los incidentes sospechosos a la capacidad de respuesta de la organización dentro de un plazo definido, e informar la información del incidente a las autoridades definidas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V08",
-      "recomendado": "los P1 se comunican a la dirección con el canal acordado",
-      "riesgo_laxo": "La dirección se entera tarde de un incidente grave.",
-      "riesgo_estricto": "Demasiados avisos desgastan el canal."
+      "recomendado": "los P1 se comunican a la dirección con el canal acordado y dentro del plazo, sin el contenido sensible del caso",
+      "riesgo_laxo": "La dirección se entera tarde de un incidente grave, o por un canal que expone el caso.",
+      "riesgo_estricto": "Demasiados avisos desgastan el canal. Los 30 min son del laboratorio; SP 800-61r3 pide seguir procedimientos de qué se informa a quién y cuándo, sin fijar plazos."
     },
     {
       "nombre": "Datos excluidos del registro",
       "valor": "credenciales y carga completa",
       "componente": "Registro de casos",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.AN-06 (R1 y N2): proteger la confidencialidad y la integridad de los registros de la respuesta, con acceso solo del personal autorizado, porque pueden contener información sensible, como vulnerabilidades explotadas y datos de usuarios (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V07",
-      "recomendado": "referenciar la evidencia, no copiarla; nunca credenciales ni datos personales completos",
+      "recomendado": "referenciar la evidencia, no copiarla; nunca credenciales ni datos personales completos; el traspaso a respuesta lleva la referencia y no la carga",
       "riesgo_laxo": "El registro se vuelve otra copia de datos sensibles.",
-      "riesgo_estricto": "Menos detalle en el caso: se compensa con referencias a la evidencia."
+      "riesgo_estricto": "Menos detalle en el caso: se compensa con referencias a la evidencia. RS.AN-06 pide proteger los registros porque son sensibles; que no contengan credenciales ni la carga completa es criterio del patrón."
+    },
+    {
+      "nombre": "Alerta validada como dato no confiable",
+      "valor": "solo fuentes registradas y campos requeridos",
+      "componente": "Cola de triage",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-10: comprobar la validez de las entradas, incluidos su sintaxis y su semántica, valores aceptables, longitud y rango (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MA-02 (R1): hacer una revisión preliminar de un nuevo informe de incidente para verificar que ocurrió un incidente y estimar su gravedad y el nivel de urgencia de la respuesta (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "la cola acepta alertas solo de fuentes registradas y con los campos requeridos; el texto de la alerta es un dato y nunca cambia su prioridad ni su dueño",
+      "riesgo_laxo": "Una alerta falsa entra a la cola o su texto altera cómo se trata.",
+      "riesgo_estricto": "Rechazar alertas de fuentes aún no registradas puede dejar fuera una detección legítima hasta darla de alta. SI-10 trata de validar entradas; que las alertas sean datos no confiables y las fuentes estén registradas es criterio del patrón."
+    },
+    {
+      "nombre": "Criterios de declaración de incidente",
+      "valor": "criterios definidos y decisión registrada",
+      "componente": "Escalamiento",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "DE.AE-08 (R1): aplicar los criterios de incidente a las características conocidas y supuestas de la actividad analizada y considerar los falsos positivos conocidos para decidir si se declara un incidente (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MA-02 (R1): hacer una revisión preliminar de un nuevo informe de incidente para verificar que ocurrió un incidente y estimar su gravedad y el nivel de urgencia de la respuesta (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "un incidente se declara solo cuando la alerta cumple un criterio definido, y la decisión queda registrada con el criterio aplicado",
+      "riesgo_laxo": "Se declaran incidentes sin criterio o no se declaran los que lo cumplen, y no se sabe por qué.",
+      "riesgo_estricto": "Criterios muy rígidos dejan fuera casos que un analista reconocería. DE.AE-08 pide aplicar criterios definidos; no dice cómo registrar la decisión."
+    },
+    {
+      "nombre": "Escalamiento idempotente por alerta y nivel",
+      "valor": "una página por alerta y nivel",
+      "componente": "Escalamiento",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "repetir la revisión de plazos no repite el aviso: se avisa una vez por alerta y por nivel",
+      "riesgo_laxo": "Cada revisión repite la página y la guardia se satura.",
+      "riesgo_estricto": "Una sola página por nivel puede ocultar que la persona no respondió; el siguiente nivel cubre ese caso. Ninguna fuente leída trata de la idempotencia del escalamiento."
+    },
+    {
+      "nombre": "Bajar la prioridad con justificación y aprobación",
+      "valor": "motivo y aprobación de otra persona",
+      "componente": "Cola de triage",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MA (R1, R2 y N2): por la limitación de recursos los incidentes no deben atenderse por orden de llegada; el triage, la priorización y la escalación deben basarse en un conjunto de factores de evaluación de riesgo, como la criticidad del activo, el impacto funcional y el impacto en los datos (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: dividir funciones entre personas o roles distintos para reducir el riesgo de abuso de privilegios sin colusión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "bajar la prioridad de una alerta exige un motivo y la aprobación de una persona distinta de quien lo pide; subirla no exige aprobación",
+      "riesgo_laxo": "Un P1 se baja para cerrarlo rápido, por error o por abuso, y nadie lo ve.",
+      "riesgo_estricto": "Retrasa el cierre de falsos positivos evidentes. RS.MA pide decidir según factores de riesgo y AC-5 dividir funciones; exigir aprobación para bajar la prioridad es criterio del patrón."
+    },
+    {
+      "nombre": "Aprobación de un solo uso y con vencimiento",
+      "valor": "un uso y 3600 s (laboratorio)",
+      "componente": "Cola de triage",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "cada aprobación sirve para un solo cambio de prioridad y vence; una aprobación usada o vencida se rechaza",
+      "riesgo_laxo": "Una aprobación antigua se reutiliza para bajar otra alerta.",
+      "riesgo_estricto": "Un vencimiento corto obliga a repetir la aprobación si el cambio se retrasa. Ninguna fuente leída fija que una aprobación sirva una vez ni su vencimiento."
+    },
+    {
+      "nombre": "Agrupación de alertas repetidas",
+      "valor": "por regla y activo, ventana de 600 s",
+      "componente": "Cola de triage",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "DE.AE-03 (R2): usar tecnología de correlación de eventos, como un SIEM o un SOAR, para reunir los datos relacionados que capturan varias fuentes (contrastada con el texto del documento, leído el 2026-12-27; apoyo parcial: trata de correlacionar eventos de varias fuentes, no de agrupar alertas repetidas)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "las alertas repetidas de la misma regla sobre el mismo activo dentro de la ventana se agrupan en un caso con su conteo y el mismo dueño",
+      "riesgo_laxo": "Cada repetición abre otro caso y el SOC deja de mirarlos.",
+      "riesgo_estricto": "Agrupar demasiado oculta que el ataque continúa; el conteo del caso lo muestra. Los 600 s son del laboratorio."
+    },
+    {
+      "nombre": "Campos del registro de casos",
+      "valor": "ocho campos",
+      "componente": "Registro de casos",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.AN-06 (N1): los hechos descubiertos y las acciones realizadas durante la respuesta se registran por distintos medios, como un cuaderno, grabaciones o el registro automático de sesiones (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-5: rastrear y documentar los incidentes, con el estado de cada uno y la información necesaria para el análisis (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "cada decisión del triage deja un registro con hora, alerta, prioridad, rol del analista, decisión, motivo, cumplimiento del plazo y correlación",
+      "riesgo_laxo": "No se reconstruye quién decidió qué ni si se cumplió el plazo.",
+      "riesgo_estricto": "Más campos exigen cuidado para no registrar la carga de la alerta. AU-3 no fija ocho campos."
     }
   ]
 }

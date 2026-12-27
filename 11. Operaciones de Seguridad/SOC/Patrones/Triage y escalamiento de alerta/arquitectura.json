@@ -35,7 +35,7 @@
       "nodos": [
         {
           "id": "A",
-          "nombre": "🧑‍💻 Analista",
+          "nombre": "🧑💻 Analista",
           "forma": "actor"
         },
         {
@@ -51,8 +51,37 @@
       "nodos": [
         {
           "id": "L",
-          "nombre": "🗄️ Registro de casos",
+          "nombre": "🗄 Registro de casos",
           "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "GES",
+      "nombre": "Dirección y respuesta",
+      "tipo": "gobierno",
+      "nodos": [
+        {
+          "id": "DIR",
+          "nombre": "🏛 Dirección<br/>recibe los P1",
+          "forma": "actor"
+        },
+        {
+          "id": "IRN",
+          "nombre": "🚒 Respuesta a incidentes<br/>otra capacidad",
+          "forma": "decision"
+        }
+      ]
+    },
+    {
+      "id": "MEJ",
+      "nombre": "Mejora de la detección",
+      "tipo": "gobierno",
+      "nodos": [
+        {
+          "id": "FB",
+          "nombre": "🔁 Retroalimentación a detección<br/>motivos de cierre",
+          "forma": "doc"
         }
       ]
     }
@@ -67,6 +96,7 @@
       "interfaz": "Alerta",
       "campos": "regla, activo, hora",
       "clasificacion": "🔒 dato no confiable",
+      "confidencial": false,
       "validacion": "Es dato no confiable",
       "stride": [
         {
@@ -77,9 +107,35 @@
             "Alerta sin dueño no permitida"
           ],
           "caso": "V01"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Una alerta falsa de una fuente no registrada entra a la cola",
+          "mitigacion": "Aceptar solo alertas de fuentes registradas y con los campos requeridos",
+          "parametros": [
+            "Alerta validada como dato no confiable"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El texto de una alerta pide cambiar su prioridad o su dueño",
+          "mitigacion": "Tratar el texto como un dato: la prioridad y el dueño salen de campos estructurados",
+          "parametros": [
+            "Alerta validada como dato no confiable"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Una avalancha de alertas repetidas satura la cola",
+          "mitigacion": "Agrupar las alertas repetidas por regla y activo dentro de una ventana",
+          "parametros": [
+            "Agrupación de alertas repetidas"
+          ],
+          "caso": "V13"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F02",
@@ -90,6 +146,7 @@
       "interfaz": "Consulta de contexto",
       "campos": "activo, usuario",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "Sin contexto sube la prioridad",
       "stride": [
         {
@@ -101,8 +158,7 @@
           ],
           "caso": "V02"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F03",
@@ -113,6 +169,7 @@
       "interfaz": "Asignación",
       "campos": "caso, prioridad, plazo",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El plazo es obligatorio",
       "stride": [
         {
@@ -124,8 +181,39 @@
           ],
           "caso": "V03"
         }
-      ],
-      "confidencial": false
+      ]
+    },
+    {
+      "id": "F10",
+      "de": "A",
+      "a": "T",
+      "etiqueta": "ajuste de prioridad",
+      "vista": "enr",
+      "interfaz": "Cambio de prioridad",
+      "campos": "caso, prioridad nueva, motivo, aprobación",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "Bajar la prioridad exige motivo y una aprobación de otra persona, de un solo uso y vigente.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se baja la prioridad de un P1 sin motivo ni aprobación",
+          "mitigacion": "Exigir motivo y la aprobación de otra persona para bajar la prioridad",
+          "parametros": [
+            "Bajar la prioridad con justificación y aprobación"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una aprobación usada o vencida se reutiliza para bajar otra alerta",
+          "mitigacion": "La aprobación sirve una vez y vence",
+          "parametros": [
+            "Aprobación de un solo uso y con vencimiento"
+          ],
+          "caso": "V12"
+        }
+      ]
     },
     {
       "id": "F04",
@@ -136,6 +224,7 @@
       "interfaz": "Escalamiento",
       "campos": "caso, evidencia",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "La evidencia acompaña al caso",
       "stride": [
         {
@@ -155,9 +244,81 @@
             "Responsable nombrado y guardia"
           ],
           "caso": "V05"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Cada revisión repite el aviso y la guardia se satura",
+          "mitigacion": "Un aviso por alerta y nivel",
+          "parametros": [
+            "Escalamiento idempotente por alerta y nivel"
+          ],
+          "caso": "V11"
         }
-      ],
-      "confidencial": false
+      ]
+    },
+    {
+      "id": "F07",
+      "de": "X",
+      "a": "DIR",
+      "etiqueta": "notificación de P1",
+      "vista": "esc",
+      "interfaz": "Aviso a la dirección",
+      "campos": "caso, prioridad, resumen",
+      "clasificacion": "🔒 interno",
+      "confidencial": true,
+      "validacion": "El aviso va por el canal acordado, dentro del plazo y sin el contenido sensible del caso.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "El aviso de un P1 llega por un canal no acordado y expone el caso",
+          "mitigacion": "Enviar solo por el canal acordado y sin la carga",
+          "parametros": [
+            "Notificación a la dirección en P1"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "La dirección se entera tarde de un incidente grave",
+          "mitigacion": "Plazo de notificación con alerta si se supera",
+          "parametros": [
+            "Notificación a la dirección en P1"
+          ],
+          "caso": "V08"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "de": "X",
+      "a": "IRN",
+      "etiqueta": "declaración y traspaso del incidente",
+      "vista": "esc",
+      "interfaz": "Traspaso a respuesta",
+      "campos": "caso, criterio, referencia a la evidencia",
+      "clasificacion": "🔒 evidencia sensible",
+      "confidencial": true,
+      "validacion": "Se declara solo con un criterio definido y se traspasa la referencia, no la carga.",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se sabe por qué se declaró o no se declaró un incidente",
+          "mitigacion": "Declarar con un criterio definido y registrar la decisión con ese criterio",
+          "parametros": [
+            "Criterios de declaración de incidente"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El traspaso copia la carga completa y datos sensibles",
+          "mitigacion": "Traspasar la referencia a la evidencia, no la carga",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V07"
+        }
+      ]
     },
     {
       "id": "F05",
@@ -169,6 +330,7 @@
       "interfaz": "Registro",
       "campos": "decisión, responsable",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "Todo escalamiento queda trazado",
       "stride": [
         {
@@ -176,12 +338,20 @@
           "amenaza": "Decisiones sin registro",
           "mitigacion": "Registro de la decisión con responsable",
           "parametros": [
+            "Campos del registro de casos"
+          ],
+          "caso": "V14"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales, la carga completa o datos personales",
+          "mitigacion": "Excluir credenciales, carga completa y datos personales del registro",
+          "parametros": [
             "Datos excluidos del registro"
           ],
           "caso": "V07"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F06",
@@ -193,6 +363,7 @@
       "interfaz": "Registro",
       "campos": "motivo de cierre",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "Sin motivo no se cierra",
       "stride": [
         {
@@ -204,8 +375,20 @@
           ],
           "caso": "V06"
         }
-      ],
-      "confidencial": false
+      ]
+    },
+    {
+      "id": "F09",
+      "de": "L",
+      "a": "FB",
+      "etiqueta": "motivos de cierre a detección",
+      "vista": "esc",
+      "interfaz": "Retroalimentación",
+      "campos": "regla, motivo, conteo",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "Detección recibe la regla y el motivo agregados, sin la carga.",
+      "sin_stride": "Retroalimentación interna con el identificador de la regla, el motivo y un conteo; no lleva identidades, secretos ni cargas y no cambia el estado de ningún caso. Riesgo residual: que detección no actúe sobre la retroalimentación, que es operación de Detection Engineering (otra capacidad) y solo se registra aquí."
     }
   ],
   "vistas": [

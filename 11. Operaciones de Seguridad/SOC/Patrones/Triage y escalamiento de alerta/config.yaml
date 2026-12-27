@@ -13,16 +13,27 @@ triage:
   - confidence
   enrich_before_triage: true
   unassigned_alert_allowed: false
+  alert_validation: registered-sources-only
+  dedup: per-rule-asset-window
+  dedup_window_seconds: 600
+  priority_downgrade: justified-and-approved
+  incident_criteria: defined
 sla:
   p1_minutes: 15
   p2_minutes: 60
   p3_minutes: 480
   p4_minutes: 1440
   auto_escalate_on_breach: true
+  escalation_idempotent: true
 escalation:
   oncall_required: true
   named_owner_required: true
   p1_notify_management: true
+  p1_notify_minutes: 30
+  p1_notify_channel: agreed
+  approver_independent: true
+  approval_single_use: true
+  approval_ttl_seconds: 3600
 closure:
   reason_required: true
   false_positive_feedback_to_detection: true
@@ -35,6 +46,7 @@ audit:
   - decision
   - reason_code
   - sla_met
+  - correlation_id
   exclude:
   - credentials
   - full_payload
