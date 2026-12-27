@@ -12,6 +12,22 @@
         {
           "nombre": "Alcance de prueba autorizado",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Criterios medibles fijados antes del ejercicio",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Medición por un observador independiente",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Radio de impacto acotado",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Entorno del ejercicio acotado",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
@@ -27,6 +43,18 @@
         {
           "nombre": "Condición de parada obligatoria",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Objetivos aprobados como referencia",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Autorización del dueño del servicio",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Acuerdo del proveedor en dependencias externas",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
@@ -42,6 +70,10 @@
         {
           "nombre": "Retest tras la corrección",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Hallazgo con dueño y fecha",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -57,6 +89,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Resultado inalterable tras la medición",
+          "enlace": "Validacion.md#v13"
         }
       ]
     }
@@ -69,12 +105,12 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CP-4: Contingency Plan Testing",
+          "clausula": "CA-8: realizar pruebas de penetración con la frecuencia y sobre los sistemas definidos; la guía dice que todas las partes acuerdan las reglas de participación antes de empezar (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-8: Penetration Testing",
+          "clausula": "CP-4: probar el plan de contingencia con una frecuencia y unas pruebas definidas por la organización, revisar los resultados e iniciar acciones correctivas; la guía menciona listas de verificación, ejercicios de mesa, simulaciones (paralelas o de interrupción total) y ejercicios integrales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -82,26 +118,36 @@
       "revision": "revisada",
       "prueba": "V01",
       "recomendado": "el ejercicio solo toca los sistemas autorizados, en la ventana acordada",
-      "riesgo_laxo": "Un ejercicio provoca una caída real.",
-      "riesgo_estricto": "Un alcance estrecho puede dejar sin probar interacciones."
+      "riesgo_laxo": "Un ejercicio provoca una caída real fuera de lo previsto.",
+      "riesgo_estricto": "Un alcance estrecho puede dejar sin probar interacciones. CA-8 habla de pruebas de penetración y se usa por su idea de reglas de participación acordadas; no trata de ejercicios de recuperación."
     },
     {
       "nombre": "Condición de parada obligatoria",
-      "valor": "requerida",
+      "valor": "requerida; parada si la caída pasa de 15 minutos",
       "componente": "Coordinador de ejercicio",
       "fundamento": [
         {
+          "marco": "Principles of Chaos Engineering",
+          "clausula": "Minimizar el radio de impacto: se admite algún efecto negativo de corta duración, pero las consecuencias de los experimentos deben minimizarse y contenerse (contrastada con el texto de la página, leída el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://principlesofchaos.org/"
+        },
+        {
+          "marco": "NIST SP 800-184",
+          "clausula": "§3.1: es mucho mejor descubrir un problema operativo inesperado durante una prueba que durante un evento real, porque durante la prueba debería haber más recursos disponibles para resolverlo (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/184/final"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CP-4: Contingency Plan Testing",
+          "clausula": "CP-4: probar el plan de contingencia con una frecuencia y unas pruebas definidas por la organización, revisar los resultados e iniciar acciones correctivas; la guía menciona listas de verificación, ejercicios de mesa, simulaciones (paralelas o de interrupción total) y ejercicios integrales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V02",
-      "recomendado": "todo ejercicio define cuándo se detiene para limitar el impacto",
+      "recomendado": "todo ejercicio define cuándo se detiene para limitar el impacto, con un umbral medible y una parada manual",
       "riesgo_laxo": "El ejercicio causa más daño que el beneficio.",
-      "riesgo_estricto": "Paradas muy sensibles cortan el ejercicio antes de aprender."
+      "riesgo_estricto": "Paradas muy sensibles cortan el ejercicio antes de aprender. Ninguna fuente fija el umbral: los 15 minutos son del laboratorio."
     },
     {
       "nombre": "Retest tras la corrección",
@@ -110,21 +156,26 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CP-4: Contingency Plan Testing",
+          "clausula": "CP-4: probar el plan de contingencia con una frecuencia y unas pruebas definidas por la organización, revisar los resultados e iniciar acciones correctivas; la guía menciona listas de verificación, ejercicios de mesa, simulaciones (paralelas o de interrupción total) y ejercicios integrales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-5: Plan of Action and Milestones",
+          "clausula": "CA-5: elaborar un plan de acción e hitos que documente las acciones para corregir las debilidades halladas en las evaluaciones, y actualizarlo con los hallazgos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-34 Rev.1",
+          "clausula": "§3.5: de cada ejercicio se documentan los resultados en un informe posterior y las acciones correctivas de las lecciones aprendidas se capturan para actualizar el plan (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "tras corregir una brecha, se repite la prueba para comprobar la mejora",
+      "recomendado": "tras corregir una brecha, se repite la prueba con el mismo criterio para comprobar la mejora",
       "riesgo_laxo": "Mejoras que nunca se verifican.",
-      "riesgo_estricto": "Repetir consume capacidad y tiempo."
+      "riesgo_estricto": "Repetir consume capacidad y tiempo. Ninguna fuente exige repetir con el mismo criterio; es del patrón."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -133,8 +184,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro contra el acceso, la modificación y el borrado no autorizados, y alertar si se detectan (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.AN-06 (R1 y N2): proteger la confidencialidad y la integridad de los registros de la respuesta y dejar el acceso solo a personal autorizado, porque pueden contener información sensible (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
         }
       ],
       "caracter": "advisory",
@@ -142,7 +203,234 @@
       "prueba": "V04",
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
-      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia. Ninguna fuente enumera las exclusiones."
+    },
+    {
+      "nombre": "Criterios medibles fijados antes del ejercicio",
+      "valor": "definidos y aprobados antes de inyectar la falla",
+      "componente": "Entorno autorizado y observador",
+      "fundamento": [
+        {
+          "marco": "Principles of Chaos Engineering",
+          "clausula": "Los pasos del experimento son definir el estado estable como una salida medible del sistema, formular la hipótesis de que seguirá igual, introducir variables que reflejen eventos reales e intentar refutar la hipótesis; conviene centrarse en la salida medible y no en atributos internos (contrastada con el texto de la página, leída el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://principlesofchaos.org/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-3: probar la eficacia de la capacidad de respuesta a incidentes con las pruebas definidas; la guía menciona listas de verificación, ejercicios de mesa y simulaciones, y usar datos cualitativos y cuantitativos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "el criterio de éxito, la métrica y el umbral se registran antes del ejercicio y no cambian durante él",
+      "riesgo_laxo": "El criterio se ajusta al resultado y cualquier ejercicio parece exitoso.",
+      "riesgo_estricto": "Un criterio rígido no admite aprender algo que no se previó; se corrige con un ejercicio nuevo y no con el mismo. Los principios del caos hablan de estado estable en producción; el requisito de fijarlo antes y por escrito es del patrón."
+    },
+    {
+      "nombre": "Medición por un observador independiente",
+      "valor": "observador distinto del coordinador",
+      "componente": "Entorno autorizado y observador",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-4: probar el plan de contingencia con una frecuencia y unas pruebas definidas por la organización, revisar los resultados e iniciar acciones correctivas; la guía menciona listas de verificación, ejercicios de mesa, simulaciones (paralelas o de interrupción total) y ejercicios integrales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-34 Rev.1",
+          "clausula": "§3.5: de cada ejercicio se documentan los resultados en un informe posterior (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-3: probar la eficacia de la capacidad de respuesta a incidentes con las pruebas definidas; la guía menciona listas de verificación, ejercicios de mesa y simulaciones, y usar datos cualitativos y cuantitativos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "un observador que no es el coordinador mide los tiempos y los datos perdidos; sin su medición no hay resultado",
+      "riesgo_laxo": "El coordinador declara un éxito que nadie midió.",
+      "riesgo_estricto": "Un equipo pequeño no siempre tiene otra persona; se compensa con una medición automática verificable. CP-4 pide revisar los resultados; ninguna fuente pide un observador distinto."
+    },
+    {
+      "nombre": "Objetivos aprobados como referencia",
+      "valor": "los del análisis de impacto, no valores de ejemplo",
+      "componente": "Coordinador de ejercicio",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-2: el plan de contingencia identifica las funciones esenciales, da objetivos de recuperación, prioridades de restauración y métricas, cubre la restauración plena sin deterioro de los controles, se protege de la divulgación y la modificación y se actualiza con las lecciones de las pruebas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-34 Rev.1",
+          "clausula": "§3.2.1: el RTO y el RPO se determinan con el análisis de impacto; el RTO debe ser normalmente menor que el MTD (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "el resultado se compara con los objetivos de recuperación aprobados por el dueño del servicio; sin objetivo aprobado, el ejercicio no pasa ni falla",
+      "riesgo_laxo": "El umbral se inventa o se ajusta al resultado y la comparación no significa nada.",
+      "riesgo_estricto": "Si el servicio no tiene objetivos aprobados, el ejercicio se pospone hasta fijarlos; eso retrasa la prueba. Los objetivos son de Continuidad del Negocio y solo se registra la dependencia."
+    },
+    {
+      "nombre": "Radio de impacto acotado",
+      "valor": "una dependencia por ejercicio",
+      "componente": "Entorno autorizado y observador",
+      "fundamento": [
+        {
+          "marco": "Principles of Chaos Engineering",
+          "clausula": "Minimizar el radio de impacto, y variar eventos del mundo real, priorizados por impacto potencial o por frecuencia estimada (contrastada con el texto de la página, leída el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://principlesofchaos.org/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-4: probar el plan de contingencia con una frecuencia y unas pruebas definidas por la organización, revisar los resultados e iniciar acciones correctivas; la guía menciona listas de verificación, ejercicios de mesa, simulaciones (paralelas o de interrupción total) y ejercicios integrales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "cada ejercicio falla una sola dependencia y el efecto sobre otras queda dentro de lo autorizado",
+      "riesgo_laxo": "Una falla simultánea de varias dependencias no permite saber cuál causó el efecto y amplía el daño.",
+      "riesgo_estricto": "Probar una dependencia por vez deja sin ver fallas combinadas; se programan ejercicios distintos. El límite de una dependencia es del patrón."
+    },
+    {
+      "nombre": "Entorno del ejercicio acotado",
+      "valor": "aislado o ventana autorizada",
+      "componente": "Entorno autorizado y observador",
+      "fundamento": [
+        {
+          "marco": "Principles of Chaos Engineering",
+          "clausula": "Ejecutar experimentos en producción: los sistemas se comportan distinto según el entorno y el tráfico, y los principios prefieren experimentar sobre tráfico de producción (contrastada con el texto de la página, leída el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://principlesofchaos.org/"
+        },
+        {
+          "marco": "NIST SP 800-34 Rev.1",
+          "clausula": "§3.5.3: un ejercicio valida el plan por discusión, ejecución en un entorno operativo simulado u otros medios que no usan el entorno operativo real (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-184",
+          "clausula": "§3.1: se debe usar una combinación de ejercicios y pruebas, aunque las pruebas pueden interrumpir las operaciones; un ejemplo es desconectar un sistema crítico de alta disponibilidad para comprobar que la conmutación ocurre sin problemas (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/184/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "el ejercicio corre en un entorno aislado o en una ventana autorizada con aviso, nunca sobre tráfico real sin autorización",
+      "riesgo_laxo": "Un ejercicio sin ventana afecta a usuarios reales sin aviso.",
+      "riesgo_estricto": "Un entorno aislado no reproduce el tráfico real y puede dar una confianza falsa. Los principios del caos prefieren producción; el patrón parte de un laboratorio y declara la discrepancia."
+    },
+    {
+      "nombre": "Autorización del dueño del servicio",
+      "valor": "requerida y de otra persona",
+      "componente": "Coordinador de ejercicio",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-8: realizar pruebas de penetración con la frecuencia y sobre los sistemas definidos; la guía dice que todas las partes acuerdan las reglas de participación antes de empezar (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: dividir funciones entre personas o roles distintos para reducir el riesgo de abuso de privilegios sin colusión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "el dueño del servicio autoriza el ejercicio, el alcance y la ventana; no lo autoriza quien lo coordina",
+      "riesgo_laxo": "El coordinador lanza un ejercicio que el dueño del servicio no conoce.",
+      "riesgo_estricto": "Una aprobación lenta retrasa los ejercicios y empuja a hacerlos sin avisar. Ninguna fuente nombra quién autoriza un ejercicio de recuperación."
+    },
+    {
+      "nombre": "Hallazgo con dueño y fecha",
+      "valor": "dueño y fecha por hallazgo",
+      "componente": "Backlog de mejoras",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-5: elaborar un plan de acción e hitos que documente las acciones para corregir las debilidades halladas en las evaluaciones, y actualizarlo con los hallazgos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-2: el plan de contingencia identifica las funciones esenciales, da objetivos de recuperación, prioridades de restauración y métricas, cubre la restauración plena sin deterioro de los controles, se protege de la divulgación y la modificación y se actualiza con las lecciones de las pruebas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "ID.IM-02: se identifican mejoras a partir de pruebas y ejercicios de seguridad, incluidos los hechos en coordinación con proveedores y terceros relevantes (contrastada con el texto del documento (CSWP 29, 26 de febrero de 2024), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "cada hallazgo entra al backlog con un dueño y una fecha de nueva prueba",
+      "riesgo_laxo": "El hallazgo queda anotado y nadie lo corrige.",
+      "riesgo_estricto": "Plazos cortos para todo saturan al dueño; se priorizan por impacto. CA-5 y CP-2 piden planes con hitos y lecciones aprendidas; el campo dueño y fecha por hallazgo es del patrón."
+    },
+    {
+      "nombre": "Acuerdo del proveedor en dependencias externas",
+      "valor": "requerido si la dependencia es de un tercero",
+      "componente": "Coordinador de ejercicio",
+      "fundamento": [
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "GV.SC-08: incluir a los proveedores y otros terceros relevantes en la planificación, la respuesta y la recuperación ante incidentes (contrastada con el texto del documento (CSWP 29, 26 de febrero de 2024), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final"
+        },
+        {
+          "marco": "NIST IR 8374r1",
+          "clausula": "GV.SC-08 aplicado al ransomware: la planificación de contingencia se coordina con los proveedores y terceros, y esa planificación incluye pruebas de las actividades previstas (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/ir/8374/r1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-4(1): coordinar las pruebas del plan con los responsables de los planes relacionados, como los de continuidad, recuperación ante desastres y respuesta a incidentes (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "si la dependencia que falla es de un tercero, el ejercicio se coordina con ese proveedor y no se hace sin su acuerdo",
+      "riesgo_laxo": "Un ejercicio provoca una falla en un servicio que otro cliente comparte o rompe un contrato.",
+      "riesgo_estricto": "El acuerdo lleva tiempo y algunos proveedores no lo conceden; se prueba entonces con una simulación sin tocar su servicio. Ninguna fuente dice cómo se acuerda; es del dominio 03."
+    },
+    {
+      "nombre": "Resultado inalterable tras la medición",
+      "valor": "sin cambios después de medir",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro contra el acceso, la modificación y el borrado no autorizados, y alertar si se detectan (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7: emplear herramientas de verificación de integridad para detectar cambios no autorizados en el software, el firmware y la información, y actuar cuando se detecten; la guía incluye sumas de verificación y hashes criptográficos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "el resultado medido queda registrado y solo se corrige con una nueva entrada que cite la anterior",
+      "riesgo_laxo": "Alguien ajusta los tiempos observados para que el ejercicio pase.",
+      "riesgo_estricto": "Impedir correcciones obliga a una entrada nueva ante un error de captura. AU-9 y SI-7 piden proteger y verificar la integridad de la información; aplicarlos al resultado de un ejercicio es del patrón."
     }
   ]
 }

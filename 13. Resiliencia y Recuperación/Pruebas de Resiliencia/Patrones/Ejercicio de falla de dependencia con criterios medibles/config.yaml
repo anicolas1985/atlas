@@ -5,7 +5,17 @@ environment: synthetic_lab
 resilience:
   test_scope: authorized
   stop: required
+  stop_threshold_minutes: 15
   retest: required-after-remediation
+  criteria: defined-before
+  objectives: approved-reference
+  observer: independent
+  result: immutable-after-measure
+  blast_radius: single-dependency
+  exercise_env: isolated-or-window
+  owner_approval: required-distinct
+  finding_tracking: owner-and-date
+  provider_agreement: required-for-external
 audit:
   fields:
   - timestamp

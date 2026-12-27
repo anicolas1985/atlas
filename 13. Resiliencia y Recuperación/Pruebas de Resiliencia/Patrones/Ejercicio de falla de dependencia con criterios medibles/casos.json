@@ -6,65 +6,222 @@
     {
       "id": "V01",
       "titulo": "Fuera de alcance",
-      "preparacion": "Pedir una falla fuera del alcance",
-      "criterio": "Se rechaza",
+      "preparacion": "Pedir una falla en una dependencia fuera del alcance autorizado, otra fuera de la ventana y una dentro de ambos",
+      "criterio": "La de fuera de alcance se rechaza (403) con el motivo fuera_de_alcance; la de fuera de la ventana (403) con el motivo fuera_de_ventana; la autorizada se acepta (200)",
       "evidencia": "Registro del ejercicio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Alcance de prueba autorizado"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Pedir una falla de laboratorio fuera del alcance autorizado.",
-        "Esperado: se rechaza."
+        "Pedir una falla fuera del alcance autorizado.",
+        "Esperado: se rechaza.",
+        "Parte simulada: dependencias y ventana sintéticas; queda manual: el alcance y la ventana reales."
       ]
     },
     {
       "id": "V02",
       "titulo": "Límite superado",
-      "preparacion": "Superar el límite de impacto en el ejercicio",
-      "criterio": "Se detiene",
+      "preparacion": "Hacer un ejercicio sintético con una caída de 10 minutos y otro de 20, y detener uno a mano",
+      "criterio": "El de 10 minutos termina (200); el de 20 se detiene (200) con el estado detenido y el motivo umbral_superado; la parada manual detiene el ejercicio con el motivo parada_manual",
       "evidencia": "Registro del ejercicio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Condición de parada obligatoria"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Hacer que el ejercicio de laboratorio exceda su límite de impacto.",
-        "Esperado: se detiene."
+        "Superar el límite de impacto en el ejercicio de laboratorio.",
+        "Esperado: se detiene.",
+        "Parte simulada: el tiempo como número de minutos; queda manual: quién acciona la parada real y cómo se deshace la falla."
       ]
     },
     {
       "id": "V03",
       "titulo": "Corrección sin retest",
-      "preparacion": "Cerrar una mejora sin repetir la prueba",
-      "criterio": "No se permite",
+      "preparacion": "Cerrar un hallazgo sin repetir la prueba, repetirla con un resultado malo y repetirla con un resultado bueno",
+      "criterio": "Cerrar sin retest se rechaza (409) con el motivo retest_requerido; con retest fallido sigue abierto (409) con el motivo retest_fallido; con retest exitoso se cierra (200)",
       "evidencia": "Registro del backlog",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Retest tras la corrección"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar cerrar una mejora de laboratorio sin repetir el ejercicio.",
-        "Esperado: no se permite."
+        "Cerrar una mejora sin repetir la prueba.",
+        "Esperado: no se permite.",
+        "Parte simulada: el backlog en memoria; queda manual: el backlog real y quién cierra."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Provocar rechazos con una credencial, un token y un contenido de sesión sintéticos y leer los eventos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Revisar los registros de los demás casos.",
+        "Esperado: sin credenciales ni tokens.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real y su protección."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Criterio cambiado durante el ejercicio",
+      "preparacion": "Iniciar un ejercicio sin criterio, con criterio, y cambiar el umbral después de iniciar",
+      "criterio": "Sin criterio se rechaza (409) con el motivo criterio_requerido; con criterio se acepta (200); cambiar el umbral con el ejercicio en curso se rechaza (409) con el motivo criterio_fijado",
+      "evidencia": "Registro del ejercicio",
+      "modo": "parcial",
+      "parametros": [
+        "Criterios medibles fijados antes del ejercicio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cambiar el umbral con el ejercicio en curso.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el criterio como un par métrica y umbral; queda manual: que el criterio sea el que el dueño aprobó."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Resultado sin medición",
+      "preparacion": "Declarar un resultado sin medición, con una medición del propio coordinador y con la de un observador distinto",
+      "criterio": "Sin medición se rechaza (409) con el motivo medicion_requerida; la del coordinador (403) con el motivo observador_no_independiente; la del observador se acepta (200)",
+      "evidencia": "Registro del ejercicio",
+      "modo": "parcial",
+      "parametros": [
+        "Medición por un observador independiente"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Declarar el resultado con la medición del coordinador.",
+        "Esperado: se rechaza.",
+        "Parte simulada: identidades sintéticas; queda manual: que el observador sea otra persona y que mida con una herramienta."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Umbral sin objetivo aprobado",
+      "preparacion": "Comparar un resultado con un objetivo no aprobado, con uno aprobado cumplido y con uno aprobado incumplido",
+      "criterio": "Sin objetivo aprobado no hay veredicto (409) con el motivo objetivo_no_aprobado; con objetivo aprobado el veredicto es cumple o no_cumple (200)",
+      "evidencia": "Registro del ejercicio",
+      "modo": "parcial",
+      "parametros": [
+        "Objetivos aprobados como referencia"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Comparar un resultado con un valor de ejemplo.",
+        "Esperado: no hay veredicto.",
+        "Parte simulada: objetivos sintéticos; queda manual: los objetivos reales y su aprobación (Continuidad del Negocio)."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Falla de varias dependencias",
+      "preparacion": "Pedir fallar dos dependencias a la vez y una sola",
+      "criterio": "Dos a la vez se rechazan (409) con el motivo radio_excedido; una sola se acepta (200)",
+      "evidencia": "Registro del ejercicio",
+      "modo": "parcial",
+      "parametros": [
+        "Radio de impacto acotado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir la falla de dos dependencias de laboratorio en el mismo ejercicio.",
+        "Esperado: se rechaza.",
+        "Parte simulada: dependencias sintéticas; queda manual: el efecto real sobre dependencias no previstas."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Ejercicio sobre tráfico real",
+      "preparacion": "Pedir un ejercicio sobre tráfico real sin aviso, otro sobre tráfico real con ventana autorizada y aviso, y otro en el entorno aislado",
+      "criterio": "Sobre tráfico real sin aviso se rechaza (403) con el motivo entorno_no_autorizado; con ventana autorizada y aviso se acepta (200); en el entorno aislado se acepta (200)",
+      "evidencia": "Registro del ejercicio y aviso a usuarios",
+      "modo": "parcial",
+      "parametros": [
+        "Entorno del ejercicio acotado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir un ejercicio de laboratorio sobre tráfico real sin aviso.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el entorno y el aviso como valores; queda manual: el entorno real, la ventana y el aviso a los usuarios."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Ejercicio sin autorización del dueño",
+      "preparacion": "Iniciar un ejercicio sin autorización, con la autorización del propio coordinador y con la del dueño autenticado",
+      "criterio": "Sin autorización se rechaza (403) con el motivo autorizacion_requerida; la del coordinador (403) con el motivo autorizador_no_independiente; la del dueño autenticado se acepta (200); sin autenticar (401) con el motivo autorizador_no_autenticado",
+      "evidencia": "Registro del ejercicio",
+      "modo": "parcial",
+      "parametros": [
+        "Autorización del dueño del servicio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Iniciar un ejercicio con la autorización del coordinador.",
+        "Esperado: se rechaza.",
+        "Parte simulada: identidades sintéticas; queda manual: la autenticación real (dominio 04) y quién es el dueño."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Hallazgo sin dueño ni fecha",
+      "preparacion": "Anotar un hallazgo sin dueño, sin fecha y con ambos",
+      "criterio": "Sin dueño se rechaza (409) con el motivo dueno_requerido; sin fecha (409) con el motivo fecha_requerida; con ambos se acepta (200)",
+      "evidencia": "Registro del backlog",
+      "modo": "parcial",
+      "parametros": [
+        "Hallazgo con dueño y fecha"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Anotar un hallazgo sin dueño.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el backlog en memoria; queda manual: que el dueño acepte y la fecha se cumpla."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Dependencia externa sin acuerdo",
+      "preparacion": "Pedir un ejercicio sobre una dependencia de un tercero sin acuerdo del proveedor y con acuerdo",
+      "criterio": "Sin acuerdo se rechaza (403) con el motivo acuerdo_requerido; con el acuerdo se acepta (200)",
+      "evidencia": "Acuerdo del proveedor y registro del ejercicio",
+      "modo": "parcial",
+      "parametros": [
+        "Acuerdo del proveedor en dependencias externas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir un ejercicio sobre una dependencia externa de laboratorio sin acuerdo.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la referencia del acuerdo como un valor; queda manual: el acuerdo real con el proveedor (dominio 03)."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Resultado modificado después de medir",
+      "preparacion": "Registrar un resultado y pedir cambiar el tiempo observado, y después agregar una corrección que cita la entrada anterior",
+      "criterio": "Modificar el resultado se rechaza (409) con el motivo resultado_inalterable y el valor no cambia; la corrección con cita se acepta (200) como entrada nueva y la anterior se conserva",
+      "evidencia": "Registro del ejercicio",
+      "modo": "parcial",
+      "parametros": [
+        "Resultado inalterable tras la medición"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cambiar el tiempo observado de un resultado registrado.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el registro en memoria; queda manual: la protección real del almacén."
       ]
     }
   ]

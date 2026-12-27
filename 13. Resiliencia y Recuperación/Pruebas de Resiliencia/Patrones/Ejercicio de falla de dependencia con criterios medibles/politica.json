@@ -1,34 +1,103 @@
 {
   "reglas": [
     {
-      "descripcion": "Alcance de prueba autorizado",
+      "descripcion": "El alcance de prueba es autorizado",
       "ruta": "resilience.test_scope",
       "operador": "eq",
       "valor": "authorized",
-      "fuente": "CP-4"
+      "fuente": "NIST SP 800-53 CA-8"
     },
     {
-      "descripcion": "Condición de parada obligatoria",
+      "descripcion": "La condición de parada es obligatoria",
       "ruta": "resilience.stop",
       "operador": "eq",
       "valor": "required",
-      "fuente": "CP-4"
+      "fuente": "Principles of Chaos Engineering"
     },
     {
-      "descripcion": "Retest tras la corrección",
+      "descripcion": "La parada automática ocurre a los 15 minutos o menos",
+      "ruta": "resilience.stop_threshold_minutes",
+      "operador": "le",
+      "valor": 15
+    },
+    {
+      "descripcion": "Hay retest tras la corrección",
       "ruta": "resilience.retest",
       "operador": "eq",
       "valor": "required-after-remediation",
-      "fuente": "CP-4"
+      "fuente": "NIST SP 800-53 CP-4"
     },
     {
-      "descripcion": "El registro excluye credenciales y tokens",
+      "descripcion": "Los criterios se definen antes del ejercicio",
+      "ruta": "resilience.criteria",
+      "operador": "eq",
+      "valor": "defined-before",
+      "fuente": "Principles of Chaos Engineering"
+    },
+    {
+      "descripcion": "Los objetivos aprobados son la referencia",
+      "ruta": "resilience.objectives",
+      "operador": "eq",
+      "valor": "approved-reference",
+      "fuente": "NIST SP 800-53 CP-2"
+    },
+    {
+      "descripcion": "El observador es independiente",
+      "ruta": "resilience.observer",
+      "operador": "eq",
+      "valor": "independent"
+    },
+    {
+      "descripcion": "El resultado no cambia tras la medición",
+      "ruta": "resilience.result",
+      "operador": "eq",
+      "valor": "immutable-after-measure",
+      "fuente": "NIST SP 800-53 AU-9"
+    },
+    {
+      "descripcion": "Una dependencia por ejercicio",
+      "ruta": "resilience.blast_radius",
+      "operador": "eq",
+      "valor": "single-dependency",
+      "fuente": "Principles of Chaos Engineering"
+    },
+    {
+      "descripcion": "El entorno es aislado o con ventana autorizada",
+      "ruta": "resilience.exercise_env",
+      "operador": "eq",
+      "valor": "isolated-or-window"
+    },
+    {
+      "descripcion": "El dueño autoriza y es distinto del coordinador",
+      "ruta": "resilience.owner_approval",
+      "operador": "eq",
+      "valor": "required-distinct",
+      "fuente": "NIST SP 800-53 AC-5"
+    },
+    {
+      "descripcion": "Cada hallazgo lleva dueño y fecha",
+      "ruta": "resilience.finding_tracking",
+      "operador": "eq",
+      "valor": "owner-and-date",
+      "fuente": "NIST SP 800-53 CA-5"
+    },
+    {
+      "descripcion": "El acuerdo del proveedor es obligatorio en dependencias externas",
+      "ruta": "resilience.provider_agreement",
+      "operador": "eq",
+      "valor": "required-for-external",
+      "fuente": "NIST CSF 2.0 GV.SC-08"
+    },
+    {
+      "descripcion": "El registro excluye credenciales, tokens y contenido de sesión",
       "ruta": "audit.exclude",
       "operador": "contiene_todos",
       "valor": [
         "credentials",
-        "tokens"
-      ]
+        "tokens",
+        "session_contents"
+      ],
+      "fuente": "NIST SP 800-53 AU-3"
     },
     {
       "descripcion": "El registro no guarda credenciales",
