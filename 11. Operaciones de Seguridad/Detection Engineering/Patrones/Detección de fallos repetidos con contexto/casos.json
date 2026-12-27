@@ -6,65 +6,239 @@
     {
       "id": "V01",
       "titulo": "Cinco fallos",
-      "preparacion": "Generar 5 fallos sintéticos en 5 minutos",
-      "criterio": "La regla dispara",
+      "preparacion": "Generar 5 fallos sintéticos de una cuenta en 4 minutos y 5 fallos de otra cuenta repartidos en 7 minutos",
+      "criterio": "Los 5 fallos en 4 minutos disparan la regla (alerta con conteo 5 y ventana de 300 s); los 5 fallos repartidos en 7 minutos no la disparan",
       "evidencia": "Registro del SIEM",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Umbral y ventana desde línea base"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Generar 5 fallos de autenticación sintéticos en 5 minutos.",
-        "Esperado: la regla dispara."
+        "Generar 5 fallos sintéticos en 5 minutos.",
+        "Esperado: la regla dispara; con fallos repartidos en más tiempo, no.",
+        "Parte simulada: eventos sintéticos y una regla en memoria; queda manual: la línea base real de la fuente y su regla en el SIEM."
       ]
     },
     {
       "id": "V02",
       "titulo": "Cuatro fallos",
-      "preparacion": "Generar 4 fallos sintéticos",
-      "criterio": "La regla no dispara",
+      "preparacion": "Generar 4 fallos sintéticos de una cuenta y desplegar una regla sin pruebas, con solo la positiva y con las dos",
+      "criterio": "Los 4 fallos no disparan la regla; el despliegue sin pruebas o con una sola se rechaza (409) con el motivo pruebas_requeridas; con las dos pruebas se acepta (200)",
       "evidencia": "Registro del SIEM",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Pruebas positivas y negativas obligatorias"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Generar 4 fallos de autenticación sintéticos en 5 minutos.",
-        "Esperado: la regla no dispara."
+        "Generar 4 fallos sintéticos.",
+        "Esperado: la regla no dispara.",
+        "Parte simulada: la regla y el control de despliegue en memoria; queda manual: que las pruebas reales existan y se ejecuten en el SIEM."
       ]
     },
     {
       "id": "V03",
       "titulo": "Cambio de regla",
-      "preparacion": "Modificar la regla de laboratorio",
-      "criterio": "Queda una nueva versión",
+      "preparacion": "Desplegar una versión nueva de la regla, desplegar otra sin versión y otra con la versión repetida, y generar 5 fallos",
+      "criterio": "La versión nueva se acepta (200) y la alerta indica esa versión; sin versión o con la versión repetida se rechaza (409) con el motivo version_requerida",
       "evidencia": "Registro de cambios",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Regla versionada"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Cambiar el umbral de la regla de laboratorio.",
-        "Esperado: nueva versión con motivo."
+        "Modificar la regla de laboratorio.",
+        "Esperado: queda una nueva versión y la alerta la indica.",
+        "Parte simulada: el repositorio de reglas en memoria; queda manual: el control de cambios real."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Enviar eventos con una credencial, un token y un contenido de sesión sintéticos, uno aceptado que dispara la regla y otro rechazado, y leer los eventos y las alertas",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión, ni en el registro ni en las alertas",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Revisar los registros de los demás casos.",
+        "Esperado: no aparecen credenciales, tokens ni contenido de sesión; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Fuente que se calla",
+      "preparacion": "Recibir eventos de una fuente y revisar el silencio a los 600 s y a los 1000 s sin nuevos eventos",
+      "criterio": "A los 600 s no hay alerta; a los 1000 s se genera una alerta de fuente silenciosa (motivo fuente_silenciosa) para el SOC",
+      "evidencia": "Registro del SIEM",
+      "modo": "parcial",
+      "parametros": [
+        "Vigilancia de la fuente silenciosa"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Dejar de enviar eventos de una fuente de laboratorio.",
+        "Esperado: se genera una alerta de silencio.",
+        "Parte simulada: el paso del tiempo como un reloj fijo; queda manual: la señal real de salud de cada fuente."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Cuenta privilegiada",
+      "preparacion": "Generar 3 fallos de una cuenta privilegiada y 3 fallos de una cuenta común",
+      "criterio": "Los 3 fallos de la cuenta privilegiada disparan la regla (alerta con conteo 3); los 3 de la cuenta común no",
+      "evidencia": "Registro del SIEM",
+      "modo": "parcial",
+      "parametros": [
+        "Umbral por criticidad de la cuenta"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Generar 3 fallos sintéticos de una cuenta privilegiada y de una común.",
+        "Esperado: solo la privilegiada alerta.",
+        "Parte simulada: la lista de cuentas privilegiadas en memoria; queda manual: la clasificación real de las cuentas."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Exclusión sin justificar",
+      "preparacion": "Crear una exclusión sin motivo, dueño ni vencimiento y otra completa con vencimiento el día 10, y generar 5 fallos el día 5 y el día 20",
+      "criterio": "La exclusión incompleta se rechaza (409) con el motivo exclusion_sin_justificacion y no excluye nada; con la completa no hay alerta el día 5 y sí la hay el día 20",
+      "evidencia": "Registro de cambios",
+      "modo": "parcial",
+      "parametros": [
+        "Exclusiones justificadas con vencimiento"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Crear una exclusión de laboratorio sin justificación.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la exclusión y el paso del tiempo en memoria; queda manual: el proceso real de aprobación y de renovación."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Hora sin normalizar",
+      "preparacion": "Enviar 4 fallos en UTC y un quinto con desfase +02:00 que equivale a un minuto después, y otro evento sin zona",
+      "criterio": "El evento con desfase se lleva a UTC y los 5 fallos disparan la regla; el evento sin zona se rechaza (400) con el motivo hora_invalida",
+      "evidencia": "Registro del SIEM",
+      "modo": "parcial",
+      "parametros": [
+        "Hora normalizada en UTC"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un evento de laboratorio con otra zona horaria y otro sin zona.",
+        "Esperado: el primero se normaliza y el segundo se rechaza.",
+        "Parte simulada: el análisis de la marca de tiempo; queda manual: la sincronización real de relojes de las fuentes."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Alerta sin contexto",
+      "preparacion": "Disparar la regla para una cuenta con contexto disponible y para otra sin contexto",
+      "criterio": "La alerta de la cuenta con contexto sale con prioridad media y contexto presente; la de la cuenta sin contexto sale con prioridad alta y contexto ausente",
+      "evidencia": "Registro del SIEM",
+      "modo": "parcial",
+      "parametros": [
+        "La falta de contexto sube la prioridad"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Disparar la regla para una cuenta cuyo contexto no está disponible.",
+        "Esperado: la prioridad sube.",
+        "Parte simulada: un contexto sintético en memoria; queda manual: la fuente real de contexto y su disponibilidad."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Alertas repetidas",
+      "preparacion": "Generar 8 fallos seguidos de una cuenta dentro de la ventana",
+      "criterio": "Queda una sola alerta abierta para la cuenta, con el conteo actualizado a 8; no se crean 4 alertas",
+      "evidencia": "Registro del SIEM",
+      "modo": "parcial",
+      "parametros": [
+        "Una alerta por cuenta y ventana"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Generar fallos adicionales de una cuenta con una alerta abierta.",
+        "Esperado: el conteo se actualiza y no hay otra alerta.",
+        "Parte simulada: la alerta en memoria; queda manual: la carga real del SOC y su gestión de casos."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Evento incompleto",
+      "preparacion": "Provocar una alerta y un rechazo, y leer los eventos",
+      "criterio": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, identificador y versión de la regla; sin valores del evento",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de detección"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer el evento de una alerta y el de un rechazo.",
+        "Esperado: los ocho campos y sin valores.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real y su integridad."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Alerta borrada o reescrita",
+      "preparacion": "Intentar borrar y modificar una alerta registrada, y anexar una nota",
+      "criterio": "Borrar o modificar se rechaza (403) con el motivo permiso_denegado y la alerta queda igual; anexar se acepta (200)",
+      "evidencia": "Registro del SIEM",
+      "modo": "parcial",
+      "parametros": [
+        "Registro de solo anexar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar modificar una alerta del registro.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el registro en memoria; queda manual: la protección del almacenamiento real."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Rechazo con detalle de más",
+      "preparacion": "Provocar un rechazo y comparar la respuesta con el evento del registro",
+      "criterio": "La respuesta trae solo la decisión, el código de motivo y la correlación; el nombre de la regla y del campo no aparece",
+      "evidencia": "Respuesta y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo y leer la respuesta.",
+        "Esperado: decisión y código de motivo.",
+        "Parte simulada: la respuesta del simulador; queda manual: los mensajes de error reales del SIEM."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Intentos repartidos entre cuentas",
+      "preparacion": "Generar un fallo de cada una de 5 cuentas distintas desde el mismo origen, y un fallo de cada una de 4 cuentas desde otro origen",
+      "criterio": "Los 5 fallos desde un mismo origen disparan una alerta por origen (conteo 5) aunque ninguna cuenta supere su umbral; los 4 desde otro origen no",
+      "evidencia": "Registro del SIEM",
+      "modo": "parcial",
+      "parametros": [
+        "Agrupación por cuenta y por origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Generar un fallo de laboratorio contra 5 cuentas desde un mismo origen.",
+        "Esperado: alerta por origen.",
+        "Parte simulada: eventos sintéticos; queda manual: el comportamiento real de redes compartidas y de proxies."
       ]
     }
   ]

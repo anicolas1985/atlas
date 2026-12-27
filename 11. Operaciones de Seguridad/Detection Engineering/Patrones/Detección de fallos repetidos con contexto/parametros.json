@@ -20,6 +20,34 @@
         {
           "nombre": "Regla versionada",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Vigilancia de la fuente silenciosa",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Umbral por criticidad de la cuenta",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Exclusiones justificadas con vencimiento",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Hora normalizada en UTC",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Una alerta por cuenta y ventana",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Agrupación por cuenta y por origen",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
@@ -35,6 +63,29 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de detección",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Registro de solo anexar",
+          "enlace": "Validacion.md#v12"
+        }
+      ]
+    },
+    {
+      "nombre": "Triage SOC",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "La falta de contexto sube la prioridad",
+          "enlace": "Validacion.md#v09"
         }
       ]
     }
@@ -47,21 +98,31 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-4: System Monitoring",
+          "clausula": "SI-4: monitorear el sistema para detectar ataques e indicadores de posibles ataques, analizar los eventos y anomalías detectados y ajustar el nivel de monitoreo cuando cambia el riesgo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-6: Audit Record Review, Analysis, and Reporting",
+          "clausula": "AU-6: revisar y analizar los registros de auditoría para detectar actividad inapropiada o inusual y su impacto potencial, informar los hallazgos y ajustar el nivel de revisión cuando cambia el riesgo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Sigma (SigmaHQ), correlaciones",
+          "clausula": "la correlación de tipo event_count cuenta los eventos de un grupo dentro de un período (timespan) y se usa, por ejemplo, para fallos de inicio de sesión que superan un umbral; la documentación incluye un ejemplo de varios fallos de inicio de sesión de un mismo usuario en 5 minutos (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://sigmahq.io/docs/meta/correlations.html"
+        },
+        {
+          "marco": "Sigma (SigmaHQ), documentación de reglas",
+          "clausula": "las reglas de nivel high detectan amenazas de alta relevancia que deben revisarse a mano; sus falsos positivos son raros y se indica que hace falta una línea base (baselining) (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://sigmahq.io/docs/basics/rules.html"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V01",
-      "recomendado": "umbral y ventana derivados de la actividad normal medida, no estimados",
-      "riesgo_laxo": "Un umbral alto nunca dispara; uno bajo satura.",
-      "riesgo_estricto": "Ajustes constantes consumen tiempo; se revisan de forma periódica."
+      "recomendado": "el umbral y la ventana salen de una línea base de la fuente; la regla agrupa por cuenta y cuenta los fallos dentro de la ventana",
+      "riesgo_laxo": "Un umbral alto o una ventana larga dejan pasar un ataque, o dejan que fallos de una semana se sumen en una alerta.",
+      "riesgo_estricto": "Un umbral bajo o una ventana corta saturan al SOC con errores de contraseña normales. Los valores son del laboratorio: ninguna fuente fija un número."
     },
     {
       "nombre": "Pruebas positivas y negativas obligatorias",
@@ -70,16 +131,21 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-4: System Monitoring",
+          "clausula": "CA-2: elaborar un plan de evaluación de controles que describa su alcance y asegurar que lo revise y apruebe el responsable de autorizar o su delegado antes de evaluar (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-4: monitorear el sistema para detectar ataques e indicadores de posibles ataques, analizar los eventos y anomalías detectados y ajustar el nivel de monitoreo cuando cambia el riesgo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V02",
-      "recomendado": "toda regla tiene casos que la disparan y casos que no",
-      "riesgo_laxo": "Una regla que nunca dispara o dispara siempre.",
-      "riesgo_estricto": "Mantener pruebas requiere esfuerzo."
+      "recomendado": "una regla se despliega solo con una prueba positiva (dispara con el umbral) y una negativa (no dispara por debajo)",
+      "riesgo_laxo": "Una regla sin pruebas se despliega con un error que no se ve hasta un incidente.",
+      "riesgo_estricto": "Exigir las dos pruebas retrasa reglas urgentes. CA-2 trata de evaluar controles; ninguna fuente exige pruebas positivas y negativas de una regla."
     },
     {
       "nombre": "Regla versionada",
@@ -88,16 +154,21 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-3: Configuration Change Control",
+          "clausula": "CM-3: revisar los cambios propuestos sujetos a control de configuración y aprobarlos o rechazarlos considerando su impacto en seguridad y privacidad, documentar la decisión e implementar solo los cambios aprobados; la guía incluye entre estos cambios los que remedian vulnerabilidades (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Sigma (SigmaHQ), documentación de reglas",
+          "clausula": "el campo id identifica globalmente la regla y se recomienda un UUID v4 generado al crearla; el campo status declara el estado de la regla (stable, test, experimental, etc.) (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://sigmahq.io/docs/basics/rules.html"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "cada cambio de la regla genera una versión con motivo",
-      "riesgo_laxo": "No se puede explicar un cambio de comportamiento.",
-      "riesgo_estricto": "Versionar añade proceso."
+      "recomendado": "cada cambio de la regla genera una versión nueva y la alerta indica la versión que la disparó",
+      "riesgo_laxo": "No se sabe qué versión de la regla alertó ni qué cambió.",
+      "riesgo_estricto": "Versionar cada ajuste agrega trabajo al ingeniero de detección."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -106,16 +177,240 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§5.1.3: evitar registrar datos sensibles innecesarios, como contraseñas; cuando sea posible, configurar el registro para no guardarlos (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
-      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
-      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido de sesión",
+      "riesgo_laxo": "El registro de detección se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con una referencia a la evidencia."
+    },
+    {
+      "nombre": "Vigilancia de la fuente silenciosa",
+      "valor": "silencio máximo de 900 s",
+      "componente": "Regla de correlación SIEM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-5: avisar a los roles definidos, dentro de un plazo definido, cuando falla el proceso de registro de auditoría; la guía incluye entre los fallos los errores en los mecanismos que capturan los registros (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Sigma (SigmaHQ), correlaciones",
+          "clausula": "event_count también sirve para problemas de fiabilidad de una fuente de registros, cuando la cantidad de eventos cae por debajo de un umbral (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://sigmahq.io/docs/meta/correlations.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "una fuente que no envía eventos durante más del silencio máximo genera una alerta; el silencio no se trata como normalidad",
+      "riesgo_laxo": "La fuente se cae, la regla se calla y nadie lo nota.",
+      "riesgo_estricto": "Un silencio máximo corto alerta por fuentes que envían poco de noche. El valor es del laboratorio. AU-5 trata de fallos del proceso de registro, no de cualquier fuente."
+    },
+    {
+      "nombre": "Umbral por criticidad de la cuenta",
+      "valor": "3 para privilegiadas, 5 para las demás",
+      "componente": "Regla de correlación SIEM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-4: monitorear el sistema para detectar ataques e indicadores de posibles ataques, analizar los eventos y anomalías detectados y ajustar el nivel de monitoreo cuando cambia el riesgo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-6: revisar y analizar los registros de auditoría para detectar actividad inapropiada o inusual y su impacto potencial, informar los hallazgos y ajustar el nivel de revisión cuando cambia el riesgo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "MITRE ATT&CK, técnica T1110",
+          "clausula": "mitigación M1036: establecer un bloqueo de cuentas tras un número de intentos fallidos para evitar que se adivinen contraseñas; una política demasiado estricta puede crear una denegación de servicio al bloquear todas las cuentas usadas en el ataque (contrastada con el texto de la página, leída el 2026-12-26; apoyo parcial: trata del bloqueo de cuentas como mitigación, no de umbrales de detección)",
+          "enlace": "https://attack.mitre.org/techniques/T1110/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "una cuenta privilegiada alerta con un umbral menor que una cuenta común",
+      "riesgo_laxo": "Un ataque contra una cuenta privilegiada tarda tanto en verse como contra una común.",
+      "riesgo_estricto": "Un umbral muy bajo en cuentas privilegiadas alerta por errores de tipeo. Los valores 3 y 5 son del laboratorio."
+    },
+    {
+      "nombre": "Exclusiones justificadas con vencimiento",
+      "valor": "motivo, dueño y vencimiento",
+      "componente": "Regla de correlación SIEM",
+      "fundamento": [
+        {
+          "marco": "Sigma (SigmaHQ), documentación de reglas",
+          "clausula": "para filtrar ciertos eventos se usa la condición con un filtro en la sección de detección; el campo de falsos positivos conocidos solo ayuda a quien analiza la alerta y los convertidores no lo interpretan (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://sigmahq.io/docs/basics/rules.html"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: revisar los cambios propuestos sujetos a control de configuración y aprobarlos o rechazarlos considerando su impacto en seguridad y privacidad, documentar la decisión e implementar solo los cambios aprobados; la guía incluye entre estos cambios los que remedian vulnerabilidades (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "una exclusión exige motivo, dueño y fecha de vencimiento, y deja de aplicar al vencer",
+      "riesgo_laxo": "Una exclusión sin motivo ni fecha silencia para siempre la detección de una cuenta, incluso si la toma un atacante.",
+      "riesgo_estricto": "Exigir vencimiento obliga a renovar exclusiones legítimas, por ejemplo cuentas de servicio."
+    },
+    {
+      "nombre": "Hora normalizada en UTC",
+      "valor": "UTC con desfase explícito",
+      "componente": "Regla de correlación SIEM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-8: registrar sellos de tiempo de los registros de auditoría que usen el Tiempo Universal Coordinado (UTC), un desfase local fijo respecto de UTC o que incluyan el desfase local en el propio sello (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§2.3.1: los relojes inexactos de cada equipo producen marcas de tiempo inexactas y dificultan el análisis de registros de varios equipos (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§5.5: sincronizar el reloj de cada sistema con una fuente de tiempo común para que sus marcas coincidan con las de otros sistemas (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "el evento trae la hora con zona o desfase y la regla la lleva a UTC; un evento sin zona se rechaza",
+      "riesgo_laxo": "Los eventos de varios orígenes caen en ventanas equivocadas y la regla no dispara.",
+      "riesgo_estricto": "Rechazar eventos sin zona descarta registros de fuentes antiguas; se corrige en la fuente."
+    },
+    {
+      "nombre": "La falta de contexto sube la prioridad",
+      "valor": "prioridad alta sin contexto",
+      "componente": "Triage SOC",
+      "fundamento": [
+        {
+          "marco": "NIST CSF 2.0 (CSWP 29)",
+          "clausula": "DE.AE-07: la inteligencia de amenazas y otra información de contexto se integran en el análisis (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://www.nist.gov/publications/nist-cybersecurity-framework-csf-20"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "una alerta sobre una cuenta sin contexto disponible (dispositivo, geografía, rol) sale con prioridad alta, no baja",
+      "riesgo_laxo": "Una alerta sin contexto se trata como rutinaria y un ataque real queda en la cola.",
+      "riesgo_estricto": "Subir la prioridad sin contexto aumenta la carga del SOC cuando falla el enriquecimiento. DE.AE-07 trata de integrar contexto, no de qué prioridad dar si falta."
+    },
+    {
+      "nombre": "Una alerta por cuenta y ventana",
+      "valor": "supresión de duplicados",
+      "componente": "Regla de correlación SIEM",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "los fallos adicionales de la misma cuenta dentro de la ventana actualizan el conteo de la alerta abierta y no crean otra",
+      "riesgo_laxo": "Cada intento adicional abre otra alerta y el SOC deja de mirarlas.",
+      "riesgo_estricto": "Suprimir demasiado oculta que el ataque continúa; el conteo actualizado lo muestra."
+    },
+    {
+      "nombre": "Campos del evento de detección",
+      "valor": "ocho campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría con el contenido definido en AU-3 para los tipos de evento definidos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "cada decisión de la regla deja un evento con sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, identificador y versión de la regla",
+      "riesgo_laxo": "Sin esos campos no se reconstruye qué regla decidió qué.",
+      "riesgo_estricto": "Más campos exigen más cuidado para no registrar valores del evento. AU-3 no fija ocho campos."
+    },
+    {
+      "nombre": "Registro de solo anexar",
+      "valor": "solo anexar",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro del acceso, la modificación y el borrado no autorizados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§5.1.3: los usuarios no deben poder renombrar, borrar ni hacer otras operaciones sobre los archivos de registro (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "el registro de alertas y de decisiones solo admite anexar; modificar o borrar una entrada se rechaza",
+      "riesgo_laxo": "Una alerta incómoda se borra o se reescribe y no queda rastro.",
+      "riesgo_estricto": "Corregir un error exige una entrada nueva que referencie la anterior."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "código de motivo",
+      "componente": "Regla de correlación SIEM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir, sin revelar información que pueda explotarse, y mostrarlos solo a quien corresponda (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "el origen recibe la decisión y un código de motivo; el detalle va al registro",
+      "riesgo_laxo": "La respuesta enseña por qué un evento se rechazó y cómo evitarlo.",
+      "riesgo_estricto": "Menos información para quien opera la fuente; el ingeniero de detección consulta el registro."
+    },
+    {
+      "nombre": "Agrupación por cuenta y por origen",
+      "valor": "dos agrupaciones y 5 cuentas por origen",
+      "componente": "Regla de correlación SIEM",
+      "fundamento": [
+        {
+          "marco": "MITRE ATT&CK, subtécnica T1110.003",
+          "clausula": "la pulverización de contraseñas prueba una sola contraseña, o una lista corta de contraseñas comunes, contra muchas cuentas para evitar los bloqueos que provocaría la fuerza bruta contra una sola cuenta (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://attack.mitre.org/techniques/T1110/003/"
+        },
+        {
+          "marco": "Sigma (SigmaHQ), correlaciones",
+          "clausula": "value_count cuenta los valores distintos de un campo y sirve para detectar una cantidad alta o baja de entidades únicas; la documentación incluye un ejemplo que cuenta los grupos privilegiados distintos que enumera un mismo sujeto en 15 minutos (contrastada con el texto de la página, leída el 2026-12-26; apoyo parcial: el ejemplo trata de la enumeración de grupos privilegiados, no de pulverización de contraseñas)",
+          "enlace": "https://sigmahq.io/docs/meta/correlations.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "además de agrupar por cuenta, la regla agrupa por origen y alerta cuando un origen falla contra 5 cuentas distintas en la ventana",
+      "riesgo_laxo": "Un atacante reparte pocos intentos entre muchas cuentas y ninguna llega al umbral.",
+      "riesgo_estricto": "Un umbral bajo por origen alerta por una red compartida (por ejemplo una oficina). El valor 5 es del laboratorio."
     }
   ]
 }

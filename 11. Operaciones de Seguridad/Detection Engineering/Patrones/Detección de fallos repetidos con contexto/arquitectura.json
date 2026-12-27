@@ -22,7 +22,7 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Regla de correlación SIEM<br/>umbral, ventana, agrupación"
+          "nombre": "🛡 Regla de correlación SIEM<br/>umbral, ventana, agrupación"
         },
         {
           "id": "CTX",
@@ -32,6 +32,23 @@
         {
           "id": "UMB",
           "nombre": "📏 Umbrales por criticidad",
+          "forma": "doc"
+        },
+        {
+          "id": "SIL",
+          "nombre": "🔇 Vigilancia de la fuente silenciosa",
+          "forma": "decision"
+        }
+      ]
+    },
+    {
+      "id": "GOB",
+      "nombre": "Gestión de reglas",
+      "tipo": "gobierno",
+      "nodos": [
+        {
+          "id": "RUL",
+          "nombre": "📦 Reglas y exclusiones versionadas<br/>con pruebas",
           "forma": "doc"
         }
       ]
@@ -43,12 +60,19 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Triage SOC<br/>alerta con contexto",
+          "nombre": "⚙ Triage SOC<br/>alerta con contexto",
           "forma": "datos"
-        },
+        }
+      ]
+    },
+    {
+      "id": "REG",
+      "nombre": "Registro",
+      "tipo": "observabilidad",
+      "nodos": [
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -63,10 +87,21 @@
       "vista": "eve",
       "tipo": "telemetria",
       "interfaz": "Eventos",
-      "campos": "usuario, origen, resultado",
-      "validacion": "El evento incluye la hora normalizada",
+      "campos": "usuario, origen, resultado, event_time",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "validacion": "El evento incluye la hora normalizada",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Un evento sin hora normalizada se cuenta en una ventana equivocada y la regla no dispara",
+          "mitigacion": "Llevar la hora a UTC y rechazar el evento sin zona",
+          "parametros": [
+            "Hora normalizada en UTC"
+          ],
+          "caso": "V08"
+        }
+      ]
     },
     {
       "id": "F01",
@@ -77,6 +112,7 @@
       "interfaz": "Evento normalizado",
       "campos": "event_type, account_ref, source_ref, event_time",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "La regla verifica campo y fuente; agrupa por cuenta y ventana sin asumir compromiso.",
       "stride": [
         {
@@ -84,9 +120,9 @@
           "amenaza": "Fuente que deja de enviar eventos y la regla se calla",
           "mitigacion": "Verificar la fuente y alertar su ausencia",
           "parametros": [
-            "Umbral y ventana desde línea base"
+            "Vigilancia de la fuente silenciosa"
           ],
-          "caso": "V01"
+          "caso": "V05"
         },
         {
           "categoria": "T",
@@ -96,9 +132,44 @@
             "Pruebas positivas y negativas obligatorias"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El atacante reparte pocos intentos entre muchas cuentas y ninguna llega al umbral",
+          "mitigacion": "Agrupar también por origen",
+          "parametros": [
+            "Agrupación por cuenta y por origen"
+          ],
+          "caso": "V14"
         }
-      ],
-      "confidencial": false
+      ]
+    },
+    {
+      "id": "F09",
+      "de": "A",
+      "a": "SIL",
+      "etiqueta": "volumen de eventos por fuente",
+      "vista": "eve",
+      "tipo": "telemetria",
+      "interfaz": "Conteo por fuente",
+      "campos": "source_ref, last_event_time, event_count",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "La vigilancia compara el último evento con el silencio máximo.",
+      "sin_stride": "Conteos por fuente dentro de la misma zona; no llevan identidades, secretos ni valores de los eventos y no cambian nada. Riesgo residual: que la señal de conteo falle junto con la fuente, que se acota con el silencio máximo (V05)."
+    },
+    {
+      "id": "F10",
+      "de": "SIL",
+      "a": "C",
+      "etiqueta": "alerta de fuente silenciosa",
+      "vista": "tri",
+      "interfaz": "Alerta interna",
+      "campos": "source_ref, silence_seconds",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "El SOC recibe la alerta con la fuente y el tiempo de silencio.",
+      "sin_stride": "Alerta interna con el nombre de la fuente y el tiempo de silencio, dentro de la organización; no lleva identidades ni secretos. Riesgo residual: que el SOC no atienda la alerta, que es operación del SOC (otra capacidad) y se registra aquí."
     },
     {
       "id": "F06",
@@ -108,9 +179,20 @@
       "vista": "cor",
       "interfaz": "Enriquecimiento",
       "campos": "usuario, dispositivo, rol",
-      "validacion": "Sin contexto, la prioridad sube",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "validacion": "Sin contexto, la prioridad sube",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Un contexto ausente o desactualizado baja la prioridad de un ataque real",
+          "mitigacion": "Sin contexto, la prioridad sube",
+          "parametros": [
+            "La falta de contexto sube la prioridad"
+          ],
+          "caso": "V09"
+        }
+      ]
     },
     {
       "id": "F07",
@@ -119,10 +201,62 @@
       "etiqueta": "aplicar umbral por criticidad",
       "vista": "cor",
       "interfaz": "Lectura de parámetros",
-      "campos": "umbral, ventana",
-      "validacion": "El umbral depende de la criticidad",
+      "campos": "umbral, ventana, criticidad",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "validacion": "El umbral depende de la criticidad",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una cuenta privilegiada usa el umbral de una común y un ataque contra ella tarda más en verse",
+          "mitigacion": "Umbral menor para cuentas privilegiadas",
+          "parametros": [
+            "Umbral por criticidad de la cuenta"
+          ],
+          "caso": "V06"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "de": "RUL",
+      "a": "B",
+      "etiqueta": "regla y exclusiones desplegadas",
+      "vista": "reg",
+      "interfaz": "Despliegue de regla",
+      "campos": "rule_id, rule_version, tests, exclusions",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "El despliegue exige versión nueva, pruebas positiva y negativa y exclusiones justificadas.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una regla cambia sin versión nueva y no se sabe qué cambió",
+          "mitigacion": "Cada cambio crea una versión",
+          "parametros": [
+            "Regla versionada"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una regla sin pruebas positivas y negativas llega a producción",
+          "mitigacion": "Despliegue solo con las dos pruebas",
+          "parametros": [
+            "Pruebas positivas y negativas obligatorias"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una exclusión sin justificación ni vencimiento silencia la detección de una cuenta",
+          "mitigacion": "Exclusión con motivo, dueño y vencimiento",
+          "parametros": [
+            "Exclusiones justificadas con vencimiento"
+          ],
+          "caso": "V07"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -131,8 +265,9 @@
       "etiqueta": "alerta versionada",
       "vista": "tri",
       "interfaz": "Alerta versionada",
-      "campos": "rule_id, rule_version, count, window_seconds, severity",
+      "campos": "rule_id, rule_version, count, window_seconds, severity, context",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El triage correlaciona señales, exclusiones justificadas y la prueba positiva y negativa.",
       "stride": [
         {
@@ -152,9 +287,17 @@
             "Umbral y ventana desde línea base"
           ],
           "caso": "V01"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Cada intento adicional abre otra alerta y el SOC deja de mirarlas",
+          "mitigacion": "Una alerta abierta por cuenta y ventana",
+          "parametros": [
+            "Una alerta por cuenta y ventana"
+          ],
+          "caso": "V10"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F03",
@@ -165,6 +308,7 @@
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
       "stride": [
         {
@@ -172,12 +316,11 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V13"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F04",
@@ -187,18 +330,19 @@
       "vista": "tri",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política, rule_id, rule_version",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión, con la regla y su versión",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de detección"
           ],
-          "caso": "V04"
+          "caso": "V11"
         },
         {
           "categoria": "I",
@@ -208,26 +352,39 @@
             "Datos excluidos del registro"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se modifica o borra una alerta o un evento ya registrado",
+          "mitigacion": "Registro de solo anexar",
+          "parametros": [
+            "Registro de solo anexar"
+          ],
+          "caso": "V12"
         }
-      ],
-      "confidencial": false
+      ]
     }
   ],
   "vistas": [
     {
       "id": "eve",
       "titulo": "1. Llegan eventos de autenticación",
-      "texto": "Intentos fallidos y exitosos con usuario, origen y resultado."
+      "texto": "Intentos fallidos y exitosos con usuario, origen, resultado y hora en UTC; una fuente que se calla genera su propia alerta."
+    },
+    {
+      "id": "reg",
+      "titulo": "2. Se gestiona la regla",
+      "texto": "La regla y sus exclusiones se despliegan con versión, pruebas positiva y negativa y justificación."
     },
     {
       "id": "cor",
-      "titulo": "2. La regla correlaciona con contexto",
-      "texto": "Agrupa por usuario y origen, aplica el umbral y enriquece con contexto."
+      "titulo": "3. La regla correlaciona con contexto",
+      "texto": "Agrupa por usuario y origen, aplica el umbral según la criticidad y enriquece con contexto."
     },
     {
       "id": "tri",
-      "titulo": "3. El SOC recibe un caso con contexto",
-      "texto": "La alerta llega con evidencia y prioridad; no se le pide reconstruirla."
+      "titulo": "4. El SOC recibe un caso con contexto",
+      "texto": "La alerta llega con evidencia, versión de la regla y prioridad; no se le pide reconstruirla."
     }
   ]
 }

@@ -4,8 +4,21 @@ environment: synthetic_lab
 # Todos los valores son hipótesis de laboratorio, no política corporativa.
 detection:
   lab_threshold: 5
+  lab_window_seconds: 300
+  privileged_threshold: 3
+  spray_threshold: 5
+  group_by:
+  - account
+  - source
   tests: required
   versioning: required
+  exclusions: justified-with-expiry
+  timestamps: utc-normalized
+  missing_context: raise-priority
+  dedup: per-account-window
+  max_silence_seconds: 900
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,6 +27,9 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - rule_id
+  - rule_version
+  mode: append-only
   exclude:
   - credentials
   - tokens

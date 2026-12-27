@@ -4,24 +4,131 @@
   "pattern": "Detección de fallos repetidos con contexto",
   "capability": "Detection Engineering",
   "source": {
-    "url": "https://sigmahq.io/sigma-specification/",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-92 y CSF 2.0 leídos en su PDF; Sigma y MITRE ATT&CK T1110 leídos en su página; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Regla de correlación SIEM",
+    "parameters": {
+      "lab_threshold": 5,
+      "lab_window_seconds": 300,
+      "privileged_threshold": 3,
+      "spray_threshold": 5,
+      "group_by": [
+        "account",
+        "source"
+      ],
+      "tests": "required",
+      "versioning": "required",
+      "exclusions": "justified-with-expiry",
+      "timestamps": "utc-normalized",
+      "missing_context": "raise-priority",
+      "dedup": "per-account-window",
+      "max_silence_seconds": 900,
+      "detail": "reason_code_only"
+    }
+  },
   "flows": [
+    {
+      "id": "F05",
+      "from": "Proveedor de identidad",
+      "to": "Fuente de autenticación",
+      "interface": "Eventos",
+      "example": {
+        "account_ref": "synthetic-user-1",
+        "source_ref": "10.0.0.5",
+        "result": "fail",
+        "event_time": "2030-01-05T10:00:00Z"
+      },
+      "validate_at": "Fuente de autenticación",
+      "validation": "El evento incluye la hora normalizada"
+    },
     {
       "id": "F01",
       "from": "Fuente de autenticación",
       "to": "Regla de correlación SIEM",
       "interface": "Evento normalizado",
       "example": {
-        "event_type": "auth-failure",
-        "account_ref": "u-01",
-        "source_ref": "src-01",
-        "event_time": "2030-01-01T00:00:00Z"
+        "event_type": "auth_failure",
+        "account_ref": "synthetic-user-1",
+        "source_ref": "10.0.0.5",
+        "event_time": "2030-01-05T10:00:00Z"
       },
       "validate_at": "Regla de correlación SIEM",
-      "validation": "Regla verifica campo y fuente; agrupa por cuenta y ventana sin asumir compromiso"
+      "validation": "La regla verifica campo y fuente; agrupa por cuenta y ventana sin asumir compromiso."
+    },
+    {
+      "id": "F09",
+      "from": "Fuente de autenticación",
+      "to": "Vigilancia de la fuente silenciosa",
+      "interface": "Conteo por fuente",
+      "example": {
+        "source_ref": "idp-synthetic",
+        "last_event_time": "2030-01-05T10:00:00Z",
+        "event_count": 120
+      },
+      "validate_at": "Vigilancia de la fuente silenciosa",
+      "validation": "La vigilancia compara el último evento con el silencio máximo."
+    },
+    {
+      "id": "F10",
+      "from": "Vigilancia de la fuente silenciosa",
+      "to": "Triage SOC",
+      "interface": "Alerta interna",
+      "example": {
+        "source_ref": "idp-synthetic",
+        "silence_seconds": 1000,
+        "reason_code": "fuente_silenciosa"
+      },
+      "validate_at": "Triage SOC",
+      "validation": "El SOC recibe la alerta con la fuente y el tiempo de silencio."
+    },
+    {
+      "id": "F06",
+      "from": "Regla de correlación SIEM",
+      "to": "Contexto del usuario",
+      "interface": "Enriquecimiento",
+      "example": {
+        "account_ref": "synthetic-user-1",
+        "device": "known",
+        "role": "standard"
+      },
+      "validate_at": "Contexto del usuario",
+      "validation": "Sin contexto, la prioridad sube"
+    },
+    {
+      "id": "F07",
+      "from": "Regla de correlación SIEM",
+      "to": "Umbrales por criticidad",
+      "interface": "Lectura de parámetros",
+      "example": {
+        "criticality": "privileged",
+        "threshold": 3,
+        "window_seconds": 300
+      },
+      "validate_at": "Umbrales por criticidad",
+      "validation": "El umbral depende de la criticidad"
+    },
+    {
+      "id": "F08",
+      "from": "Reglas y exclusiones versionadas",
+      "to": "Regla de correlación SIEM",
+      "interface": "Despliegue de regla",
+      "example": {
+        "rule_id": "R-AUTH-FAIL",
+        "rule_version": "v2",
+        "tests": "positive+negative",
+        "exclusion": {
+          "account_ref": "synthetic-svc",
+          "reason": "batch",
+          "owner": "synthetic-owner",
+          "expires": "2030-01-10"
+        }
+      },
+      "validate_at": "Regla de correlación SIEM",
+      "validation": "El despliegue exige versión nueva, pruebas positiva y negativa y exclusiones justificadas."
     },
     {
       "id": "F02",
@@ -29,68 +136,130 @@
       "to": "Triage SOC",
       "interface": "Alerta versionada",
       "example": {
-        "rule_id": "AUTH-01",
-        "rule_version": "1",
-        "count": "5",
-        "window_seconds": "300",
-        "severity": "review"
+        "rule_id": "R-AUTH-FAIL",
+        "rule_version": "v2",
+        "count": 5,
+        "window_seconds": 300,
+        "severity": "medium",
+        "context": "present"
       },
       "validate_at": "Triage SOC",
-      "validation": "SOC correlaciona señales, exclusiones justificadas y prueba positiva/negativa"
+      "validation": "El triage correlaciona señales, exclusiones justificadas y la prueba positiva y negativa."
     },
     {
       "id": "F03",
       "from": "Regla de correlación SIEM",
       "to": "Fuente de autenticación",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "decision": "deny",
+        "reason_code": "hora_invalida"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Fuente de autenticación",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Regla de correlación SIEM",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
-        "timestamp": "2030-01-01T00:00:00Z",
+        "timestamp": "2030-01-05T10:04:00Z",
         "actor_ref": "synthetic-role",
-        "decision": "deny",
-        "policy_version": "example-v1"
+        "decision": "alert",
+        "policy_version": "example-v1",
+        "rule_id": "R-AUTH-FAIL",
+        "rule_version": "v2"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
     }
   ],
-  "configuration": {
-    "status": "conceptual configuration not vendor syntax",
-    "location": "Regla de correlación SIEM",
-    "parameters": {
-      "lab_threshold": "5",
-      "lab_window_seconds": "300",
-      "baseline_tuning": "required"
-    }
-  },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Generar 5 fallos sintéticos de una cuenta en 4 minutos y 5 fallos de otra cuenta repartidos en 7 minutos",
+      "expected": "Los 5 fallos en 4 minutos disparan la regla (alerta con conteo 5 y ventana de 300 s); los 5 fallos repartidos en 7 minutos no la disparan",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Cuatro fallos sintéticos y cinco en prueba separada",
-      "expected": "Solo caso que cumple regla dispara alerta; ausencia de fuente invalida conclusión",
+      "stimulus": "Generar 4 fallos sintéticos de una cuenta y desplegar una regla sin pruebas, con solo la positiva y con las dos",
+      "expected": "Los 4 fallos no disparan la regla; el despliegue sin pruebas o con una sola se rechaza (409) con el motivo pruebas_requeridas; con las dos pruebas se acepta (200)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Desplegar una versión nueva de la regla, desplegar otra sin versión y otra con la versión repetida, y generar 5 fallos",
+      "expected": "La versión nueva se acepta (200) y la alerta indica esa versión; sin versión o con la versión repetida se rechaza (409) con el motivo version_requerida",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Enviar eventos con una credencial, un token y un contenido de sesión sintéticos, uno aceptado que dispara la regla y otro rechazado, y leer los eventos y las alertas",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión, ni en el registro ni en las alertas",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Recibir eventos de una fuente y revisar el silencio a los 600 s y a los 1000 s sin nuevos eventos",
+      "expected": "A los 600 s no hay alerta; a los 1000 s se genera una alerta de fuente silenciosa (motivo fuente_silenciosa) para el SOC",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Generar 3 fallos de una cuenta privilegiada y 3 fallos de una cuenta común",
+      "expected": "Los 3 fallos de la cuenta privilegiada disparan la regla (alerta con conteo 3); los 3 de la cuenta común no",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Crear una exclusión sin motivo, dueño ni vencimiento y otra completa con vencimiento el día 10, y generar 5 fallos el día 5 y el día 20",
+      "expected": "La exclusión incompleta se rechaza (409) con el motivo exclusion_sin_justificacion y no excluye nada; con la completa no hay alerta el día 5 y sí la hay el día 20",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Enviar 4 fallos en UTC y un quinto con desfase +02:00 que equivale a un minuto después, y otro evento sin zona",
+      "expected": "El evento con desfase se lleva a UTC y los 5 fallos disparan la regla; el evento sin zona se rechaza (400) con el motivo hora_invalida",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Disparar la regla para una cuenta con contexto disponible y para otra sin contexto",
+      "expected": "La alerta de la cuenta con contexto sale con prioridad media y contexto presente; la de la cuenta sin contexto sale con prioridad alta y contexto ausente",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Generar 8 fallos seguidos de una cuenta dentro de la ventana",
+      "expected": "Queda una sola alerta abierta para la cuenta, con el conteo actualizado a 8; no se crean 4 alertas",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Provocar una alerta y un rechazo, y leer los eventos",
+      "expected": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, identificador y versión de la regla; sin valores del evento",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Intentar borrar y modificar una alerta registrada, y anexar una nota",
+      "expected": "Borrar o modificar se rechaza (403) con el motivo permiso_denegado y la alerta queda igual; anexar se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Provocar un rechazo y comparar la respuesta con el evento del registro",
+      "expected": "La respuesta trae solo la decisión, el código de motivo y la correlación; el nombre de la regla y del campo no aparece",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Generar un fallo de cada una de 5 cuentas distintas desde el mismo origen, y un fallo de cada una de 4 cuentas desde otro origen",
+      "expected": "Los 5 fallos desde un mismo origen disparan una alerta por origen (conteo 5) aunque ninguna cuenta supere su umbral; los 4 desde otro origen no",
       "status": "not_run"
     }
   ]

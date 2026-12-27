@@ -34,10 +34,113 @@
       ]
     },
     {
+      "descripcion": "El registro excluye el contenido de sesión",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "session_contents"
+      ]
+    },
+    {
       "descripcion": "El registro no guarda credenciales",
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Ventana de 60 a 900 segundos",
+      "ruta": "detection.lab_window_seconds",
+      "operador": "entre",
+      "valor": [
+        60,
+        900
+      ]
+    },
+    {
+      "descripcion": "Umbral de cuentas privilegiadas de 2 a 5",
+      "ruta": "detection.privileged_threshold",
+      "operador": "entre",
+      "valor": [
+        2,
+        5
+      ]
+    },
+    {
+      "descripcion": "Agrupación por cuenta y por origen",
+      "ruta": "detection.group_by",
+      "operador": "contiene_todos",
+      "valor": [
+        "account",
+        "source"
+      ]
+    },
+    {
+      "descripcion": "Umbral de 5 cuentas por origen como máximo",
+      "ruta": "detection.spray_threshold",
+      "operador": "le",
+      "valor": 5
+    },
+    {
+      "descripcion": "Exclusiones justificadas con vencimiento",
+      "ruta": "detection.exclusions",
+      "operador": "eq",
+      "valor": "justified-with-expiry"
+    },
+    {
+      "descripcion": "Hora normalizada en UTC",
+      "ruta": "detection.timestamps",
+      "operador": "eq",
+      "valor": "utc-normalized",
+      "fuente": "AU-8"
+    },
+    {
+      "descripcion": "Sin contexto, prioridad alta",
+      "ruta": "detection.missing_context",
+      "operador": "eq",
+      "valor": "raise-priority"
+    },
+    {
+      "descripcion": "Una alerta por cuenta y ventana",
+      "ruta": "detection.dedup",
+      "operador": "eq",
+      "valor": "per-account-window"
+    },
+    {
+      "descripcion": "Silencio máximo de 900 segundos",
+      "ruta": "detection.max_silence_seconds",
+      "operador": "le",
+      "valor": 900,
+      "fuente": "AU-5"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "El evento lleva los ocho campos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "rule_id",
+        "rule_version"
+      ],
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "Registro de solo anexar",
+      "ruta": "audit.mode",
+      "operador": "eq",
+      "valor": "append-only",
+      "fuente": "AU-9"
     }
   ]
 }
