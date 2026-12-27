@@ -561,7 +561,7 @@ python3 -m pytest pruebas/ -v   # offline, solo 127.0.0.1 y datos en memoria
 - **Dependencia con SIEM y SOC (dominios 02 y 12):** la regla se despliega en un SIEM y el SOC atiende las alertas; la carga, la gestión de casos y la retención dependen de esas capacidades. Solo se registra; no se editó.
 - **Dependencia con Threat Hunting:** una búsqueda reproducible puede proponer una regla (F08 del patrón de búsqueda); este patrón define cómo se despliega y se prueba. Solo se registra.
 - **Citas:** no tuvieron revisión independiente.
-- **`Baseline.md` y `contrato.json`:** se regeneraron desde `config.yaml`, `arquitectura.json` y `casos.json`.
+- **`Baseline.md` y `contrato.json`:** se regeneraron desde `config.yaml`, `arquitectura.json` y `casos.json`. La fila anterior `baseline_tuning: required` era un marcador genérico sin clave en `config.yaml`; se retiró al derivar los archivos. El ajuste de la regla lo cubren los parámetros `lab_threshold`, `lab_window_seconds`, `privileged_threshold` y `spray_threshold`.
 
 ## Adopción
 
