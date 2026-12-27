@@ -73,7 +73,7 @@ Solo se actúa dentro del alcance aprobado; una prueba activa exige la autorizac
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
 flowchart LR
- subgraph ALC["Alcance y autorización<br/>&nbsp;"]
+ subgraph ALZ["Alcance y autorización<br/>&nbsp;"]
   ALC[("📋 Alcance aprobado<br/>dominios y rangos")]
   AUT{{"✅ Autorización de prueba activa"}}
  end
@@ -82,7 +82,7 @@ flowchart LR
  end
  ALC -->|"F08 · alcance aprobado"| B
  B -->|"F09 · solicitar prueba activa"| AUT
- style ALC fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style ALZ fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
  style COR fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px

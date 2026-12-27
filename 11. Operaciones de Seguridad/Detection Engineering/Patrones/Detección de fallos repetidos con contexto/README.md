@@ -17,7 +17,7 @@
 | Alcance | Normalización del evento, regla versionada, umbral y ventana, exclusiones justificadas y pruebas |
 | Alcance ampliado (versión 0.2) | Hora en UTC, agrupación por cuenta y por origen, umbral por criticidad de la cuenta, vencimiento de las exclusiones, vigilancia de la fuente silenciosa, prioridad cuando falta contexto, una alerta por cuenta y ventana, respuesta mínima, ocho campos del evento y registro de solo anexar |
 | Fuera de alcance | Respuesta a la alerta (triage) y reglas sin relación con autenticación |
-| Fuera de alcance ampliado (versión 0.2) | El SIEM, el proveedor de identidad y la fuente de contexto reales; el bloqueo o la contención de cuentas; el despliegue de la regla en un producto concreto; la gestión de casos del SOC |
+| Fuera de alcance ampliado (versión 0.2) | El SIEM, el proveedor de identidad y la fuente de contexto reales; el bloqueo o la contención de cuentas; el despliegue de la regla en un producto concreto; la gestión de casos del SOC; la llegada de eventos fuera de orden o tardía (el modelo y sus pruebas evalúan los eventos en el orden en que llegan) |
 
 ## Aplicabilidad
 

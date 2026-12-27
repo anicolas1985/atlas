@@ -54,7 +54,7 @@ CONTACTO = "dueno-1@correo-sintetico.invalid"
 CAMPOS = ["timestamp", "correlation_id", "subject_ref", "decision", "reason_code", "policy_version", "exposure_id", "asset_ref"]
 HOY = datetime.date(2030, 1, 31)
 FUENTES = {"dns-pasivo-sintetico", "ct-log-sintetico"}
-DOMINIOS_PROPIOS = ("lab.example",)
+DOMINIOS_PROPIOS = (".lab.example",)  # con punto inicial: «notlab.example» no pertenece
 ALCANCE = [{"patron": h, "aprobado_por": "aprobador-sint"} for h in ("portal.lab.example", "portal-alias.lab.example", "api.lab.example", "viejo.lab.example", "tienda.lab.example")]
 ALCANCE.append({"patron": "beta.lab.example", "aprobado_por": None})
 
@@ -267,8 +267,10 @@ def crit_v01(cfg):
 def crit_v02(cfg):
     def f(s):
         c1, r1 = obs(s, host="portal-lab.example.net")
+        c3, r3 = obs(s, host="notlab.example")
         c2, _ = obs(s)
-        return c1 == 409 and r1["reason_code"] == "propiedad_no_verificada" and c2 == 200 and len(s.estado.hallazgos) == 1
+        return (c1 == c3 == 409 and r1["reason_code"] == r3["reason_code"] == "propiedad_no_verificada"
+                and c2 == 200 and len(s.estado.hallazgos) == 1)
     return sim(cfg, f)
 
 
