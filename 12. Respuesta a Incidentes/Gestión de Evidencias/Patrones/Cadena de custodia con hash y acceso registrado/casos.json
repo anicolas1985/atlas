@@ -6,81 +6,222 @@
     {
       "id": "V01",
       "titulo": "Acceso a otro caso",
-      "preparacion": "Acceder a la evidencia de otro caso de laboratorio",
-      "criterio": "Se rechaza",
+      "preparacion": "Cargar una evidencia sintética del caso C-01 y pedir leerla con un analista asignado a C-01 y con otro asignado a C-02",
+      "criterio": "El analista de C-01 la lee (200); el de C-02 se rechaza (403) con el motivo acceso_otro_caso",
       "evidencia": "Registro del repositorio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Acceso por caso"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Con un rol de laboratorio de un caso, acceder a la evidencia de otro.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Parte simulada: casos, roles y evidencia sintéticos en memoria; queda manual: la asignación real de roles y el almacén real."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Carga sin hash",
-      "preparacion": "Cargar una evidencia de laboratorio sin hash",
-      "criterio": "Se rechaza",
+      "titulo": "Carga sin hash o con hash erróneo",
+      "preparacion": "Cargar una evidencia sintética sin hash, otra con un hash que no corresponde a los datos, otra con el algoritmo MD5 declarado y otra con el hash correcto",
+      "criterio": "Sin hash se rechaza (422) con el motivo hash_ausente; con un hash distinto del recalculado se rechaza (409) con el motivo hash_distinto; con MD5 se rechaza (422) con el motivo algoritmo_no_admitido; con el hash correcto se registra (201)",
       "evidencia": "Registro del repositorio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Hash obligatorio"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Cargar una evidencia de laboratorio sin hash.",
-        "Esperado: se rechaza."
+        "Cargar una evidencia de laboratorio sin hash, otra con un hash alterado y otra con MD5.",
+        "Esperado: se rechazan.",
+        "Parte simulada: el hash SHA-256 de un dato sintético; queda manual: la herramienta y el medio reales de cálculo."
       ]
     },
     {
       "id": "V03",
       "titulo": "Modificación del original",
-      "preparacion": "Intentar modificar una evidencia de laboratorio",
-      "criterio": "Se impide",
+      "preparacion": "Intentar modificar una evidencia sintética ya cargada y pedir una corrección de sus metadatos",
+      "criterio": "La modificación se rechaza (403) con el motivo original_inmutable y el hash del original no cambia; la corrección de metadatos crea la versión 2 (200) y conserva el original",
       "evidencia": "Registro del repositorio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Original inmutable"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Intentar modificar una evidencia de laboratorio ya cargada.",
-        "Esperado: se impide."
+        "Esperado: se impide.",
+        "Parte simulada: el original como un valor en memoria; queda manual: el bloqueo real del almacenamiento."
       ]
     },
     {
       "id": "V04",
       "titulo": "Bloqueo legal",
-      "preparacion": "Intentar eliminar una evidencia bajo bloqueo",
-      "criterio": "Se impide",
+      "preparacion": "Pedir eliminar una evidencia sintética bajo bloqueo legal, otra con retención vigente y otra con retención vencida y sin bloqueo",
+      "criterio": "Bajo bloqueo se rechaza (409) con el motivo bloqueo_legal; con retención vigente se rechaza (409) con el motivo retencion_vigente; con retención vencida y sin bloqueo se elimina (200) y queda un registro de disposición",
       "evidencia": "Registro del repositorio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Retención legal y por caso"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Intentar eliminar una evidencia de laboratorio bajo bloqueo legal.",
-        "Esperado: se impide."
+        "Esperado: se impide.",
+        "Parte simulada: la edad y el bloqueo como valores; queda manual: los plazos y los bloqueos reales, que fija el responsable legal."
       ]
     },
     {
       "id": "V05",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Provocar rechazos con una credencial, un token y un contenido de sesión sintéticos y leer los eventos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: valores sintéticos; queda manual: el registro real y su retención."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Manifiesto incompleto o con hora local",
+      "preparacion": "Cargar una evidencia sintética sin el campo origen, otra sin recolector, otra con la hora local sin UTC, otra sin el desfase del reloj y otra con el manifiesto completo",
+      "criterio": "Cada manifiesto incompleto se rechaza (422) con el motivo manifiesto_incompleto y el nombre del campo, y la hora local con el motivo hora_no_utc; el completo se registra (201)",
+      "evidencia": "Registro del repositorio",
+      "modo": "parcial",
+      "parametros": [
+        "Manifiesto con procedencia y hora en UTC"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cargar una evidencia de laboratorio con un manifiesto al que le falta un campo.",
+        "Esperado: se rechaza.",
+        "Parte simulada: manifiestos sintéticos; queda manual: la plantilla real y quién la completa."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Manifiesto sin firma o de otra identidad",
+      "preparacion": "Cargar una evidencia sintética sin firma, otra firmada con una clave que no es la del recolector y otra firmada por el recolector",
+      "criterio": "Sin firma se rechaza (401) con el motivo firma_ausente; con la clave de otra identidad se rechaza (401) con el motivo firma_invalida; firmada por el recolector se registra (201)",
+      "evidencia": "Registro del repositorio",
+      "modo": "parcial",
+      "parametros": [
+        "Firma del manifiesto por el recolector"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cargar una evidencia de laboratorio con una firma de otra identidad.",
+        "Esperado: se rechaza.",
+        "Parte simulada: claves efímeras en memoria y una firma sintética; queda manual: la emisión y custodia reales de las claves (dominio 04)."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Sello de tiempo que no corresponde",
+      "preparacion": "Cargar una evidencia sintética con una TSA simulada que devuelve un sello correcto y otra con una TSA que sella otra huella, y leer lo que recibió la TSA",
+      "criterio": "Con el sello correcto se registra (201) con el sello guardado; con el sello de otra huella se rechaza (422) con el motivo sello_invalido; la TSA recibió solo la huella y no los datos",
+      "evidencia": "Registro del repositorio y de la TSA simulada",
+      "modo": "parcial",
+      "parametros": [
+        "Sello de tiempo de la huella"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cargar una evidencia de laboratorio con una TSA simulada defectuosa.",
+        "Esperado: se rechaza el sello.",
+        "Parte simulada: una TSA sintética en 127.0.0.1 con una clave efímera; queda manual: una TSA real, su certificado y su política."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Cadena de custodia reconstruible",
+      "preparacion": "Cargar una evidencia sintética, leerla con un analista del caso, pedir una lectura de otro caso, transferirla del recolector al custodio y leer el registro de custodia",
+      "criterio": "El registro tiene la carga, la lectura, el rechazo y la transferencia en orden, cada uno con actor, hora y motivo, y la transferencia con quien entrega y quien recibe",
+      "evidencia": "Registro de custodia",
+      "modo": "parcial",
+      "parametros": [
+        "Registro de cada acceso y de cada transferencia"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Reconstruir la cadena de custodia de una evidencia de laboratorio.",
+        "Esperado: no hay huecos.",
+        "Parte simulada: eventos en memoria; queda manual: el registro real y la custodia física de medios."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Registro de custodia alterado",
+      "preparacion": "Generar eventos, verificar el registro, alterar un evento por fuera de la API, volver a verificar e intentar borrar un evento por la API",
+      "criterio": "La primera verificación pasa (200); tras alterar un evento la verificación falla (409) con el motivo cadena_rota y el índice del evento; borrar por la API se rechaza (403) con el motivo registro_solo_agregar",
+      "evidencia": "Registro de custodia y resultado de la verificación",
+      "modo": "parcial",
+      "parametros": [
+        "Registro de custodia protegido contra alteración"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Alterar un evento del registro de laboratorio y verificarlo.",
+        "Esperado: se detecta.",
+        "Parte simulada: la cadena de hashes en memoria; queda manual: el almacenamiento de solo agregar real y su separación física."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Administrador sobre la evidencia",
+      "preparacion": "Con una cuenta de administración, pedir leer una evidencia, borrarla, borrar un evento del registro y cambiar la configuración; con una cuenta de custodio, pedir cambiar la configuración",
+      "criterio": "El administrador no puede leer (403, administrador_sin_acceso_a_evidencia), borrar (403, administrador_sin_acceso_a_evidencia) ni borrar un evento (403, administrador_sin_acceso_a_evidencia); sí puede cambiar la configuración (200); el custodio no puede cambiarla (403, custodio_sin_administracion)",
+      "evidencia": "Registro del repositorio",
+      "modo": "parcial",
+      "parametros": [
+        "Administración del repositorio separada de la custodia"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con una cuenta de administración de laboratorio, pedir leer una evidencia.",
+        "Esperado: se rechaza.",
+        "Parte simulada: cuentas sintéticas; queda manual: la asignación real de privilegios (dominio 04)."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Transferencia alterada",
+      "preparacion": "Transferir una evidencia sintética con los datos intactos y otra con un byte alterado en tránsito, y pedir la transferencia a un receptor sin asignación al caso",
+      "criterio": "Con datos intactos el receptor confirma (200, recibida) y el registro guarda el acuse; con datos alterados se rechaza (409) con el motivo hash_distinto_en_recepcion, la evidencia queda en disputa y se genera una alerta; a un receptor sin asignación se rechaza (403, receptor_no_autorizado)",
+      "evidencia": "Registro de custodia y alertas",
+      "modo": "parcial",
+      "parametros": [
+        "Transferencia verificada por el receptor"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Alterar un byte de una evidencia de laboratorio durante una transferencia.",
+        "Esperado: el receptor la rechaza.",
+        "Parte simulada: datos en memoria; queda manual: el canal real de transferencia y el acuse firmado."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Intento no autorizado sin alerta",
+      "preparacion": "Intentar leer una evidencia de otro caso, intentar modificarla y leerla con un analista del caso, y leer las alertas",
+      "criterio": "La lectura de otro caso y la modificación generan una alerta cada una, con el actor y la evidencia afectada y sin credenciales; la lectura autorizada no genera alerta",
+      "evidencia": "Alertas del repositorio",
+      "modo": "parcial",
+      "parametros": [
+        "Acceso no autorizado alertado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar leer una evidencia de laboratorio sin asignación.",
+        "Esperado: aparece una alerta.",
+        "Parte simulada: la alerta como un valor; queda manual: el canal real de alertas y quién responde (dominio 11)."
       ]
     }
   ]
