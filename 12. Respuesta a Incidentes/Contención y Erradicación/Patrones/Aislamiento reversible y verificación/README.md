@@ -14,7 +14,8 @@
 | Última revisión | 2026-12-27, propuesta ampliada sin revisión humana independiente |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
-| Alcance | Orden de contención firmada, vigente y de un solo uso, alcance por incidente, acuerdo del responsable del servicio para activos críticos, aislamiento de red en lugar de apagado para no destruir evidencia volátil, canal de gestión preservado, reversión predefinida, duración y vencimiento de cada medida, retiro solo con orden expresa y verificación, verificación de la erradicación en todos los activos afectados y contención automática acotada |
+| Alcance | Orden autorizada, alcance por caso, reversión predefinida y verificación de que la propagación cesa y la gestión sigue disponible |
+| Alcance ampliado (versión 0.2) | Orden de contención firmada, vigente y de un solo uso, alcance por incidente, acuerdo del responsable del servicio para activos críticos, aislamiento de red en lugar de apagado para no destruir evidencia volátil, canal de gestión preservado, reversión predefinida, duración y vencimiento de cada medida, retiro solo con orden expresa y verificación, verificación de la erradicación en todos los activos afectados y contención automática acotada |
 | Fuera de alcance | Detección y análisis forense |
 | Fuera de alcance ampliado (versión 0.2) | Las herramientas reales de aislamiento, de detección y respuesta y de red; el aislamiento de red real y la red de remediación (dominio 06); el aislamiento y la respuesta en endpoints (dominio 05); la deshabilitación de cuentas y la identidad del coordinador (dominio 04); las herramientas de orquestación y respuesta automática del SOC (dominio 11); la recuperación de los servicios afectados y la resiliencia ante ransomware (dominio 13); la captura y custodia de la evidencia (patrones Cadena de custodia con hash y acceso registrado y Adquisición y análisis de copia verificada); la declaración y la coordinación del incidente |
 
