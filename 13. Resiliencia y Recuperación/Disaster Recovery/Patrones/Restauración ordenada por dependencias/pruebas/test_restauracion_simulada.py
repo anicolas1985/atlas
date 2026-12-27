@@ -179,6 +179,8 @@ class Estado:
         return 200, resp
 
     def op_aprobar(self, b):
+        if not b.get("service_id"):
+            return self._rechazo(400, "service_id_requerido", b, "n/a")  # la aprobación se ata al servicio: no puede omitirse
         if self.cfg["failback"]["approver"] == "distinct-authenticated":
             if not b.get("autenticado"):
                 return self._rechazo(401, "aprobador_no_autenticado", b, "n/a")
@@ -190,6 +192,8 @@ class Estado:
 
     def op_regresar(self, b):
         f = self.cfg["failback"]
+        if not b.get("service_id"):
+            return self._rechazo(400, "service_id_requerido", b, "n/a")  # sin servicio no hay a qué atar la aprobación
         if f["mode"] == "controlled":
             ap = self.aprobaciones.get(b.get("approval_ref"))
             if f["approval_required"] and (ap is None or ap["service_id"] != b.get("service_id")):  # la aprobación es de ese servicio
@@ -378,9 +382,14 @@ def crit_v07(cfg):
         c3, r3 = s.llamar("regresar", service_id="S-01", approval_ref=ref, version_prod=40)
         c4, r4 = s.llamar("regresar", service_id="S-01", approval_ref=ref, version_prod=40)  # la aprobación ya se consumió
         c5, r5 = s.llamar("regresar", service_id="S-01", approval_ref=aprobada(s, "S-02"), version_prod=40)  # aprobación de otro servicio
+        c6, r6 = s.llamar("aprobar", solicitante="operador-1", aprobador="aprobador-2", autenticado=True)  # sin service_id
+        c7, r7 = s.llamar("regresar", approval_ref=ref, version_prod=40)  # sin service_id
+        c8, r8 = s.llamar("regresar", approval_ref=None, version_prod=40)  # ni aprobación ni service_id: no coinciden por omisión
         return (c1 == 403 and r1["reason_code"] == "aprobacion_requerida" and c2 == 409 and r2["reason_code"] == "datos_divergentes"
                 and c3 == 200 and r3["estado"] == "regresado" and c4 == 403 and r4["reason_code"] == "aprobacion_ya_usada"
-                and c5 == 403 and r5["reason_code"] == "aprobacion_requerida")
+                and c5 == 403 and r5["reason_code"] == "aprobacion_requerida"
+                and c6 == 400 and r6["reason_code"] == "service_id_requerido" and c7 == 400 and r7["reason_code"] == "service_id_requerido"
+                and c8 == 400 and r8["reason_code"] == "service_id_requerido")
     return sim(cfg, f)
 
 
@@ -404,9 +413,9 @@ def crit_v09(cfg):
 
 def crit_v10(cfg):
     def f(s):
-        c1, r1 = s.llamar("aprobar", solicitante="operador-1", aprobador="operador-1", autenticado=True)
-        c2, r2 = s.llamar("aprobar", solicitante="operador-1", aprobador="aprobador-2", autenticado=False)
-        c3, _ = s.llamar("aprobar", solicitante="operador-1", aprobador="aprobador-2", autenticado=True)
+        c1, r1 = s.llamar("aprobar", solicitante="operador-1", aprobador="operador-1", autenticado=True, service_id="S-01")
+        c2, r2 = s.llamar("aprobar", solicitante="operador-1", aprobador="aprobador-2", autenticado=False, service_id="S-01")
+        c3, _ = s.llamar("aprobar", solicitante="operador-1", aprobador="aprobador-2", autenticado=True, service_id="S-01")
         return (c1 == 403 and r1["reason_code"] == "aprobador_no_independiente" and c2 == 401 and r2["reason_code"] == "aprobador_no_autenticado" and c3 == 200)
     return sim(cfg, f)
 
