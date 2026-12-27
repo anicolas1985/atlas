@@ -205,7 +205,7 @@ class Estado:
         dif = len(faltan) + len(sobran) + len(duplicadas)
         self.conciliado[b["process_id"]] = dif == 0
         self._evento("allow", "conciliacion", b)
-        return 200, {"decision": "allow", "diferencias": dif, "faltan": faltan, "conciliado": dif == 0}
+        return 200, {"decision": "allow", "diferencias": dif, "faltan": faltan, "sobran": sobran, "duplicadas": duplicadas, "conciliado": dif == 0}
 
     def op_registro(self, b):
         return 200, {"registro": self.registro.get(b["process_id"], [])}
@@ -383,8 +383,13 @@ def crit_v03(cfg):
         reg = s.llamar("registro", process_id="P-01")[1]["registro"]
         c1, r1 = s.llamar("conciliar", process_id="P-01", refs_sistema=["T-1", "T-2", "T-3", "T-4"])  # T-4 nunca se anotó
         c2, r2 = s.llamar("conciliar", process_id="P-01", refs_sistema=["T-1", "T-2", "T-3"])
+        c3, r3 = s.llamar("conciliar", process_id="P-01", refs_sistema=["T-1", "T-2"])  # T-3 se anotó y el sistema principal no la tiene
+        s.llamar("registrar", process_id="P-01", transaction_ref="T-2", operador="equipo-1")  # T-2 anotada dos veces
+        c4, r4 = s.llamar("conciliar", process_id="P-01", refs_sistema=["T-1", "T-2", "T-3"])
         return ([e["n"] for e in reg] == [1, 2, 3] and all(e["operador"] == "equipo-1" and e["hora"] for e in reg)
-                and r1["diferencias"] == 1 and r1["faltan"] == ["T-4"] and r2["diferencias"] == 0 and r2["conciliado"] is True)
+                and r1["diferencias"] == 1 and r1["faltan"] == ["T-4"] and r2["diferencias"] == 0 and r2["conciliado"] is True
+                and r3["diferencias"] == 1 and r3["sobran"] == ["T-3"] and r3["conciliado"] is False
+                and r4["diferencias"] == 1 and r4["duplicadas"] == ["T-2"] and r4["conciliado"] is False)
     return sim(cfg, f)
 
 
@@ -407,7 +412,14 @@ def crit_v05(cfg):
         c2, _ = s.llamar("autorizar", declaration_ref=ref, process_id="P-01", autoridad="autoridad-1")
         c3, _ = s.llamar("autorizar", declaration_ref=ref, process_id="P-01", autoridad="sucesor-1")
         c4, r4 = s.llamar("autorizar", declaration_ref=ref, process_id="P-01")  # omite quién autoriza
-        return (c1 == 403 and r1["reason_code"] == "autoridad_no_designada" and c2 == 200 and c3 == 200 and c4 == 400 and r4["reason_code"] == "campo_requerido")
+        c5, r5 = s.llamar("autorizar", declaration_ref=ref, process_id="P-02", autoridad="autoridad-1")  # la declaración es de P-01
+        act = s.llamar("autorizar", declaration_ref=ref, process_id="P-01", autoridad="autoridad-1")[1]["activation_ref"]
+        c6, r6 = s.llamar("activar", activation_ref=act, process_id="P-02", plan_ref="PL-02", mes=3)  # la autorización es de P-01
+        c7, _ = s.llamar("activar", activation_ref=act, process_id="P-01", plan_ref="PL-01", mes=3)
+        c8, r8 = s.llamar("activar", activation_ref=act, process_id="P-01", plan_ref="PL-01", mes=3)  # ya se consumió
+        return (c1 == 403 and r1["reason_code"] == "autoridad_no_designada" and c2 == 200 and c3 == 200 and c4 == 400 and r4["reason_code"] == "campo_requerido"
+                and c5 == 403 and r5["reason_code"] == "autorizacion_no_aplica" and c6 == 403 and r6["reason_code"] == "autorizacion_no_aplica"
+                and c7 == 200 and c8 == 409 and r8["reason_code"] == "activacion_ya_usada")
     return sim(cfg, f)
 
 
@@ -439,7 +451,8 @@ def crit_v08(cfg):
         activada(s)
         c1, _ = s.llamar("transcurrido", process_id="P-01", horas=10)
         c2, r2 = s.llamar("transcurrido", process_id="P-01", horas=30)
-        return c1 == 200 and c2 == 202 and r2["reason_code"] == "tope_excedido"
+        c3, _ = s.llamar("transcurrido", process_id="P-01", horas=24)  # igual al MTD: no lo supera
+        return c1 == 200 and c2 == 202 and r2["reason_code"] == "tope_excedido" and c3 == 200
     return sim(cfg, f)
 
 
@@ -486,12 +499,15 @@ def crit_v12(cfg):
         c3, r3 = s.llamar("aprobar_cierre", process_id="P-01", aprobador="equipo-1", operador="equipo-1", autenticado=True)
         c4, r4 = s.llamar("aprobar_cierre", process_id="P-01", aprobador="externo-1", operador="equipo-1", autenticado=True)
         c5, r5 = s.llamar("cerrar", approval_ref=ap)  # omite el proceso
+        c8, r8 = s.llamar("aprobar_cierre", process_id="P-01", aprobador="dueno-1", operador="equipo-1", autenticado=False)
         c6, r6 = s.llamar("cerrar", process_id="P-01", approval_ref=ap)
         c7, r7 = s.llamar("cerrar", process_id="P-01", approval_ref=ap)  # la aprobación ya se consumió
+        c9, r9 = s.llamar("operar", process_id="P-01", funcion="cobro-manual", control_alterno="doble-firma")  # el cierre desactiva el modo
         return (c1 == 409 and r1["reason_code"] == "diferencias_sin_resolver" and c2 == 403 and r2["reason_code"] == "aprobacion_requerida"
                 and c3 == 403 and r3["reason_code"] == "aprobador_no_independiente" and c4 == 403 and r4["reason_code"] == "aprobador_no_autorizado"
                 and c5 == 400 and r5["reason_code"] == "campo_requerido" and c6 == 200 and r6["estado"] == "cerrado"
-                and c7 == 403 and r7["reason_code"] == "aprobacion_ya_usada")
+                and c7 == 403 and r7["reason_code"] == "aprobacion_ya_usada" and c8 == 401 and r8["reason_code"] == "aprobador_no_autenticado"
+                and c9 == 409 and r9["reason_code"] == "modo_no_activo")
     return sim(cfg, f)
 
 

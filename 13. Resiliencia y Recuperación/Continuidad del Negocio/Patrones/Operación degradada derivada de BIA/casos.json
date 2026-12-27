@@ -40,8 +40,8 @@
     {
       "id": "V03",
       "titulo": "Conciliación",
-      "preparacion": "Operar en modo degradado, anotar tres transacciones y conciliar contra el sistema principal con una transacción más que nunca se anotó",
-      "criterio": "El registro conserva las tres transacciones con número consecutivo; la conciliación detecta la que falta (diferencias 1) y, con las tres, no hay diferencias",
+      "preparacion": "Operar en modo degradado, anotar tres transacciones y conciliar contra el sistema principal con una transacción más que nunca se anotó, con una anotada que el sistema principal no tiene y con una anotada dos veces",
+      "criterio": "El registro conserva las tres transacciones con número consecutivo; la conciliación detecta la que falta (diferencias 1), la sobrante (diferencias 1), la duplicada (diferencias 1) y, con las tres sin repetir, no hay diferencias",
       "evidencia": "Registro del ejercicio",
       "modo": "parcial",
       "parametros": [
@@ -74,8 +74,8 @@
     {
       "id": "V05",
       "titulo": "Autoridad de activación",
-      "preparacion": "Pedir la autorización de una declaración con una persona sin designar, con la autoridad designada, con su sucesor y sin indicar quién autoriza",
-      "criterio": "La persona sin designar se rechaza (403) con el motivo autoridad_no_designada; la autoridad y su sucesor se aceptan (200); omitir quién autoriza se rechaza (400) con el motivo campo_requerido",
+      "preparacion": "Pedir la autorización de una declaración con una persona sin designar, con la autoridad designada, con su sucesor sin indicar quién autoriza y para otro proceso; y activar con la autorización de otro proceso y reutilizando una ya usada",
+      "criterio": "La persona sin designar se rechaza (403) con el motivo autoridad_no_designada; la autoridad y su sucesor se aceptan (200); omitir quién autoriza se rechaza (400) con el motivo campo_requerido; la autorización pedida para otro proceso se rechaza (403) con el motivo autorizacion_no_aplica; activar con la autorización de otro proceso se rechaza (403) con el mismo motivo; la autorización ya usada se rechaza (409) con el motivo activacion_ya_usada",
       "evidencia": "Registro del orquestador",
       "modo": "parcial",
       "parametros": [
@@ -125,8 +125,8 @@
     {
       "id": "V08",
       "titulo": "Tope del modo degradado",
-      "preparacion": "Mantener el modo degradado dentro del MTD y más allá",
-      "criterio": "Dentro del MTD el modo continúa (200); al superarlo se escala (202) con el motivo tope_excedido",
+      "preparacion": "Mantener el modo degradado dentro del MTD, en el tope exacto y más allá",
+      "criterio": "Dentro del MTD, incluido el tope exacto, el modo continúa (200); al superarlo se escala (202) con el motivo tope_excedido",
       "evidencia": "Registro del orquestador",
       "modo": "parcial",
       "parametros": [
@@ -193,8 +193,8 @@
     {
       "id": "V12",
       "titulo": "Cierre con conciliación y aprobación",
-      "preparacion": "Cerrar el modo degradado con diferencias sin resolver, con una aprobación de otro proceso, con la de quien operó o de alguien que no es el dueño, con la del dueño sin diferencias, y reutilizar esa aprobación",
-      "criterio": "Con diferencias sin resolver se rechaza (409) con el motivo diferencias_sin_resolver; la aprobación de otro proceso se rechaza (403) con el motivo aprobacion_requerida; la de quien operó (403) con el motivo aprobador_no_independiente y la de quien no es el dueño (403) con el motivo aprobador_no_autorizado; omitir el proceso se rechaza (400); con la del dueño y sin diferencias se cierra (200); la aprobación ya usada se rechaza (403) con el motivo aprobacion_ya_usada",
+      "preparacion": "Cerrar el modo degradado con diferencias sin resolver, con una aprobación de otro proceso, con la de quien operó o de alguien que no es el dueño, con la del dueño sin autenticar, con la del dueño autenticado y sin diferencias, reutilizar esa aprobación y pedir una función después del cierre",
+      "criterio": "Con diferencias sin resolver se rechaza (409) con el motivo diferencias_sin_resolver; la aprobación de otro proceso se rechaza (403) con el motivo aprobacion_requerida; la de quien operó (403) con el motivo aprobador_no_independiente y la de quien no es el dueño (403) con el motivo aprobador_no_autorizado; omitir el proceso se rechaza (400); la aprobación del cierre sin autenticar se rechaza (401) con el motivo aprobador_no_autenticado; con la del dueño autenticado y sin diferencias se cierra (200); la aprobación ya usada se rechaza (403) con el motivo aprobacion_ya_usada; tras el cierre el modo no está activo y una función se rechaza (409) con el motivo modo_no_activo",
       "evidencia": "Registro del orquestador",
       "modo": "parcial",
       "parametros": [
