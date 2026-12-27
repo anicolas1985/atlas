@@ -14,7 +14,8 @@
 | Última revisión | 2026-12-27, propuesta ampliada sin revisión humana independiente |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
-| Alcance | Autorización del dueño del servicio, alcance y ventana, una dependencia por ejercicio, condiciones de parada, criterios fijados antes, medición por un observador independiente, comparación con objetivos aprobados, resultado inalterable, hallazgos con dueño y fecha, y repetición tras corregir |
+| Alcance | Plan autorizado, condiciones de parada, medición de RTO y RPO, comparación con objetivos y repetición tras corregir |
+| Alcance ampliado (versión 0.2) | Autorización del dueño del servicio, alcance y ventana, una dependencia por ejercicio, condiciones de parada, criterios fijados antes, medición por un observador independiente, comparación con objetivos aprobados, resultado inalterable, hallazgos con dueño y fecha, y repetición tras corregir |
 | Fuera de alcance | Diseño de la arquitectura resiliente |
 | Fuera de alcance ampliado (versión 0.2) | El coordinador, la inyección de fallas y la dependencia reales; los experimentos sobre tráfico de producción sin ventana (los principios del caos los prefieren; este patrón parte de un laboratorio o de una ventana autorizada); los objetivos de recuperación y su aprobación (capacidad Continuidad del Negocio); el acuerdo con el proveedor de una dependencia externa (dominio 03); la autenticación del dueño y del observador (dominio 04) |
 
