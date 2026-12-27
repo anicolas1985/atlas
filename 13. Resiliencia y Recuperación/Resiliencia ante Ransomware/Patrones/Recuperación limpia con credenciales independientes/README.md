@@ -14,7 +14,8 @@
 | Última revisión | 2026-12-27, propuesta ampliada sin revisión humana independiente |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
-| Alcance | Inicio de la recuperación por el equipo de crisis designado, dominio administrativo independiente con credenciales nuevas, acotadas y de vida corta, copias fuera del alcance del entorno comprometido, verificadas contra un manifiesto independiente y anteriores al compromiso, entorno limpio y aislado, análisis del servicio restaurado, reconexión aprobada por el dueño, rotación de credenciales y claves antes de reconectar y monitoreo reforzado con reaislamiento |
+| Alcance | Dominio administrativo independiente, entorno limpio, verificación de la copia y reconexión aprobada |
+| Alcance ampliado (versión 0.2) | Inicio de la recuperación por el equipo de crisis designado, dominio administrativo independiente con credenciales nuevas, acotadas y de vida corta, copias fuera del alcance del entorno comprometido, verificadas contra un manifiesto independiente y anteriores al compromiso, entorno limpio y aislado, análisis del servicio restaurado, reconexión aprobada por el dueño, rotación de credenciales y claves antes de reconectar y monitoreo reforzado con reaislamiento |
 | Fuera de alcance | Detección del ataque y negociación |
 | Fuera de alcance ampliado (versión 0.2) | Los sistemas, las copias, los backups, las credenciales y las restauraciones reales; la contención y la erradicación del ataque y la estimación de la fecha del compromiso (dominio 12); la identidad de las personas y el emisor de las credenciales (dominio 04); el aislamiento de red como tal (dominio 06); la detección y el monitoreo como tales (dominio 11); la segregación de las copias y el orden de restauración (capacidades Backup y Restauración y Disaster Recovery); la comunicación con las partes interesadas |
 
