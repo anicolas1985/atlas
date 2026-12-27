@@ -4,10 +4,11 @@ Qué se ejecuta aquí: el criterio de aceptación de V01 a V13 contra un coordin
 objetivos, identidades y un backlog sintéticos EN MEMORIA y los valores de config.yaml, y contra variantes defectuosas (un valor relajado de
 config.yaml). No hay dependencia, proveedor, entorno ni servicio real: ninguna prueba inyecta una falla, detiene un servicio ni toca otro sistema. El
 tiempo es un número de minutos que manda la prueba. Qué modela el simulador:
-  - autorizar: la autorización la da el dueño del servicio, autenticado y distinto del coordinador;
-  - planificar: exige la autorización, el alcance y la ventana, una dependencia por ejercicio, un entorno aislado o una ventana con aviso, el acuerdo
+  - autorizar: la autorización la da el dueño del servicio, autenticado y distinto del coordinador, y queda atada a los ejercicios y a las
+    dependencias que nombra;
+  - planificar: exige la autorización (que sea para ese ejercicio y esas dependencias), el alcance y la ventana, una dependencia por ejercicio, un entorno aislado o una ventana con aviso, el acuerdo
     del proveedor si la dependencia es de un tercero y un criterio (métrica y umbral) fijado antes;
-  - iniciar, cambiar_criterio, avanzar y parar: el criterio no cambia con el ejercicio en curso, la caída que pasa del umbral detiene el ejercicio y la
+  - iniciar, cambiar_criterio, avanzar y parar: el criterio no cambia una vez planificado el ejercicio (ni en curso, ni terminado, detenido o medido), la caída que pasa del umbral detiene el ejercicio y la
     parada manual lo detiene;
   - medir y veredicto: el observador debe ser distinto del coordinador, y solo se compara con un objetivo aprobado;
   - corregir_medicion: el resultado no se cambia; la corrección es una entrada nueva que cita la anterior;
@@ -104,18 +105,23 @@ class Estado:
             if b.get("dueno") == b.get("coordinador"):
                 return self._rechazo(403, "autorizador_no_independiente", {**b, "actor": b.get("dueno")})
         ref = f"AU-{len(self.autorizaciones) + 1}"
-        self.autorizaciones[ref] = b.get("dueno")
+        self.autorizaciones[ref] = {"dueno": b.get("dueno"), "ejercicios": set(b.get("exercise_ids") or []), "targets": set(b.get("targets") or [])}
         return 200, {"decision": "allow", "autorizacion_ref": ref}
 
     def op_planificar(self, b):
         r, ex = self.r, b["exercise_id"]
         if r["owner_approval"] == "required-distinct" and b.get("autorizacion_ref") not in self.autorizaciones:
             return self._rechazo(403, "autorizacion_requerida", b)
+        aut = self.autorizaciones.get(b.get("autorizacion_ref"))
+        if r["owner_approval"] == "required-distinct" and ex not in aut["ejercicios"]:
+            return self._rechazo(403, "autorizacion_no_aplica", b)
         if r["test_scope"] == "authorized":
             if any(t not in ALCANCE for t in b["targets"]):
                 return self._rechazo(403, "fuera_de_alcance", b)
             if not VENTANA[0] <= b.get("hora", 0) <= VENTANA[1]:
                 return self._rechazo(403, "fuera_de_ventana", b)
+        if r["owner_approval"] == "required-distinct" and any(t not in aut["targets"] for t in b["targets"]):
+            return self._rechazo(403, "autorizacion_no_aplica", b)
         if r["blast_radius"] == "single-dependency" and len(b["targets"]) > 1:
             return self._rechazo(409, "radio_excedido", b)
         if r["exercise_env"] == "isolated-or-window" and b.get("entorno") == "produccion" and not b.get("aviso"):
@@ -134,7 +140,7 @@ class Estado:
 
     def op_cambiar_criterio(self, b):
         e = self.ejercicios[b["exercise_id"]]
-        if self.r["criteria"] == "defined-before" and e["estado"] == "en_curso":
+        if self.r["criteria"] == "defined-before":  # fijado al planificar: en cualquier estado, también con el resultado a la vista
             return self._rechazo(409, "criterio_fijado", b)
         e["criterio"] = b["criterio"]
         return 200, {"decision": "allow", "criterio": e["criterio"]}
@@ -270,8 +276,11 @@ def plan(s, ex="EX-01", **kw):
     return s.llamar("planificar", **datos)
 
 
-def autorizada(s):
-    return s.llamar("autorizar", coordinador="coord-1", dueno="dueno-1", autenticado=True)[1]["autorizacion_ref"]
+EJERCICIOS = ["EX-01", "EX-02", "EX-03"]
+
+
+def autorizada(s, ejercicios=EJERCICIOS, targets=("dep-a", "dep-b")):
+    return s.llamar("autorizar", coordinador="coord-1", dueno="dueno-1", autenticado=True, exercise_ids=list(ejercicios), targets=list(targets))[1]["autorizacion_ref"]
 
 
 def crit_v01(cfg):
@@ -324,9 +333,19 @@ def crit_v05(cfg):
         ref = autorizada(s)
         c1, r1 = plan(s, criterio=None, autorizacion_ref=ref)
         c2, _ = plan(s, autorizacion_ref=ref)
+        nuevo = {"metrica": "rto_min", "umbral": 999}
         s.llamar("iniciar", exercise_id="EX-01")
-        c3, r3 = s.llamar("cambiar_criterio", exercise_id="EX-01", criterio={"metrica": "rto_min", "umbral": 999})
-        return c1 == 409 and r1["reason_code"] == "criterio_requerido" and c2 == 200 and c3 == 409 and r3["reason_code"] == "criterio_fijado"
+        c3, r3 = s.llamar("cambiar_criterio", exercise_id="EX-01", criterio=nuevo)
+        s.llamar("avanzar", exercise_id="EX-01", minutos=10)  # terminado
+        c4, r4 = s.llamar("cambiar_criterio", exercise_id="EX-01", criterio=nuevo)
+        s.llamar("medir", exercise_id="EX-01", observador="obs-1", mediciones={"rto_min": 90})
+        c5, r5 = s.llamar("cambiar_criterio", exercise_id="EX-01", criterio=nuevo)
+        plan(s, "EX-02", autorizacion_ref=ref)
+        s.llamar("iniciar", exercise_id="EX-02")
+        s.llamar("avanzar", exercise_id="EX-02", minutos=20)  # detenido por umbral
+        c6, r6 = s.llamar("cambiar_criterio", exercise_id="EX-02", criterio=nuevo)
+        return (c1 == 409 and r1["reason_code"] == "criterio_requerido" and c2 == 200
+                and all(c == 409 and x["reason_code"] == "criterio_fijado" for c, x in ((c3, r3), (c4, r4), (c5, r5), (c6, r6))))
     return sim(cfg, f)
 
 
@@ -381,9 +400,12 @@ def crit_v10(cfg):
         c1, r1 = plan(s, autorizacion_ref=None)
         c2, r2 = s.llamar("autorizar", coordinador="coord-1", dueno="coord-1", autenticado=True)
         c3, r3 = s.llamar("autorizar", coordinador="coord-1", dueno="dueno-1", autenticado=False)
-        c4, r4 = s.llamar("autorizar", coordinador="coord-1", dueno="dueno-1", autenticado=True)
+        c4, r4 = s.llamar("autorizar", coordinador="coord-1", dueno="dueno-1", autenticado=True, exercise_ids=["EX-01"], targets=["dep-a"])
         c5, _ = plan(s, autorizacion_ref=r4["autorizacion_ref"])
-        return (c1 == 403 and r1["reason_code"] == "autorizacion_requerida" and c2 == 403 and r2["reason_code"] == "autorizador_no_independiente"
+        c6, r6 = plan(s, "EX-09", autorizacion_ref=r4["autorizacion_ref"])  # autorización de otro ejercicio
+        c7, r7 = plan(s, "EX-02", targets=["dep-b"], acuerdo_ref="AGR-01", autorizacion_ref=autorizada(s, ["EX-02"], ["dep-a"]))  # otra dependencia
+        return (c6 == 403 and r6["reason_code"] == "autorizacion_no_aplica" and c7 == 403 and r7["reason_code"] == "autorizacion_no_aplica"
+                and c1 == 403 and r1["reason_code"] == "autorizacion_requerida" and c2 == 403 and r2["reason_code"] == "autorizador_no_independiente"
                 and c3 == 401 and r3["reason_code"] == "autorizador_no_autenticado" and c4 == 200 and c5 == 200)
     return sim(cfg, f)
 
@@ -457,6 +479,18 @@ def test_config_conforme_cumple_el_criterio(v):
 def test_variante_defectuosa_incumple_el_criterio(v, i):
     crit, variantes = CRITERIOS[v]
     assert not crit(variantes[i]), f"{v}: la variante {i} debería incumplir el criterio y lo cumple"
+
+
+def test_criterio_que_solo_se_fija_en_curso_incumple_v05(monkeypatch):
+    """Variante defectuosa del código (no de config.yaml): rechaza el cambio solo con el ejercicio en curso, como antes de la revisión."""
+    def solo_en_curso(self, b):
+        e = self.ejercicios[b["exercise_id"]]
+        if e["estado"] == "en_curso":
+            return self._rechazo(409, "criterio_fijado", b)
+        e["criterio"] = b["criterio"]
+        return 200, {"decision": "allow", "criterio": e["criterio"]}
+    monkeypatch.setattr(Estado, "op_cambiar_criterio", solo_en_curso)
+    assert not crit_v05(CFG)
 
 
 def test_el_simulador_solo_escucha_en_loopback():
