@@ -4,10 +4,46 @@
   "pattern": "Restauración ordenada por dependencias",
   "capability": "Disaster Recovery",
   "source": {
-    "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-34 Rev.1, SP 800-184, SP 800-209, CSF 2.0 e IR 8374 leídos en su PDF; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Orquestador DR",
+    "parameters": {
+      "mode": "controlled",
+      "graph_versioned": true,
+      "tiers": [
+        "identity",
+        "network",
+        "data",
+        "application"
+      ],
+      "cycles_allowed": false,
+      "verify_integrity_before_restore": true,
+      "fallback_to_previous_verified": true,
+      "keys_location": "outside-restore-cycle",
+      "isolated": true,
+      "production_credentials_allowed": false,
+      "scope": "alternate-env-only",
+      "ttl_minutes": 60,
+      "requires_health_check": true,
+      "requires_identity_dependency_ok": true,
+      "measure_rto_rpo": true,
+      "source": "BIA-approved",
+      "rto_minutes": 120,
+      "rpo_minutes": 60,
+      "layer_limit_minutes": 45,
+      "on_exceed": "escalate",
+      "approval_required": true,
+      "approver": "distinct-authenticated",
+      "divergence_check": true,
+      "offsite_copy": true,
+      "full_restore_per_year_min": 1,
+      "partial_restore_per_quarter_min": 1
+    }
+  },
   "flows": [
     {
       "id": "F01",
@@ -17,79 +53,219 @@
       "example": {
         "service_id": "S-01",
         "backup_ref": "B-01",
+        "integrity": "sha256:<synthetic>",
         "dependency": "db-a",
+        "key_ref": "K-01",
         "target_env": "isolated-dr"
       },
       "validate_at": "Orquestador DR",
-      "validation": "Orquestador verifica identidad, integridad, red, capacidad y secuencia"
+      "validation": "El orquestador verifica la huella de integridad, que el grafo no tenga ciclos, que la clave de la copia no dependa de una capa por restaurar y que haya capacidad antes de actuar."
+    },
+    {
+      "id": "F05",
+      "from": "Orquestador DR",
+      "to": "Plan por dependencias",
+      "interface": "Lectura de plan",
+      "example": {
+        "tiers": [
+          "identity",
+          "network",
+          "data",
+          "application"
+        ],
+        "graph_version": "g-001"
+      },
+      "validate_at": "Plan por dependencias",
+      "validation": "El orden se respeta"
+    },
+    {
+      "id": "F10",
+      "from": "Credencial de recuperación",
+      "to": "Orquestador DR",
+      "interface": "Credencial efímera de recuperación",
+      "example": {
+        "credential_ref": "<ephemeral, runtime only>",
+        "scope": "alternate-env",
+        "expires_in": "short"
+      },
+      "validate_at": "Orquestador DR",
+      "validation": "La credencial solo vale en el entorno alterno, vence pronto y no se guarda en el registro ni en el plan."
     },
     {
       "id": "F02",
       "from": "Orquestador DR",
-      "to": "Entorno alternativo",
+      "to": "Entorno alterno",
       "interface": "Operaciones de restauración y healthcheck",
       "example": {
         "service_id": "S-01",
+        "tier": "identity",
         "restore_ref": "R-01",
         "data_cutoff": "2030-01-01T00:00:00Z",
-        "health": "pass"
+        "credential_ref": "<ephemeral, runtime only>"
       },
-      "validate_at": "Entorno alternativo",
-      "validation": "Dueño verifica funcionalidad, integridad y tiempo real; mide RTO/RPO"
+      "validate_at": "Entorno alterno",
+      "validation": "El entorno alterno valida su capa; el orquestador no avanza a la siguiente si falla o si excede su tope."
+    },
+    {
+      "id": "F06",
+      "from": "Entorno alterno",
+      "to": "Verificación de salud por capa",
+      "interface": "Verificación de salud",
+      "example": {
+        "tier": "identity",
+        "result": "pass"
+      },
+      "validate_at": "Verificación de salud por capa",
+      "validation": "No se avanza sin salud verde"
     },
     {
       "id": "F03",
-      "from": "Orquestador DR",
-      "to": "Inventario y copias",
-      "interface": "response or workflow status through authenticated channel",
+      "from": "Entorno alterno",
+      "to": "Orquestador DR",
+      "interface": "Estado de la restauración",
       "example": {
-        "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "service_id": "S-01",
+        "tier": "identity",
+        "health": "pass",
+        "elapsed_minutes": 20
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Orquestador DR",
+      "validation": "El orquestador solo toma como recuperada una capa con verificación funcional, no por «proceso terminado»."
+    },
+    {
+      "id": "F07",
+      "from": "Orquestador DR",
+      "to": "Aprobación humana del regreso",
+      "interface": "Solicitud de aprobación del regreso",
+      "example": {
+        "service_id": "S-01",
+        "divergence": "none",
+        "requester": "synthetic-operator"
+      },
+      "validate_at": "Aprobación humana del regreso",
+      "validation": "Solo aprueba un humano autorizado"
+    },
+    {
+      "id": "F08",
+      "from": "Aprobación humana del regreso",
+      "to": "Orquestador DR",
+      "interface": "Respuesta de aprobación autenticada",
+      "example": {
+        "approval_ref": "AP-01",
+        "approver_ref": "synthetic-approver",
+        "service_id": "S-01"
+      },
+      "validate_at": "Orquestador DR",
+      "validation": "El orquestador comprueba que el aprobador esté autenticado y no sea quien opera la recuperación."
+    },
+    {
+      "id": "F09",
+      "from": "Orquestador DR",
+      "to": "Producción",
+      "interface": "Operación de regreso",
+      "example": {
+        "service_id": "S-01",
+        "approval_ref": "AP-01",
+        "dr_data_version": 41,
+        "prod_data_version": 40
+      },
+      "validate_at": "Producción",
+      "validation": "El regreso exige aprobación y verifica que los datos no divergieron; hay un plan de reversión."
     },
     {
       "id": "F04",
       "from": "Orquestador DR",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
-        "correlation_id": "R-01",
-        "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
-        "decision": "deny",
+        "service_id": "S-01",
+        "tier": "identity",
+        "decision": "recovered",
+        "elapsed_minutes": 20,
+        "integrity": "verified",
         "policy_version": "example-v1"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización; sin evidencia no se declara la recuperación."
     }
   ],
-  "configuration": {
-    "status": "conceptual configuration not vendor syntax",
-    "location": "Orquestador DR",
-    "parameters": {
-      "dependency_order": "explicit",
-      "failback": "controlled",
-      "rto_rpo": "BIA-approved"
-    }
-  },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Intentar restaurar la aplicación antes que la identidad y después restaurar en el orden del grafo",
+      "expected": "Fuera de orden se rechaza (409) con el motivo dependencia_pendiente; en el orden del grafo se acepta cada capa (200)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Base restaurada pero dependencia de identidad no funciona",
-      "expected": "No declarar servicio recuperado; corregir dependencia y retest",
+      "stimulus": "Alterar un byte de una copia sintética y restaurar; repetir sin una copia anterior verificada",
+      "expected": "La verificación falla y se usa la copia anterior verificada (200, con la copia usada indicada); sin copia anterior se rechaza (409) con el motivo copia_no_verificada",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Restaurar la base pero dejar sin funcionar el servicio de identidad y pedir la declaración de recuperado",
+      "expected": "El servicio no se declara recuperado (409) con el motivo identidad_no_operativa; con salud funcional e identidad operativa se declara recuperado (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Restaurar con una credencial de producción, restaurar hacia producción y restaurar en el entorno aislado con la credencial de recuperación",
+      "expected": "La credencial de producción se rechaza (403) con el motivo credencial_de_produccion; el destino producción se rechaza (403) con el motivo fuera_del_entorno_aislado; el entorno aislado con la credencial de recuperación se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Hacer un ejercicio sintético con el tiempo como número de minutos, dentro y fuera del objetivo, y un corte de datos fuera del RPO",
+      "expected": "Quedan los minutos por capa y el total; dentro del RTO el resultado es cumple (200); fuera del RTO o del RPO es no_cumple (200) con la marca rto_excedido o rpo_excedido",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Hacer restauraciones y rechazos con una credencial, un contenido de copia y un dato personal sintéticos y leer los eventos",
+      "expected": "Identificadores, decisión y tiempos; sin credenciales, contenido de copias ni datos personales",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Pedir el regreso sin aprobación, con aprobación y datos divergentes, y con aprobación y sin divergencia",
+      "expected": "Sin aprobación se rechaza (403) con el motivo aprobacion_requerida; con divergencia se rechaza (409) con el motivo datos_divergentes; con aprobación y sin divergencia se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Revisar el registro de ejercicios del último año",
+      "expected": "Hay al menos un ejercicio completo en el año y uno parcial en el trimestre",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Pedir una credencial de recuperación con alcance sobre producción, una con vida de 6 horas y una acotada al entorno alterno de 60 minutos",
+      "expected": "La de alcance sobre producción se rechaza (403) con el motivo credencial_sin_acotar; la de 6 horas (403) con el motivo credencial_sin_vencimiento; la acotada se emite (200) y no aparece en el registro",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Aprobar el regreso con el mismo operador, con una persona sin autenticar y con otra persona autenticada",
+      "expected": "El mismo operador se rechaza (403) con el motivo aprobador_no_independiente; el no autenticado (401) con el motivo aprobador_no_autenticado; otra persona autenticada se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Restaurar la copia de la capa de identidad con la clave guardada en esa misma capa y con la clave guardada fuera del ciclo",
+      "expected": "Con la clave en la capa de identidad se rechaza (409) con el motivo clave_circular; con la clave fuera del ciclo se restaura (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Restaurar una capa que tarda 30 minutos y otra que tarda 60 con el tiempo como número",
+      "expected": "La de 30 minutos sigue sin escalar (200); la de 60 se marca escalada (202) con el motivo tope_excedido y el orquestador no avanza a la capa siguiente",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Leer el plan con el sitio principal caído y con el sitio en pie",
+      "expected": "Con el sitio principal caído el plan se lee desde la copia fuera del sitio (200, origen fuera_del_sitio); con el sitio en pie se lee del principal (200, origen sitio_principal); sin copia fuera del sitio y con el principal caído no hay plan (503, plan_no_disponible)",
       "status": "not_run"
     }
   ]
