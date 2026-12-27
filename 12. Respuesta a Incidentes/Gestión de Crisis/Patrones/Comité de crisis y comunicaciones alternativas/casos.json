@@ -6,65 +6,171 @@
     {
       "id": "V01",
       "titulo": "Activación",
-      "preparacion": "Simular un evento que cumple los criterios",
-      "criterio": "El comité se activa",
+      "preparacion": "Informar al comité simulado un evento sintético que no cumple los criterios y otro que sí",
+      "criterio": "El evento que no cumple los criterios no activa el comité (409) con el motivo criterios_no_cumplidos; el que cumple lo activa (201) y el evento lo registra",
       "evidencia": "Registro del comité",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Activación por criterios aprobados"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Simular un evento de laboratorio que cumple los criterios.",
-        "Esperado: el comité se activa."
+        "Simular un evento de laboratorio que cumple los criterios y otro que no.",
+        "Esperado: el comité se activa solo con el primero.",
+        "Parte simulada: los criterios como una tabla en memoria; queda manual: los criterios reales, que fija la dirección."
       ]
     },
     {
       "id": "V02",
       "titulo": "Canal primario caído",
-      "preparacion": "Simular la falla del canal corporativo",
-      "criterio": "El comité usa el alternativo",
+      "preparacion": "Simular la falla del canal corporativo y coordinar por el primario y por el alternativo",
+      "criterio": "Coordinar por el canal primario caído falla (503) con el motivo canal_primario_no_disponible; coordinar por el alternativo funciona (200) y el evento lo registra",
       "evidencia": "Registro del ejercicio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Canal alternativo obligatorio"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Simular en el ejercicio la falla del canal corporativo.",
-        "Esperado: el comité coordina por el canal alternativo."
+        "Esperado: el comité coordina por el canal alternativo.",
+        "Parte simulada: la falla como un valor; queda manual: el canal alternativo real, ensayado y conocido por el comité."
       ]
     },
     {
       "id": "V03",
       "titulo": "Mensaje sin autorización",
-      "preparacion": "Intentar enviar un mensaje externo sin autorización",
-      "criterio": "Se bloquea",
+      "preparacion": "Intentar enviar un mensaje externo sintético sin aprobador, con un aprobador que no es de la función responsable y con uno que sí lo es",
+      "criterio": "Sin aprobador y con un aprobador no designado se rechaza (403) con el motivo mensaje_sin_autorizacion; con el aprobador designado se acepta (200) y el envío registra el aprobador y la versión",
       "evidencia": "Registro del comité",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Mensaje externo autorizado"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Intentar enviar un mensaje externo de laboratorio sin autorización.",
-        "Esperado: se bloquea."
+        "Esperado: se bloquea.",
+        "Parte simulada: aprobadores como valores; queda manual: quién es la función responsable, que define la organización."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Provocar rechazos con una credencial, un token y un contenido de sesión sintéticos y leer los eventos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: valores sintéticos; queda manual: el registro real y su retención."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Decisión sin autoridad",
+      "preparacion": "Pedir una decisión a quien no tiene autoridad, al titular, y al suplente cuando el titular está ausente",
+      "criterio": "Quien no tiene autoridad se rechaza (403) con el motivo sin_autoridad; el titular decide (200); con el titular ausente decide el suplente (200) y el evento lo registra",
+      "evidencia": "Registro del comité",
+      "modo": "parcial",
+      "parametros": [
+        "Autoridad y suplentes designados"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir una decisión de laboratorio a alguien sin autoridad designada.",
+        "Esperado: se rechaza.",
+        "Parte simulada: titular y suplente como valores; queda manual: la designación real y su aprobación por la dirección."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Canal alterno en la infraestructura afectada",
+      "preparacion": "Declarar comprometida la infraestructura corporativa sintética y coordinar por un canal alterno que corre sobre ella y por otro que no",
+      "criterio": "El canal alterno sobre la infraestructura comprometida se rechaza (409) con el motivo canal_no_independiente; el externo se acepta (200)",
+      "evidencia": "Registro del ejercicio",
+      "modo": "parcial",
+      "parametros": [
+        "Canal alterno independiente de la infraestructura afectada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Elegir en el ejercicio un canal alterno que usa el directorio corporativo comprometido.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la infraestructura como una etiqueta; queda manual: la independencia real de red, de cuentas y de proveedor (dominios 06 y 04)."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Suplantación en el canal alterno",
+      "preparacion": "Pedir entrar al canal alterno a un miembro con una prueba sintética válida, a otro con una prueba inválida y a alguien que no es miembro",
+      "criterio": "La prueba inválida se rechaza (401) con el motivo miembro_no_autenticado y quien no es miembro se rechaza (403) con el motivo no_es_miembro; el miembro autenticado entra (200); la prueba no queda en el registro",
+      "evidencia": "Registro del ejercicio",
+      "modo": "parcial",
+      "parametros": [
+        "Miembros autenticados en el canal alterno"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir entrar al canal alterno de laboratorio con una prueba de identidad falsa.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la prueba como un valor sintético; queda manual: el autenticador real de cada miembro y su entrega previa (dominio 04)."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Mensaje sin revisión legal",
+      "preparacion": "Enviar un mensaje externo sintético autorizado sin revisión legal y otro con revisión legal aprobada",
+      "criterio": "Sin revisión legal se rechaza (409) con el motivo sin_revision_legal; con la revisión aprobada se acepta (200)",
+      "evidencia": "Registro del comité",
+      "modo": "parcial",
+      "parametros": [
+        "Revisión legal antes de comunicar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un mensaje de laboratorio autorizado sin la revisión del área legal.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la revisión como un valor; queda manual: la revisión real del área legal y quién la hace."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Destinatario no autorizado",
+      "preparacion": "Enviar un mensaje sintético a un grupo que no está autorizado para él y a otro que sí",
+      "criterio": "El grupo no autorizado se rechaza (403) con el motivo destinatario_no_autorizado; el autorizado se acepta (200)",
+      "evidencia": "Registro del comité",
+      "modo": "parcial",
+      "parametros": [
+        "Destinatarios por grupo autorizado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un mensaje de laboratorio a un grupo no autorizado para ese mensaje.",
+        "Esperado: se rechaza.",
+        "Parte simulada: grupos como valores; queda manual: los grupos reales y los acuerdos de intercambio con proveedores."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Versión no aprobada",
+      "preparacion": "Aprobar un mensaje sintético, enviar una versión modificada y enviar la versión aprobada",
+      "criterio": "La versión modificada se rechaza (409) con el motivo version_no_aprobada; la aprobada se acepta (200) y el envío registra la versión y el aprobador",
+      "evidencia": "Registro del comité",
+      "modo": "parcial",
+      "parametros": [
+        "Versión aprobada del mensaje"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Modificar un texto de laboratorio ya aprobado y pedir enviarlo.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el resumen del texto como un valor; queda manual: el repositorio real de mensajes y su control de versiones."
       ]
     }
   ]

@@ -20,6 +20,30 @@
         {
           "nombre": "Mensaje externo autorizado",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Autoridad y suplentes designados",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Canal alterno independiente de la infraestructura afectada",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Miembros autenticados en el canal alterno",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Revisión legal antes de comunicar",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Destinatarios por grupo autorizado",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Versión aprobada del mensaje",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
@@ -47,13 +71,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IR-8: Incident Response Plan",
+          "clausula": "IR-8: el plan de respuesta a incidentes describe la estructura de la capacidad de respuesta, define los incidentes reportables, trata el intercambio de información y designa de forma explícita la responsabilidad de la respuesta (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IR-4: Incident Handling",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MA-04 (N1): escalar suele significar aumentar recursos o plazos, y elevar suele significar involucrar a un nivel más alto de la dirección en la respuesta (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MA-01 (R3): iniciar la ejecución de otros planes de ciberseguridad según haga falta, por ejemplo los de continuidad del negocio y recuperación ante desastres, para apoyar la respuesta (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
         }
       ],
       "caracter": "advisory",
@@ -61,7 +90,7 @@
       "prueba": "V01",
       "recomendado": "el comité se activa con criterios definidos (impacto, alcance, duración)",
       "riesgo_laxo": "Crisis sin respuesta coordinada, o comités activados sin necesidad.",
-      "riesgo_estricto": "Criterios muy bajos activan el comité de forma excesiva."
+      "riesgo_estricto": "Criterios muy bajos activan el comité de forma excesiva. **Parcial:** ninguna fuente leída define criterios de activación de un comité de crisis; IR-8 pide definir los incidentes reportables y RS.MA-04 distingue escalar de elevar. Los criterios son del patrón; ISO 22320 es de pago y no se leyó."
     },
     {
       "nombre": "Canal alternativo obligatorio",
@@ -70,12 +99,17 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CP-2: Contingency Plan",
+          "clausula": "CP-2: el plan de contingencia cubre los roles y responsabilidades de contingencia con personas asignadas y su información de contacto, y el mantenimiento de las funciones esenciales pese a una interrupción o compromiso; la guía menciona flujos de información alternos y modos reservados para cuando los sistemas están bajo ataque (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CP-8: Telecommunications Services",
+          "clausula": "CP-8: establecer servicios de telecomunicaciones alternos que permitan reanudar las funciones esenciales cuando fallan los primarios; la guía dice que reflejan los requisitos de continuidad del plan de contingencia (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4(3): identificar las clases de incidentes y las acciones que aseguran la continuidad de las funciones de la misión, como la degradación ordenada, el apagado o el modo manual (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -84,7 +118,7 @@
       "prueba": "V02",
       "recomendado": "existe un canal alternativo fuera del habitual, probado y conocido por el comité",
       "riesgo_laxo": "La coordinación depende del sistema que falló.",
-      "riesgo_estricto": "Mantener un canal paralelo cuesta y requiere ensayo."
+      "riesgo_estricto": "Mantener un canal paralelo cuesta y requiere ensayo. **Parcial:** CP-8 trata de servicios de telecomunicaciones alternos para el sitio y CP-2 e IR-4(3) mencionan flujos de información alternos; que el comité de crisis tenga un canal de coordinación alterno es aplicación del patrón."
     },
     {
       "nombre": "Mensaje externo autorizado",
@@ -93,8 +127,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IR-6: Incident Reporting",
+          "clausula": "IR-6: exigir que el personal reporte los incidentes sospechosos a la capacidad de respuesta dentro de un plazo definido y reportar la información a las partes definidas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.CO-03 (R4): establecer y seguir procedimientos de comunicación con los medios para la respuesta a incidentes, acordes con las políticas de la organización sobre la interacción con los medios y la divulgación de información (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RC.CO-04: las actualizaciones públicas sobre la recuperación se comparten con métodos y mensajes aprobados (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
         }
       ],
       "caracter": "advisory",
@@ -102,7 +146,7 @@
       "prueba": "V03",
       "recomendado": "todo mensaje externo lo autoriza la función responsable y se registra la versión",
       "riesgo_laxo": "Mensajes contradictorios o no validados.",
-      "riesgo_estricto": "La autorización demora comunicaciones urgentes; se prepararán plantillas."
+      "riesgo_estricto": "La autorización demora comunicaciones urgentes; se prepararán plantillas. **Parcial:** ninguna fuente leída dice quién es la función responsable ni exige registrar la versión del mensaje; IR-6 trata de reportar a las partes definidas y RS.CO-03 y RC.CO-04 piden procedimientos y mensajes aprobados. Quién autoriza lo define la organización."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -111,8 +155,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro contra el acceso, la modificación y el borrado no autorizados, y alertar si se detectan (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.AN-06 (R1 y N2): proteger la confidencialidad y la integridad de los registros de la respuesta y dejar el acceso solo a personal autorizado, porque pueden contener información sensible (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
         }
       ],
       "caracter": "advisory",
@@ -120,7 +174,160 @@
       "prueba": "V04",
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
-      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia. Ninguna fuente enumera las exclusiones."
+    },
+    {
+      "nombre": "Autoridad y suplentes designados",
+      "valor": "autoridad designada con suplentes",
+      "componente": "Comité de crisis",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "GV.RR-02 (R1 y R2): documentar en las políticas todos los roles y responsabilidades de la respuesta a incidentes y designar a las personas o partes la autoridad necesaria para cumplirlos (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "§2.2: la dirección supervisa la respuesta y puede tener autoridad de decisión sobre acciones de alto impacto, como apagar o reconstruir servicios críticos (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-2: el plan de contingencia cubre los roles y responsabilidades de contingencia con las personas asignadas y su información de contacto (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "cada decisión de crisis la toma quien tiene autoridad designada, y hay un suplente si el titular no está",
+      "riesgo_laxo": "Decide quien no tiene autoridad, o nadie decide porque el titular no está.",
+      "riesgo_estricto": "Mantener suplentes y sus contactos al día cuesta. **Parcial:** ninguna fuente leída pide suplentes; GV.RR-02 pide designar la autoridad y CP-2 pide personas asignadas con su contacto. Exigir suplente es del patrón."
+    },
+    {
+      "nombre": "Canal alterno independiente de la infraestructura afectada",
+      "valor": "fuera de banda",
+      "componente": "Comité de crisis",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-37: usar canales fuera de banda para entregar o transmitir elementos definidos a destinatarios definidos; la guía dice que un compromiso de los canales habituales no afecta a los canales fuera de banda (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-8: establecer servicios de telecomunicaciones alternos que permitan reanudar las funciones esenciales cuando fallan los primarios; la guía dice que reflejan los requisitos de continuidad del plan de contingencia (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "el canal alterno no comparte infraestructura con lo que se sospecha comprometido",
+      "riesgo_laxo": "El atacante lee o corta la coordinación porque el canal alterno comparte la infraestructura comprometida.",
+      "riesgo_estricto": "Un canal totalmente separado puede ser menos cómodo y más caro, y se usa menos si no se ensaya. **Parcial:** SC-37 enumera elementos como autenticadores, claves y copias de respaldo, no la coordinación de una crisis; usar un canal fuera de banda para eso es aplicación del patrón."
+    },
+    {
+      "nombre": "Miembros autenticados en el canal alterno",
+      "valor": "miembros autenticados",
+      "componente": "Comité de crisis",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2: identificar y autenticar de forma única a los usuarios de la organización y asociar esa identificación con los procesos que actúan en su nombre (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-8: proteger la confidencialidad y la integridad de la información transmitida; la guía dice que las rutas de comunicación sin protección están expuestas a la interceptación y la modificación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "solo entran al canal alterno los miembros del comité, identificados con un autenticador que no depende de la infraestructura afectada",
+      "riesgo_laxo": "Alguien se hace pasar por un miembro del comité y desinforma o lee la coordinación.",
+      "riesgo_estricto": "Un autenticador adicional retrasa la entrada de un miembro a la reunión; se compensa con autenticadores entregados antes de la crisis. **Parcial:** IA-2 y SC-8 son generales; ninguna fuente leída fija la autenticación de los miembros del comité en el canal alterno."
+    },
+    {
+      "nombre": "Revisión legal antes de comunicar",
+      "valor": "obligatoria",
+      "componente": "Comité de crisis",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.CO-02 (R3 y R5): hacer las notificaciones conforme a las leyes y reglamentos vigentes, y avisar a las fuerzas del orden y a los organismos reguladores según los criterios del plan y con aprobación de la dirección, por medio de personas designadas (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "§2.2 (Legal): los responsables de la respuesta pueden pedir orientación al área legal si un incidente puede tener consecuencias legales (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-8: la guía dice que, en incidentes con datos personales (brechas), hay que incluir un proceso para decidir si corresponde avisar a los organismos de supervisión o a los afectados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "ningún mensaje externo sale sin la revisión del área legal, o del rol que la organización designe",
+      "riesgo_laxo": "Un mensaje incumple una obligación legal o compromete la posición de la organización.",
+      "riesgo_estricto": "La revisión demora el mensaje; se compensa con plantillas ya revisadas. **Parcial:** ninguna fuente leída exige que el área legal revise cada mensaje; RS.CO-02 pide cumplir las leyes y §2.2 prevé consultarla. Hacerlo obligatorio es del patrón."
+    },
+    {
+      "nombre": "Destinatarios por grupo autorizado",
+      "valor": "grupos autorizados por mensaje",
+      "componente": "Comité de crisis",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.CO-03 (R1): compartir información con las partes interesadas de forma segura y acorde con los planes de respuesta y con los acuerdos de intercambio de información, incluidos los contratos con proveedores (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RC.CO-03 (R4): coordinar la comunicación de crisis entre la organización y sus proveedores críticos (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-8: el plan de respuesta a incidentes designa de forma explícita la responsabilidad de la respuesta y trata el intercambio de información de incidentes (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "cada mensaje se define para grupos de destinatarios autorizados; a otro grupo no sale",
+      "riesgo_laxo": "Información interna llega a un grupo que no debía recibirla.",
+      "riesgo_estricto": "Definir grupos por cada mensaje agrega trabajo previo; se compensa con grupos estándar por tipo de crisis. **Parcial:** las fuentes hablan de acuerdos de intercambio y de planes de respuesta; los grupos autorizados por mensaje son del patrón."
+    },
+    {
+      "nombre": "Versión aprobada del mensaje",
+      "valor": "versión aprobada con aprobador",
+      "componente": "Comité de crisis",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-10: dar evidencia irrefutable de que una persona o un proceso realizó una acción definida; la guía menciona las firmas digitales como técnica (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.CO-02 (R2): seguir los procedimientos de coordinación establecidos, que incluyen qué se reporta a quién y cuándo, por ejemplo la notificación inicial y las actualizaciones periódicas (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "lo que sale es la versión aprobada, y queda registrado qué versión y quién la aprobó",
+      "riesgo_laxo": "Sale un texto distinto del aprobado y nadie puede demostrar quién lo autorizó.",
+      "riesgo_estricto": "Cada corrección urgente exige una nueva aprobación; se compensa con aprobadores suplentes. **Parcial:** AU-10 trata de la irrefutabilidad de una acción y menciona las firmas digitales; vincular un mensaje a una versión aprobada con su resumen es del patrón."
     }
   ]
 }

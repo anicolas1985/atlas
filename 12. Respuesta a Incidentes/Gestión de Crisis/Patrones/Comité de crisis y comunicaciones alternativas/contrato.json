@@ -4,10 +4,25 @@
   "pattern": "Comité de crisis y comunicaciones alternativas",
   "capability": "Gestión de Crisis",
   "source": {
-    "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-61 Rev.3 leído en su texto; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Comité de crisis",
+    "parameters": {
+      "activation": "approved-criteria",
+      "alternate_channel": "required",
+      "external_message": "authorized",
+      "authority": "designated-with-deputies",
+      "channel_independence": "out-of-band",
+      "channel_auth": "authenticated-members",
+      "legal_review": "required",
+      "recipients": "authorized-groups",
+      "message_version": "approved-version"
+    }
+  },
   "flows": [
     {
       "id": "F01",
@@ -21,7 +36,62 @@
         "decision_needed": "activate-bcp"
       },
       "validate_at": "Comité de crisis",
-      "validation": "Comité verifica criterios de activación, roles y autoridad; legal valida mensajes cuando aplica"
+      "validation": "El comité verifica los criterios de activación, los roles y la autoridad; Legal valida el mensaje."
+    },
+    {
+      "id": "F07",
+      "from": "Comité de crisis",
+      "to": "Autoridad y suplentes designados",
+      "interface": "Verificación de autoridad",
+      "example": {
+        "decision_ref": "D-01",
+        "actor_ref": "synthetic-role",
+        "role": "titular"
+      },
+      "validate_at": "Autoridad y suplentes designados",
+      "validation": "Solo decide quien tiene autoridad designada o su suplente."
+    },
+    {
+      "id": "F05",
+      "from": "Comité de crisis",
+      "to": "Mensaje validado",
+      "interface": "Aprobación",
+      "example": {
+        "message_ref": "M-01",
+        "version": 1,
+        "content_hash": "<synthetic>",
+        "approver": "synthetic-role"
+      },
+      "validate_at": "Mensaje validado",
+      "validation": "Nada sale sin aprobación; lo que sale es la versión aprobada."
+    },
+    {
+      "id": "F08",
+      "from": "Mensaje validado",
+      "to": "Área legal",
+      "interface": "Revisión del área legal",
+      "example": {
+        "message_ref": "M-01",
+        "version": 1,
+        "legal_decision": "approved"
+      },
+      "validate_at": "Área legal",
+      "validation": "El área legal aprueba o rechaza antes de la salida; sin revisión no sale."
+    },
+    {
+      "id": "F06",
+      "from": "Comité de crisis",
+      "to": "Canal alterno fuera de banda",
+      "interface": "Selección de canal",
+      "example": {
+        "channel": "alt-synthetic",
+        "member_ref": "synthetic-member",
+        "recipients": [
+          "committee"
+        ]
+      },
+      "validate_at": "Canal alterno fuera de banda",
+      "validation": "El canal no depende de la infraestructura afectada y solo entran los miembros autenticados."
     },
     {
       "id": "F02",
@@ -35,25 +105,26 @@
         "recipient_group": "authorized"
       },
       "validate_at": "Partes interesadas autorizadas",
-      "validation": "Canal confirma destinatarios y recepción; registrar versión del mensaje"
+      "validation": "El canal confirma destinatarios y recepción; se registra la versión del mensaje."
     },
     {
       "id": "F03",
       "from": "Comité de crisis",
       "to": "Coordinador de incidente",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "decision": "deny",
+        "reason_code": "sin_autoridad"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Coordinador de incidente",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Comité de crisis",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
@@ -61,35 +132,69 @@
         "decision": "deny",
         "policy_version": "example-v1"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
     }
   ],
-  "configuration": {
-    "status": "conceptual configuration not vendor syntax",
-    "location": "Comité de crisis",
-    "parameters": {
-      "activation": "approved-criteria",
-      "alternate_channel": "required",
-      "external_message": "authorized"
-    }
-  },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Informar al comité simulado un evento sintético que no cumple los criterios y otro que sí",
+      "expected": "El evento que no cumple los criterios no activa el comité (409) con el motivo criterios_no_cumplidos; el que cumple lo activa (201) y el evento lo registra",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Falla el canal corporativo primario en ejercicio",
-      "expected": "Activar canal alternativo y comprobar recepción",
+      "stimulus": "Simular la falla del canal corporativo y coordinar por el primario y por el alternativo",
+      "expected": "Coordinar por el canal primario caído falla (503) con el motivo canal_primario_no_disponible; coordinar por el alternativo funciona (200) y el evento lo registra",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Intentar enviar un mensaje externo sintético sin aprobador, con un aprobador que no es de la función responsable y con uno que sí lo es",
+      "expected": "Sin aprobador y con un aprobador no designado se rechaza (403) con el motivo mensaje_sin_autorizacion; con el aprobador designado se acepta (200) y el envío registra el aprobador y la versión",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Provocar rechazos con una credencial, un token y un contenido de sesión sintéticos y leer los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Pedir una decisión a quien no tiene autoridad, al titular, y al suplente cuando el titular está ausente",
+      "expected": "Quien no tiene autoridad se rechaza (403) con el motivo sin_autoridad; el titular decide (200); con el titular ausente decide el suplente (200) y el evento lo registra",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Declarar comprometida la infraestructura corporativa sintética y coordinar por un canal alterno que corre sobre ella y por otro que no",
+      "expected": "El canal alterno sobre la infraestructura comprometida se rechaza (409) con el motivo canal_no_independiente; el externo se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Pedir entrar al canal alterno a un miembro con una prueba sintética válida, a otro con una prueba inválida y a alguien que no es miembro",
+      "expected": "La prueba inválida se rechaza (401) con el motivo miembro_no_autenticado y quien no es miembro se rechaza (403) con el motivo no_es_miembro; el miembro autenticado entra (200); la prueba no queda en el registro",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Enviar un mensaje externo sintético autorizado sin revisión legal y otro con revisión legal aprobada",
+      "expected": "Sin revisión legal se rechaza (409) con el motivo sin_revision_legal; con la revisión aprobada se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Enviar un mensaje sintético a un grupo que no está autorizado para él y a otro que sí",
+      "expected": "El grupo no autorizado se rechaza (403) con el motivo destinatario_no_autorizado; el autorizado se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Aprobar un mensaje sintético, enviar una versión modificada y enviar la versión aprobada",
+      "expected": "La versión modificada se rechaza (409) con el motivo version_no_aprobada; la aprobada se acepta (200) y el envío registra la versión y el aprobador",
       "status": "not_run"
     }
   ]
