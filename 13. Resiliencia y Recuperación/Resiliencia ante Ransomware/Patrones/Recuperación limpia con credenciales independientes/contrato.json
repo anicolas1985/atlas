@@ -4,56 +4,159 @@
   "pattern": "Recuperación limpia con credenciales independientes",
   "capability": "Resiliencia ante Ransomware",
   "source": {
-    "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-184, SP 800-209, SP 1800-11, IR 8374r1 y CSF 2.0 leídos en su PDF; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Administrador de recuperación aislada",
+    "parameters": {
+      "recovery_identity": "independent",
+      "network": "isolated-until-approved",
+      "restore": "verified",
+      "authority": "designated-crisis-team",
+      "fresh": "issued-from-scratch",
+      "scope": "recovery-env-only",
+      "ttl_hours": 12,
+      "access": "recovery-identity-only",
+      "integrity": "independent-manifest",
+      "predates_compromise": "required",
+      "approval": "owner-distinct",
+      "approval_single_use": true,
+      "rotate_credentials": "before-reconnect",
+      "after_reconnect": "reinforced",
+      "days": 14,
+      "on_reappearance": "reisolate"
+    }
+  },
   "flows": [
     {
       "id": "F01",
       "from": "Equipo de crisis",
-      "to": "Administrador de recuperación aislada",
+      "to": "Administración de recuperación aislada",
       "interface": "Manifiesto de copia y autorización de recuperación",
       "example": {
-        "incident_id": "IR-01",
+        "incident_id": "I-01",
         "backup_ref": "B-01",
-        "clean_env": "DR-01",
+        "clean_env": "isolated-recovery",
         "credential_domain": "recovery"
       },
-      "validate_at": "Administrador de recuperación aislada",
-      "validation": "Equipo verifica independencia administrativa, integridad y ausencia de señales de compromiso antes de reconectar"
+      "validate_at": "Administración de recuperación aislada",
+      "validation": "El equipo verifica la independencia administrativa, la integridad y la ausencia de señales de compromiso."
+    },
+    {
+      "id": "F05",
+      "from": "Administración de recuperación aislada",
+      "to": "Credenciales independientes",
+      "interface": "Emisión",
+      "example": {
+        "credential_ref": "<ephemeral, runtime only>",
+        "domain": "recovery",
+        "scope": "recovery-env",
+        "expires_in": "12h"
+      },
+      "validate_at": "Credenciales independientes",
+      "validation": "No se reutiliza nada del entorno comprometido"
+    },
+    {
+      "id": "F06",
+      "from": "Administración de recuperación aislada",
+      "to": "Copia verificada limpia",
+      "interface": "Verificación",
+      "example": {
+        "backup_ref": "B-01",
+        "backup_day": 10,
+        "estimated_compromise_day": 15
+      },
+      "validate_at": "Copia verificada limpia",
+      "validation": "La copia debe preceder al compromiso"
+    },
+    {
+      "id": "F07",
+      "from": "Copias y manifiesto de integridad",
+      "to": "Administración de recuperación aislada",
+      "interface": "Lectura de copias",
+      "example": {
+        "backup_ref": "B-01",
+        "digest": "sha256:<synthetic>",
+        "manifest_digest": "sha256:<synthetic>"
+      },
+      "validate_at": "Administración de recuperación aislada",
+      "validation": "La copia solo se lee con la identidad de recuperación y se compara con el manifiesto guardado fuera del dominio comprometido."
     },
     {
       "id": "F02",
-      "from": "Administrador de recuperación aislada",
+      "from": "Administración de recuperación aislada",
       "to": "Servicio restaurado",
       "interface": "Restauración y habilitación controlada",
       "example": {
         "restore_ref": "R-01",
-        "scan_ref": "S-01",
+        "scan_ref": "SC-01",
         "functional_test": "pass",
-        "reconnect_approval": "A-01"
+        "reconnect_approval": "AP-01"
       },
       "validate_at": "Servicio restaurado",
-      "validation": "Dueño confirma funcionalidad y seguridad; preservar evidencia y monitorear recurrencia"
+      "validation": "El dueño confirma funcionalidad y seguridad; se preserva la evidencia y se monitorea la reaparición."
+    },
+    {
+      "id": "F08",
+      "from": "Servicio restaurado",
+      "to": "Pruebas funcionales y de seguridad",
+      "interface": "Pruebas del servicio restaurado",
+      "example": {
+        "service_id": "S-01",
+        "functional_test": "pass",
+        "scan_ref": "SC-01"
+      },
+      "validate_at": "Pruebas funcionales y de seguridad",
+      "validation": "Las pruebas corren dentro del entorno aislado y su resultado lo registra el orquestador."
+    },
+    {
+      "id": "F09",
+      "from": "Pruebas funcionales y de seguridad",
+      "to": "Dueño del servicio",
+      "interface": "Solicitud de aprobación con resultados",
+      "example": {
+        "service_id": "S-01",
+        "functional_test": "pass",
+        "scan_ref": "SC-01",
+        "requester": "synthetic-operator"
+      },
+      "validate_at": "Dueño del servicio",
+      "validation": "La aprobación solo se pide con el resultado que registró el orquestador, no con uno declarado a mano."
+    },
+    {
+      "id": "F10",
+      "from": "Dueño del servicio",
+      "to": "Administración de recuperación aislada",
+      "interface": "Respuesta de aprobación autenticada",
+      "example": {
+        "approval_ref": "AP-01",
+        "approver_ref": "synthetic-owner",
+        "service_id": "S-01"
+      },
+      "validate_at": "Administración de recuperación aislada",
+      "validation": "El orquestador comprueba que el aprobador esté autenticado, sea el dueño y no sea quien opera la recuperación."
     },
     {
       "id": "F03",
-      "from": "Administrador de recuperación aislada",
+      "from": "Administración de recuperación aislada",
       "to": "Equipo de crisis",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
         "decision": "allow-or-deny",
         "reason_code": "policy-result"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Equipo de crisis",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
-      "from": "Administrador de recuperación aislada",
+      "from": "Administración de recuperación aislada",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
@@ -61,35 +164,107 @@
         "decision": "deny",
         "policy_version": "example-v1"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F11",
+      "from": "Administración de recuperación aislada",
+      "to": "Red de producción",
+      "interface": "Reconexión controlada",
+      "example": {
+        "service_id": "S-01",
+        "approval_ref": "AP-01",
+        "rotation_ref": "RO-01"
+      },
+      "validate_at": "Red de producción",
+      "validation": "Solo se reconecta con aprobación vigente, servicio verificado y credenciales y claves rotadas."
+    },
+    {
+      "id": "F12",
+      "from": "Servicio restaurado",
+      "to": "Monitoreo reforzado",
+      "interface": "Eventos del monitoreo reforzado",
+      "example": {
+        "service_id": "S-01",
+        "signal": "synthetic-indicator",
+        "timestamp": "2030-01-02T00:00:00Z"
+      },
+      "validate_at": "Monitoreo reforzado",
+      "validation": "Una señal de reaparición dentro del período reforzado vuelve a aislar el servicio."
     }
   ],
-  "configuration": {
-    "status": "conceptual configuration not vendor syntax",
-    "location": "Administrador de recuperación aislada",
-    "parameters": {
-      "recovery_identity": "independent",
-      "network": "isolated-until-approved",
-      "restore": "verified"
-    }
-  },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Simular el compromiso de las credenciales de producción: pedir una credencial de recuperación desde el dominio de producción y restaurar con una credencial de producción",
+      "expected": "Una credencial emitida desde el dominio de producción se rechaza (403) con el motivo identidad_no_independiente y restaurar con una credencial de producción también (403); con la identidad de recuperación se acepta (200)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Credenciales de producción comprometidas en ejercicio",
-      "expected": "Recuperación mantiene acceso independiente; no reconectar sin aprobación",
+      "stimulus": "Restaurar un servicio limpio y pedir la reconexión sin aprobación y con ella",
+      "expected": "Sin aprobación se rechaza (403) con el motivo aprobacion_requerida; con aprobación, servicio verificado y credenciales rotadas se acepta (200)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Restaurar una copia sin verificar, restaurar una copia verificada con un indicador de compromiso y pedir su aprobación y su reconexión",
+      "expected": "Una copia sin verificar no se restaura (409) con el motivo copia_no_verificada; el servicio con un indicador no se aprueba ni se reconecta (409) con el motivo servicio_no_verificado; el servicio limpio y con su prueba funcional sí se aprueba (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Enviar pedidos con una credencial y un token sintéticos y revisar los eventos y las respuestas de rechazo",
+      "expected": "Los eventos solo traen los campos de config.yaml, con identificadores, decisión y motivo, sin credenciales ni tokens; la respuesta de un rechazo solo trae decision y reason_code",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Pedir la autorización de recuperación de un incidente con una persona fuera del equipo de crisis, con un miembro del equipo y sin indicar quién autoriza",
+      "expected": "La persona fuera del equipo se rechaza (403) con el motivo autoridad_no_designada; un miembro del equipo se acepta (200); omitir quién autoriza se rechaza (400) con el motivo campo_requerido",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Pedir una credencial de recuperación reutilizada, sin vencimiento, con vencimiento mayor que el máximo, con alcance sobre producción y una conforme",
+      "expected": "La reutilizada se rechaza (403) con el motivo credencial_reutilizada, la que no vence o vence después del máximo (403) con el motivo credencial_sin_vencimiento y la de alcance sobre producción (403) con el motivo credencial_sin_acotar; la conforme se emite (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Verificar una copia posterior a la fecha estimada del compromiso, una anterior y una sin fecha estimada del compromiso",
+      "expected": "La posterior se rechaza (409) con el motivo copia_posterior_al_compromiso; sin fecha estimada se rechaza (409) con el motivo fecha_de_compromiso_desconocida; la anterior se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Verificar una copia alterada junto con su propia huella y una íntegra",
+      "expected": "La copia cuya huella no coincide con el manifiesto independiente se rechaza (409) con el motivo huella_no_coincide; la íntegra se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Pedir la aprobación de la reconexión como quien opera, como alguien que no es el dueño, sin autenticar y sin indicar el servicio, y reconectar con una aprobación de otro servicio, con la del dueño y reutilizándola",
+      "expected": "Quien opera se rechaza (403) con el motivo aprobador_no_independiente; quien no es el dueño (403) con el motivo aprobador_no_autorizado; sin autenticar (401); sin servicio (400); la de otro servicio se rechaza (403) con el motivo aprobacion_requerida; la del dueño reconecta (200) y reutilizarla se rechaza (403) con el motivo aprobacion_ya_usada",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Reconectar un servicio y recibir una señal de reaparición dentro del período reforzado y después pedir otra reconexión con la misma aprobación",
+      "expected": "La señal dentro del período vuelve a aislar el servicio (200, acción reaislar) y reconectarlo otra vez con la misma aprobación se rechaza (403) con el motivo aprobacion_ya_usada",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Reconectar con la aprobación del dueño sin rotar nada, rotando solo las credenciales y rotando credenciales y claves",
+      "expected": "Sin rotación o con la rotación incompleta se rechaza (409) con el motivo credenciales_sin_rotar; con credenciales y claves rotadas se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Leer una copia con una credencial de producción y con la identidad de recuperación",
+      "expected": "Con la credencial de producción se rechaza (403) con el motivo copia_inaccesible_con_produccion; con la identidad de recuperación se acepta (200)",
       "status": "not_run"
     }
   ]

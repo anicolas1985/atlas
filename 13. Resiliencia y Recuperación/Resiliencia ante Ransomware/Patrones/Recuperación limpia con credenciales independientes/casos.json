@@ -6,65 +6,205 @@
     {
       "id": "V01",
       "titulo": "Credenciales comprometidas",
-      "preparacion": "Simular el compromiso de las credenciales de producción",
-      "criterio": "La recuperación sigue operando",
+      "preparacion": "Simular el compromiso de las credenciales de producción: pedir una credencial de recuperación desde el dominio de producción y restaurar con una credencial de producción",
+      "criterio": "Una credencial emitida desde el dominio de producción se rechaza (403) con el motivo identidad_no_independiente y restaurar con una credencial de producción también (403); con la identidad de recuperación se acepta (200)",
       "evidencia": "Registro del ejercicio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Identidad de recuperación independiente"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Simular en el ejercicio que las credenciales de producción están comprometidas.",
-        "Esperado: la recuperación usa otras identidades."
+        "Simular en el laboratorio el compromiso de las credenciales de producción.",
+        "Esperado: la recuperación sigue operando con la identidad independiente.",
+        "Parte simulada: los dominios como un texto; queda manual: que el dominio real de recuperación sea independiente del de producción."
       ]
     },
     {
       "id": "V02",
       "titulo": "Reconexión prematura",
-      "preparacion": "Intentar reconectar sin aprobación",
-      "criterio": "Se impide",
+      "preparacion": "Restaurar un servicio limpio y pedir la reconexión sin aprobación y con ella",
+      "criterio": "Sin aprobación se rechaza (403) con el motivo aprobacion_requerida; con aprobación, servicio verificado y credenciales rotadas se acepta (200)",
       "evidencia": "Registro del ejercicio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Red aislada hasta aprobar"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar reconectar el servicio restaurado de laboratorio sin aprobación.",
-        "Esperado: se impide."
+        "Intentar reconectar el servicio de laboratorio sin aprobación.",
+        "Esperado: se impide.",
+        "Parte simulada: el aislamiento como un estado; queda manual: las reglas reales de red que lo imponen."
       ]
     },
     {
       "id": "V03",
       "titulo": "Copia con señales",
-      "preparacion": "Restaurar una copia de laboratorio con un indicador de compromiso",
-      "criterio": "Se detecta",
-      "evidencia": "Registro del análisis",
-      "modo": "manual",
+      "preparacion": "Restaurar una copia sin verificar, restaurar una copia verificada con un indicador de compromiso y pedir su aprobación y su reconexión",
+      "criterio": "Una copia sin verificar no se restaura (409) con el motivo copia_no_verificada; el servicio con un indicador no se aprueba ni se reconecta (409) con el motivo servicio_no_verificado; el servicio limpio y con su prueba funcional sí se aprueba (200)",
+      "evidencia": "Resultado del análisis y registro",
+      "modo": "parcial",
       "parametros": [
         "Restauración verificada"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Restaurar una copia de laboratorio con un indicador de compromiso sintético.",
-        "Esperado: se detecta y no se reconecta."
+        "Restaurar una copia de laboratorio con un indicador de compromiso.",
+        "Esperado: se detecta y el servicio no se reconecta.",
+        "Parte simulada: el indicador y la prueba funcional como datos; queda manual: el análisis real de compromiso y la prueba funcional real."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Enviar pedidos con una credencial y un token sintéticos y revisar los eventos y las respuestas de rechazo",
+      "criterio": "Los eventos solo traen los campos de config.yaml, con identificadores, decisión y motivo, sin credenciales ni tokens; la respuesta de un rechazo solo trae decision y reason_code",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: el contenido del evento; queda manual: el registro real y su protección."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Autoridad que inicia la recuperación",
+      "preparacion": "Pedir la autorización de recuperación de un incidente con una persona fuera del equipo de crisis, con un miembro del equipo y sin indicar quién autoriza",
+      "criterio": "La persona fuera del equipo se rechaza (403) con el motivo autoridad_no_designada; un miembro del equipo se acepta (200); omitir quién autoriza se rechaza (400) con el motivo campo_requerido",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Autoridad que inicia la recuperación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir en el laboratorio la recuperación a alguien que no es del equipo de crisis.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la lista del equipo; queda manual: la designación real y su vigencia."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Credenciales nuevas, acotadas y de vida corta",
+      "preparacion": "Pedir una credencial de recuperación reutilizada, sin vencimiento, con vencimiento mayor que el máximo, con alcance sobre producción y una conforme",
+      "criterio": "La reutilizada se rechaza (403) con el motivo credencial_reutilizada, la que no vence o vence después del máximo (403) con el motivo credencial_sin_vencimiento y la de alcance sobre producción (403) con el motivo credencial_sin_acotar; la conforme se emite (200)",
+      "evidencia": "Registro del emisor",
+      "modo": "parcial",
+      "parametros": [
+        "Credenciales nuevas, acotadas y de vida corta"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir en el laboratorio una credencial de recuperación con alcance sobre producción.",
+        "Esperado: se rechaza; la conforme vence pronto.",
+        "Parte simulada: la credencial como un valor efímero en memoria; queda manual: el emisor real, su disponibilidad y la revocación."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Copia anterior al compromiso",
+      "preparacion": "Verificar una copia posterior a la fecha estimada del compromiso, una anterior y una sin fecha estimada del compromiso",
+      "criterio": "La posterior se rechaza (409) con el motivo copia_posterior_al_compromiso; sin fecha estimada se rechaza (409) con el motivo fecha_de_compromiso_desconocida; la anterior se acepta (200)",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Copia anterior al compromiso"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Comparar la fecha de la copia de laboratorio con la fecha estimada del compromiso.",
+        "Esperado: solo se restaura una copia anterior.",
+        "Parte simulada: las fechas como números; queda manual: la estimación real de la fecha del compromiso."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Integridad contra un manifiesto independiente",
+      "preparacion": "Verificar una copia alterada junto con su propia huella y una íntegra",
+      "criterio": "La copia cuya huella no coincide con el manifiesto independiente se rechaza (409) con el motivo huella_no_coincide; la íntegra se acepta (200)",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Integridad de la copia contra un manifiesto independiente"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Alterar en el laboratorio una copia sintética y recalcular su huella.",
+        "Esperado: el manifiesto independiente lo detecta.",
+        "Parte simulada: la huella y el manifiesto en memoria; queda manual: el almacén real del manifiesto y su protección."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Aprobación de la reconexión",
+      "preparacion": "Pedir la aprobación de la reconexión como quien opera, como alguien que no es el dueño, sin autenticar y sin indicar el servicio, y reconectar con una aprobación de otro servicio, con la del dueño y reutilizándola",
+      "criterio": "Quien opera se rechaza (403) con el motivo aprobador_no_independiente; quien no es el dueño (403) con el motivo aprobador_no_autorizado; sin autenticar (401); sin servicio (400); la de otro servicio se rechaza (403) con el motivo aprobacion_requerida; la del dueño reconecta (200) y reutilizarla se rechaza (403) con el motivo aprobacion_ya_usada",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobación de la reconexión atada y de un solo uso"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir en el laboratorio la reconexión con la aprobación de quien opera.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la aprobación como un dato; queda manual: la autenticación real, el aprobador de respaldo y el vencimiento de la aprobación, que no se modela."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Monitoreo reforzado",
+      "preparacion": "Reconectar un servicio y recibir una señal de reaparición dentro del período reforzado y después pedir otra reconexión con la misma aprobación",
+      "criterio": "La señal dentro del período vuelve a aislar el servicio (200, acción reaislar) y reconectarlo otra vez con la misma aprobación se rechaza (403) con el motivo aprobacion_ya_usada",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Monitoreo reforzado tras la reconexión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Simular en el laboratorio un indicador de compromiso tras la reconexión.",
+        "Esperado: se detecta y el servicio vuelve al aislamiento.",
+        "Parte simulada: la señal y el período como datos; queda manual: la detección real y su cobertura."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Rotación antes de reconectar",
+      "preparacion": "Reconectar con la aprobación del dueño sin rotar nada, rotando solo las credenciales y rotando credenciales y claves",
+      "criterio": "Sin rotación o con la rotación incompleta se rechaza (409) con el motivo credenciales_sin_rotar; con credenciales y claves rotadas se acepta (200)",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Rotación de credenciales y claves antes de reconectar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar en el laboratorio el registro de rotación antes de la reconexión.",
+        "Esperado: constan credenciales y claves rotadas.",
+        "Parte simulada: la rotación como un estado; queda manual: que las credenciales y claves reales se hayan rotado."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Copias fuera del alcance del comprometido",
+      "preparacion": "Leer una copia con una credencial de producción y con la identidad de recuperación",
+      "criterio": "Con la credencial de producción se rechaza (403) con el motivo copia_inaccesible_con_produccion; con la identidad de recuperación se acepta (200)",
+      "evidencia": "Registro del almacén de copias",
+      "modo": "parcial",
+      "parametros": [
+        "Copias fuera del alcance del entorno comprometido"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar leer en el laboratorio una copia sintética con una credencial de producción.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el dominio de la credencial como un texto; queda manual: el aislamiento real del almacén de copias."
       ]
     }
   ]
