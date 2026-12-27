@@ -16,6 +16,34 @@
         {
           "nombre": "Reversión predefinida",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Orden autorizada y vigente",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Impacto acordado antes de aislar",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Aislar sin destruir la evidencia volátil",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Canal de gestión preservado",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Duración y vencimiento de la medida",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Retiro del aislamiento con orden expresa",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Erradicación verificada en todos los activos afectados",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -48,6 +76,21 @@
           "enlace": "Validacion.md#v04"
         }
       ]
+    },
+    {
+      "nombre": "Automatización de contención",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Contención automática acotada",
+          "enlace": "Validacion.md#v12"
+        }
+      ]
     }
   ],
   "parametros": [
@@ -58,39 +101,54 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IR-4: Incident Handling",
+          "clausula": "IR-4: implementar una capacidad de manejo de incidentes que cubra la preparación, la detección y el análisis, la contención, la erradicación y la recuperación, y coordinarla con la planificación de contingencia (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-3: Access Enforcement",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-86",
+          "clausula": "§3.1.3: la decisión de contención se basa en las políticas y procedimientos de contención existentes y en la evaluación del equipo sobre el riesgo del incidente, para que la estrategia elegida mitigue el riesgo sin dejar de proteger la integridad de la posible evidencia (contrastada con el texto del documento (2006), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/86/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "cada acción se limita al caso y a los activos autorizados",
+      "recomendado": "cada acción se limita al incidente y a los activos autorizados en la orden",
       "riesgo_laxo": "Se aíslan sistemas ajenos al incidente.",
-      "riesgo_estricto": "Un alcance estrecho puede dejar fuera activos afectados."
+      "riesgo_estricto": "Un alcance estrecho puede dejar fuera activos afectados; se compensa con ampliar el alcance con una orden nueva. Ninguna fuente define el alcance por caso: es del patrón."
     },
     {
       "nombre": "Reversión predefinida",
-      "valor": "definida",
+      "valor": "definida y probada antes de aislar",
       "componente": "Operador de contención",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IR-4: Incident Handling",
+          "clausula": "IR-4: implementar una capacidad de manejo de incidentes que cubra la preparación, la detección y el análisis, la contención, la erradicación y la recuperación, y coordinarla con la planificación de contingencia (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-10: recuperar y reconstituir el sistema a un estado conocido tras una interrupción, compromiso o falla; la guía dice que la reconstitución incluye desactivar las capacidades provisionales usadas durante la recuperación y evaluar las capacidades ya restauradas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MI (N1): conviene tener criterios y procedimientos para elegir las acciones de contención y de erradicación, y tener en cuenta la duración de la medida, por ejemplo una solución de emergencia que debe retirarse en horas, una temporal que se retira en dos semanas o una permanente (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "toda acción de contención tiene su reversión definida y probada",
+      "recomendado": "toda acción de contención tiene su reversión definida antes de ejecutarla y se puede probar",
       "riesgo_laxo": "Un aislamiento errado no se puede deshacer.",
-      "riesgo_estricto": "Preparar reversiones antes de un incidente requiere esfuerzo."
+      "riesgo_estricto": "Preparar reversiones antes de un incidente requiere esfuerzo. Ninguna fuente pide una reversión por cada acción: CP-10 habla de desactivar capacidades provisionales al reconstituir y SP 800-61 de la duración de la medida."
     },
     {
       "nombre": "Salida verificada",
@@ -99,13 +157,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IR-4: Incident Handling",
+          "clausula": "IR-4: implementar una capacidad de manejo de incidentes que cubra la preparación, la detección y el análisis, la contención, la erradicación y la recuperación, y coordinarla con la planificación de contingencia (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IR-5: Incident Monitoring",
+          "clausula": "IR-5: rastrear y documentar los incidentes; la guía dice que los registros incluyen el estado del incidente y la información necesaria para el análisis forense (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MI-01 (N1): la contención busca impedir la expansión de un incidente; RS.AN-08 (R1): buscar indicadores de compromiso y de persistencia tanto en los activos conocidos como en otros posibles objetivos, porque omitirlo puede subestimar el alcance y dejar que el incidente siga en otros activos (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
         }
       ],
       "caracter": "advisory",
@@ -113,7 +176,7 @@
       "prueba": "V03",
       "recomendado": "la salida del estado de contención exige comprobar que no hay propagación y que el servicio vuelve sano",
       "riesgo_laxo": "Se reabre un sistema todavía comprometido.",
-      "riesgo_estricto": "Verificar retrasa la recuperación."
+      "riesgo_estricto": "Verificar retrasa la recuperación. Ninguna fuente define el criterio de salida: es del patrón."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -122,8 +185,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro contra el acceso, la modificación y el borrado no autorizados, y alertar si se detectan (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.AN-06 (R1 y N2): proteger la confidencialidad y la integridad de los registros de la respuesta y dejar el acceso solo a personal autorizado, porque pueden contener información sensible (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
         }
       ],
       "caracter": "advisory",
@@ -131,7 +204,216 @@
       "prueba": "V04",
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
-      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia. Ninguna fuente enumera las exclusiones."
+    },
+    {
+      "nombre": "Orden autorizada y vigente",
+      "valor": "orden firmada por el coordinador, ligada a incidente, activo y acción, con vigencia y de un solo uso",
+      "componente": "Operador de contención",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4: implementar una capacidad de manejo de incidentes que cubra la preparación, la detección y el análisis, la contención, la erradicación y la recuperación, y coordinarla con la planificación de contingencia (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MI-01 (R1): permitir que quienes manejan el incidente elijan y ejecuten a mano las acciones de contención, además de las automáticas o en lugar de ellas (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "el operador ejecuta solo una orden firmada por el coordinador autorizado, que nombra el incidente, el activo y la acción, no está vencida y no se usó antes",
+      "riesgo_laxo": "Una orden falsa o repetida aísla activos y provoca la interrupción que el atacante busca.",
+      "riesgo_estricto": "Firmar y vencer las órdenes agrega pasos en una emergencia; se compensa con una orden de plantilla. **Hipótesis:** las fuentes hablan de elegir acciones y de autorizaciones, no de firmar, vencer ni de un solo uso; son del patrón."
+    },
+    {
+      "nombre": "Impacto acordado antes de aislar",
+      "valor": "el responsable del servicio acepta el impacto de aislar un activo crítico",
+      "componente": "Operador de contención",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-86",
+          "clausula": "§3.1.3: conviene considerar de antemano el efecto de cada estrategia de contención sobre la operación, por ejemplo que sacar de línea un sistema crítico durante horas puede causar pérdidas, y minimizar las interrupciones (contrastada con el texto del documento (2006), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/86/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4(3): identificar las clases de incidentes y las acciones que aseguran la continuidad de las funciones de la misión, como la degradación ordenada, el apagado o el modo manual (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MI (N1): los criterios para elegir las acciones pueden considerar el tipo de incidente, por ejemplo una vulneración de servicios en la nube o un ransomware en un equipo de usuario, y factores de evaluación del riesgo (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "aislar un activo crítico exige que el responsable del servicio acepte el impacto antes; sin su acuerdo la orden se detiene",
+      "riesgo_laxo": "Se interrumpe un servicio crítico sin que su responsable lo sepa.",
+      "riesgo_estricto": "Pedir acuerdo demora la contención de un activo crítico que sí está comprometido; se compensa con aprobadores suplentes. Ninguna fuente define el acuerdo del responsable: SP 800-86 pide considerar el impacto de antemano."
+    },
+    {
+      "nombre": "Aislar sin destruir la evidencia volátil",
+      "valor": "apagar o cortar la energía solo con la evidencia preservada o con una decisión registrada de priorizar la contención",
+      "componente": "Operador de contención",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-86",
+          "clausula": "§3.1.3: la decisión de contención debe mitigar el riesgo manteniendo, siempre que sea posible, la integridad de la posible evidencia; §8.1: ante un gusano las organizaciones pueden optar por desconectar de inmediato los sistemas infectados en lugar de recolectar primero, con el costo de perder actividad de red y parte del estado del equipo (contrastada con el texto del documento (2006), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/86/final"
+        },
+        {
+          "marco": "RFC 3227",
+          "clausula": "§2.2: no apagar hasta terminar la recolección de evidencia, porque se puede perder mucha y el atacante pudo alterar los scripts de apagado; desconectar o filtrar la red puede activar mecanismos que borran evidencia al detectar que el equipo quedó fuera de la red (contrastada con el texto del RFC, leído el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc3227"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MI (R1): redirigir al atacante a una trampa para observarlo y reunir más evidencia retrasa la contención y la erradicación, y el equipo debe consultarlo antes con el área legal porque el retraso puede ser peligroso (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "se prefiere aislar de la red a apagar; apagar o cortar la energía exige haber preservado la evidencia volátil o una decisión registrada de priorizar la contención",
+      "riesgo_laxo": "Se destruye la evidencia volátil y no se puede determinar qué pasó.",
+      "riesgo_estricto": "Esperar a preservar la evidencia retrasa la contención y el incidente se propaga. Cuándo conviene contener primero lo decide el coordinador; SP 800-86 §8.1 lo admite ante un gusano. La preservación de la evidencia es del patrón de Gestión de Evidencias."
+    },
+    {
+      "nombre": "Canal de gestión preservado",
+      "valor": "el aislamiento deja un canal de gestión y verificación separado",
+      "componente": "Operador de contención",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7(20): poder aislar de forma dinámica componentes definidos del resto del sistema; la guía dice que así se reduce la superficie de ataque y se limita el daño de un ataque exitoso (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7(21): aislar con mecanismos de protección de frontera los componentes definidos que sustentan funciones definidas; la guía dice que el grado de aislamiento depende de los mecanismos elegidos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MI-01 (C1): conviene considerar configurar las tecnologías de seguridad para que ejecuten acciones de contención automáticas, como poner en cuarentena un equipo, pasar un equipo comprometido a una red aislada de remediación o detener un contenedor infectado (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "el aislamiento corta la comunicación con la red del servicio pero deja un canal de gestión separado para verificar y revertir",
+      "riesgo_laxo": "El aislamiento corta también la gestión y no se puede verificar ni revertir sin acceso físico.",
+      "riesgo_estricto": "Un canal de gestión abierto es una vía que el atacante puede usar; se compensa con una red de remediación aislada. **Hipótesis:** las fuentes hablan de aislar y de una red aislada de remediación, no de exigir un canal de gestión; es del patrón."
+    },
+    {
+      "nombre": "Duración y vencimiento de la medida",
+      "valor": "emergencia: revisión a las 24 horas; temporal: revisión a los 14 días",
+      "componente": "Operador de contención",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MI (N1): otro factor para elegir las acciones es la duración de la medida de contención, por ejemplo una solución de emergencia que debe retirarse en horas, una temporal que se retira en dos semanas o una permanente; la duración de la erradicación puede evaluarse igual (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-10: recuperar y reconstituir el sistema a un estado conocido tras una interrupción, compromiso o falla; la guía dice que la reconstitución incluye desactivar las capacidades provisionales usadas durante la recuperación y evaluar las capacidades ya restauradas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "toda medida lleva su tipo y su fecha de revisión; una medida vencida genera una alerta y se renueva con una orden o se retira",
+      "riesgo_laxo": "Una medida de emergencia queda aplicada durante meses y degrada el servicio.",
+      "riesgo_estricto": "Plazos cortos obligan a renovar a menudo. **Parcial:** SP 800-61 da horas y dos semanas como ejemplos, no como requisitos; las 24 horas y los 14 días son del laboratorio."
+    },
+    {
+      "nombre": "Retiro del aislamiento con orden expresa",
+      "valor": "solo con la orden expresa del coordinador y después de la verificación",
+      "componente": "Operador de contención",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4: implementar una capacidad de manejo de incidentes que cubra la preparación, la detección y el análisis, la contención, la erradicación y la recuperación, y coordinarla con la planificación de contingencia (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "retirar un aislamiento exige la orden expresa del coordinador y deja un evento",
+      "riesgo_laxo": "Quien retira un aislamiento sin orden reabre un activo comprometido.",
+      "riesgo_estricto": "Exigir la orden demora la vuelta a la operación. **Hipótesis:** las fuentes dicen que el manejo del incidente incluye la recuperación y que las autorizaciones se hacen cumplir, no quién retira una contención; es del patrón."
+    },
+    {
+      "nombre": "Erradicación verificada en todos los activos afectados",
+      "valor": "erradicado solo cuando cada activo afectado se verificó limpio y sin persistencia",
+      "componente": "Operador de contención",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MI-02 (N1 y R1): la erradicación busca eliminar los mecanismos de persistencia y los puntos de entrada, por ejemplo borrar malware, deshabilitar cuentas vulneradas y mitigar las vulnerabilidades explotadas, e identificar todos los equipos y servicios afectados para corregir todas las fallas (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.AN-08 (R1): buscar indicadores de compromiso y de persistencia en los activos conocidos y en otros posibles objetivos, porque una búsqueda superficial subestima el alcance (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4: implementar una capacidad de manejo de incidentes que cubra la preparación, la detección y el análisis, la contención, la erradicación y la recuperación, y coordinarla con la planificación de contingencia (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "un incidente solo se declara erradicado si cada activo afectado se verificó limpio y no queda un mecanismo de persistencia conocido",
+      "riesgo_laxo": "Se declara erradicado un incidente que persiste en un activo no revisado y el atacante vuelve.",
+      "riesgo_estricto": "Verificar todos los activos retrasa el cierre. Ninguna fuente define el criterio de cierre: SP 800-61 pide identificar todos los afectados."
+    },
+    {
+      "nombre": "Contención automática acotada",
+      "valor": "automatización limitada a una lista de acciones y a activos no críticos",
+      "componente": "Automatización de contención",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MI-01 (C1, C2 y R1): conviene considerar configurar tecnologías (antivirus, sistemas operativos, equipos de red) para que ejecuten ciertas acciones de contención, autorizar a terceros a contener ciertos incidentes, y permitir que quienes manejan el incidente elijan a mano las acciones además de las automáticas (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4(1): apoyar el manejo de incidentes con mecanismos automatizados; la guía menciona herramientas que recogen datos de respuesta en vivo, capturan paquetes y apoyan el análisis forense (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "la automatización ejecuta solo acciones de una lista aprobada sobre activos no críticos y notifica; el resto lo decide el coordinador",
+      "riesgo_laxo": "Una alerta falsa dispara una contención automática desproporcionada sobre un servicio crítico.",
+      "riesgo_estricto": "Limitar la automatización retrasa la contención de un ataque rápido. **Parcial:** SP 800-61 dice que conviene considerar la contención automática; la lista de acciones y la exclusión de activos críticos son del patrón."
     }
   ]
 }

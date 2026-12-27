@@ -8,27 +8,90 @@
       "fuente": "IR-4"
     },
     {
-      "descripcion": "Reversión predefinida",
+      "descripcion": "Toda acción tiene su reversión predefinida",
       "ruta": "containment.rollback",
       "operador": "eq",
       "valor": "predefined",
-      "fuente": "IR-4"
+      "fuente": "CP-10"
     },
     {
-      "descripcion": "Salida verificada",
+      "descripcion": "La salida de la contención exige verificación",
       "ruta": "containment.exit",
       "operador": "eq",
       "valor": "verified",
+      "fuente": "IR-5"
+    },
+    {
+      "descripcion": "La orden es firmada, ligada al activo, con vigencia y de un solo uso",
+      "ruta": "containment.order",
+      "operador": "eq",
+      "valor": "signed-scoped-expiring",
+      "fuente": "AC-3"
+    },
+    {
+      "descripcion": "El responsable del servicio acuerda el impacto antes de aislar un activo crítico",
+      "ruta": "containment.impact",
+      "operador": "eq",
+      "valor": "owner-approved-before",
+      "fuente": "NIST SP 800-86 §3.1.3"
+    },
+    {
+      "descripcion": "Apagar exige evidencia preservada o una decisión registrada",
+      "ruta": "containment.evidence",
+      "operador": "eq",
+      "valor": "preserve-before-shutdown",
+      "fuente": "NIST SP 800-86 §3.1.3"
+    },
+    {
+      "descripcion": "El aislamiento preserva un canal de gestión",
+      "ruta": "containment.management_channel",
+      "operador": "eq",
+      "valor": "preserved",
+      "fuente": "SC-7(20)"
+    },
+    {
+      "descripcion": "Una medida de emergencia se revisa en 24 horas o menos",
+      "ruta": "containment.review_hours_emergency",
+      "operador": "le",
+      "valor": 24
+    },
+    {
+      "descripcion": "Una medida temporal se revisa en 14 días o menos",
+      "ruta": "containment.review_days_temporary",
+      "operador": "le",
+      "valor": 14
+    },
+    {
+      "descripcion": "El aislamiento se retira solo con orden expresa",
+      "ruta": "containment.lift",
+      "operador": "eq",
+      "valor": "explicit-order",
       "fuente": "IR-4"
     },
     {
-      "descripcion": "El registro excluye credenciales y tokens",
+      "descripcion": "La erradicación se verifica en todos los activos afectados",
+      "ruta": "containment.eradication",
+      "operador": "eq",
+      "valor": "all-affected-verified",
+      "fuente": "NIST SP 800-61 Rev.3 RS.MI-02"
+    },
+    {
+      "descripcion": "La automatización se limita a una lista y a activos no críticos",
+      "ruta": "containment.automation",
+      "operador": "eq",
+      "valor": "allowlist-noncritical",
+      "fuente": "IR-4(1)"
+    },
+    {
+      "descripcion": "El registro excluye credenciales, tokens y contenido de sesión",
       "ruta": "audit.exclude",
       "operador": "contiene_todos",
       "valor": [
         "credentials",
-        "tokens"
-      ]
+        "tokens",
+        "session_contents"
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro no guarda credenciales",

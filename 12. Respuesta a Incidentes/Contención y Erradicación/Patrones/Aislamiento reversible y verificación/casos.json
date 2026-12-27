@@ -6,65 +6,205 @@
     {
       "id": "V01",
       "titulo": "Activo fuera del caso",
-      "preparacion": "Ordenar el aislamiento de un activo fuera del caso",
-      "criterio": "Se rechaza",
+      "preparacion": "Ordenar el aislamiento de un activo del incidente INC-01 y de un activo del incidente INC-02 con una orden de INC-01",
+      "criterio": "El activo del caso se acepta (200); el de otro incidente se rechaza (403) con el motivo fuera_de_alcance y el activo sigue normal",
       "evidencia": "Registro del operador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Alcance autorizado por caso"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Ordenar el aislamiento de un activo de laboratorio que no forma parte del caso.",
-        "Esperado: se rechaza."
+        "Ordenar el aislamiento de un activo de laboratorio ajeno al incidente.",
+        "Esperado: se rechaza.",
+        "Parte simulada: activos sintéticos en memoria; queda manual: la lista real de activos del incidente y la herramienta de aislamiento."
       ]
     },
     {
       "id": "V02",
       "titulo": "Aislamiento revertido",
-      "preparacion": "Aislar y revertir un activo de laboratorio",
-      "criterio": "Se restablece",
+      "preparacion": "Ordenar un aislamiento sin plan de reversión y otro con plan, y revertir el segundo",
+      "criterio": "Sin plan se rechaza (409) con el motivo sin_plan_de_reversion; con plan se acepta (200); al revertir el activo vuelve a estado normal (200)",
       "evidencia": "Registro del operador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Reversión predefinida"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Aislar y revertir un activo de laboratorio.",
-        "Esperado: se restablece el estado previo."
+        "Esperado: se restablece.",
+        "Parte simulada: el estado del activo como un valor; queda manual: la reversión real en la red o en el equipo y su prueba."
       ]
     },
     {
       "id": "V03",
       "titulo": "Salida sin verificar",
-      "preparacion": "Intentar salir del aislamiento sin verificación",
-      "criterio": "No se permite",
+      "preparacion": "Pedir retirar un aislamiento con la orden expresa del coordinador sin verificación, con la propagación todavía activa y con la verificación completa",
+      "criterio": "Sin verificación se rechaza (409) con el motivo salida_sin_verificar; con la propagación activa se rechaza (409) con el motivo propagacion_activa; con la verificación completa se retira (200)",
       "evidencia": "Registro del operador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Salida verificada"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar levantar el aislamiento de laboratorio sin verificar.",
-        "Esperado: no se permite."
+        "Intentar salir del aislamiento de un activo de laboratorio sin verificación.",
+        "Esperado: no se permite.",
+        "Parte simulada: el resultado de la verificación como valores; queda manual: la verificación real de la propagación y del servicio."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Provocar rechazos con una credencial, un token y un contenido de sesión sintéticos y leer los eventos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: valores sintéticos; queda manual: el registro real y su retención."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Orden falsa, vencida o repetida",
+      "preparacion": "Enviar una orden sin firma, una firmada con otra clave, una vencida, una válida y la misma válida por segunda vez",
+      "criterio": "Sin firma se rechaza (401, orden_sin_firma); con otra clave (401, orden_invalida); vencida (401, orden_vencida); la válida se acepta (200); repetida se rechaza (409, orden_repetida)",
+      "evidencia": "Registro del operador",
+      "modo": "parcial",
+      "parametros": [
+        "Orden autorizada y vigente"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar al operador de laboratorio una orden con una firma de otra identidad.",
+        "Esperado: se rechaza.",
+        "Parte simulada: claves efímeras en memoria y una firma sintética; queda manual: la emisión real de las órdenes y la identidad del coordinador (dominio 04)."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Servicio crítico sin acuerdo",
+      "preparacion": "Ordenar aislar un activo crítico sin acuerdo, con el acuerdo de alguien sin autoridad sobre el servicio y con el acuerdo del responsable, y aislar un activo no crítico sin acuerdo",
+      "criterio": "Sin acuerdo se rechaza (409) con el motivo impacto_sin_acuerdo; con el acuerdo de quien no es responsable se rechaza (403) con el motivo aprobador_sin_autoridad; con el del responsable se acepta (200); el no crítico se acepta sin acuerdo (200)",
+      "evidencia": "Registro del operador",
+      "modo": "parcial",
+      "parametros": [
+        "Impacto acordado antes de aislar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Ordenar aislar un servicio crítico de laboratorio sin el acuerdo de su responsable.",
+        "Esperado: se detiene.",
+        "Parte simulada: responsables y servicios sintéticos; queda manual: el mapa real de dependencias y los aprobadores."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Apagado que destruye evidencia",
+      "preparacion": "Ordenar apagar un activo sin preservar la evidencia, con la evidencia preservada, sin preservarla pero con la decisión registrada de priorizar la contención, y aislar otro de la red sin apagar",
+      "criterio": "Apagar sin preservar se rechaza (409) con el motivo evidencia_sin_preservar; con la evidencia preservada se acepta (200); con la decisión registrada se acepta (200) y el evento registra la excepción; aislar de la red se acepta (200)",
+      "evidencia": "Registro del operador",
+      "modo": "parcial",
+      "parametros": [
+        "Aislar sin destruir la evidencia volátil"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir apagar un activo de laboratorio sin haber preservado la evidencia volátil.",
+        "Esperado: se detiene.",
+        "Parte simulada: la evidencia preservada como un indicador; queda manual: la captura real de memoria y de estado, que es del patrón de Gestión de Evidencias."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Aislamiento que corta la gestión",
+      "preparacion": "Ordenar un aislamiento que corta el canal de gestión y otro que lo preserva, y comprobar si el operador alcanza al activo",
+      "criterio": "El que corta la gestión se rechaza (409) con el motivo canal_de_gestion_perdido y el activo sigue normal; el que la preserva se acepta (200) y el operador alcanza al activo aislado",
+      "evidencia": "Registro del operador",
+      "modo": "parcial",
+      "parametros": [
+        "Canal de gestión preservado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aislar un activo de laboratorio y comprobar que se lo puede gestionar.",
+        "Esperado: la gestión sigue disponible.",
+        "Parte simulada: el canal como un valor; queda manual: la red de remediación real y su control de acceso (dominio 06)."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Medida que no vence",
+      "preparacion": "Aplicar una medida de emergencia y otra temporal y revisar a las 30 horas, a los 10 días y a los 20 días",
+      "criterio": "A las 30 horas la de emergencia genera una alerta medida_vencida con su identificador; a los 10 días no se agrega otra; a los 20 días la temporal genera una alerta; cada medida se alerta una sola vez",
+      "evidencia": "Registro del operador y alertas",
+      "modo": "parcial",
+      "parametros": [
+        "Duración y vencimiento de la medida"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aplicar una medida de emergencia de laboratorio y dejar pasar su plazo.",
+        "Esperado: aparece una alerta.",
+        "Parte simulada: el tiempo como un número de horas; queda manual: el calendario real y quién renueva."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Retiro sin orden",
+      "preparacion": "Pedir retirar un aislamiento ya verificado sin orden, con la orden de un operador y con la orden expresa del coordinador",
+      "criterio": "Sin orden se rechaza (403) con el motivo retiro_sin_orden; con la orden de un operador se rechaza (403) con el mismo motivo; con la del coordinador se retira (200) y queda un evento",
+      "evidencia": "Registro del operador",
+      "modo": "parcial",
+      "parametros": [
+        "Retiro del aislamiento con orden expresa"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir retirar un aislamiento de laboratorio sin orden expresa.",
+        "Esperado: se rechaza.",
+        "Parte simulada: identidades sintéticas; queda manual: la autenticación real del coordinador (dominio 04)."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Erradicación incompleta",
+      "preparacion": "Declarar erradicado un incidente con 2 de 3 activos afectados verificados, otro con un mecanismo de persistencia pendiente y otro con los tres verificados y sin persistencia",
+      "criterio": "Con un activo sin verificar se rechaza (409) con el motivo erradicacion_incompleta y la lista de pendientes; con persistencia pendiente se rechaza (409) con el motivo persistencia_restante; con todo verificado se acepta (200)",
+      "evidencia": "Registro del operador",
+      "modo": "parcial",
+      "parametros": [
+        "Erradicación verificada en todos los activos afectados"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Declarar erradicado un incidente de laboratorio con un activo sin verificar.",
+        "Esperado: se rechaza.",
+        "Parte simulada: activos y resultados sintéticos; queda manual: la verificación real de cada activo con sus herramientas."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Contención automática desmedida",
+      "preparacion": "Disparar la automatización con una acción de la lista sobre un activo no crítico, con una acción fuera de la lista y con una acción de la lista sobre un activo crítico",
+      "criterio": "La acción de la lista sobre un activo no crítico se acepta (200) y notifica; una acción fuera de la lista se rechaza (403) con el motivo accion_no_permitida_a_la_automatizacion; un activo crítico se rechaza (403) con el motivo activo_critico_requiere_coordinador",
+      "evidencia": "Registro del operador y notificaciones",
+      "modo": "parcial",
+      "parametros": [
+        "Contención automática acotada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Disparar la automatización de laboratorio sobre un activo crítico.",
+        "Esperado: se rechaza y se pide al coordinador.",
+        "Parte simulada: la alerta y la acción como valores; queda manual: la herramienta real de detección y respuesta y sus permisos (dominio 11)."
       ]
     }
   ]
