@@ -8,11 +8,27 @@
       "fuente": "AU-5"
     },
     {
+      "descripcion": "Silencio máximo de 900 segundos",
+      "ruta": "siem.max_silence_seconds",
+      "operador": "le",
+      "valor": 900,
+      "fuente": "AU-5"
+    },
+    {
       "descripcion": "Retención del registro original aprobada",
       "ruta": "siem.raw_retention",
       "operador": "eq",
       "valor": "approved",
       "fuente": "AU-11"
+    },
+    {
+      "descripcion": "Retención del original de 1 a 365 días",
+      "ruta": "siem.raw_retention_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        365
+      ]
     },
     {
       "descripcion": "Campos con credenciales excluidos",
@@ -31,10 +47,126 @@
       ]
     },
     {
+      "descripcion": "El registro excluye el contenido de sesión",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "session_contents"
+      ]
+    },
+    {
       "descripcion": "El registro no guarda credenciales",
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Solo fuentes autenticadas",
+      "ruta": "siem.authenticated_sources_only",
+      "operador": "es_verdadero",
+      "fuente": "IA-3"
+    },
+    {
+      "descripcion": "Hora normalizada en UTC",
+      "ruta": "siem.timestamps",
+      "operador": "eq",
+      "valor": "utc-normalized",
+      "fuente": "AU-8"
+    },
+    {
+      "descripcion": "Desfase máximo del reloj de 1 a 600 segundos",
+      "ruta": "siem.max_clock_skew_seconds",
+      "operador": "entre",
+      "valor": [
+        1,
+        600
+      ]
+    },
+    {
+      "descripcion": "El evento inválido va a cuarentena",
+      "ruta": "siem.invalid_events",
+      "operador": "eq",
+      "valor": "quarantine",
+      "fuente": "SI-10"
+    },
+    {
+      "descripcion": "Duplicados descartados por fuente e identificador",
+      "ruta": "siem.dedup",
+      "operador": "eq",
+      "valor": "by-source-and-event-id"
+    },
+    {
+      "descripcion": "Latencia máxima de ingesta de 1 a 300 segundos",
+      "ruta": "siem.max_ingest_latency_seconds",
+      "operador": "entre",
+      "valor": [
+        1,
+        300
+      ]
+    },
+    {
+      "descripcion": "Cambios del inventario con aprobación",
+      "ruta": "siem.inventory_changes",
+      "operador": "eq",
+      "valor": "approved",
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "Aprobador independiente del solicitante",
+      "ruta": "siem.approver_independent",
+      "operador": "es_verdadero",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Aprobación de un solo uso",
+      "ruta": "siem.approval_single_use",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Vencimiento de la aprobación de hasta 86400 segundos",
+      "ruta": "siem.approval_ttl_seconds",
+      "operador": "entre",
+      "valor": [
+        1,
+        86400
+      ]
+    },
+    {
+      "descripcion": "Lectura del original restringida",
+      "ruta": "siem.raw_access",
+      "operador": "eq",
+      "valor": "restricted",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "El evento lleva los ocho campos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "source_id",
+        "event_id"
+      ],
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "Registro de solo anexar",
+      "ruta": "audit.mode",
+      "operador": "eq",
+      "valor": "append-only",
+      "fuente": "AU-9"
     }
   ]
 }

@@ -5,24 +5,88 @@
   "capability": "SIEM",
   "source": {
     "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-92 y CSF 2.0 leídos en su PDF; Sigma leído en su página; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Colector y normalizador",
+    "parameters": {
+      "source_heartbeat": "contextual",
+      "raw_retention": "approved",
+      "token_fields": "excluded",
+      "max_silence_seconds": 900,
+      "raw_retention_days": 90,
+      "authenticated_sources_only": true,
+      "timestamps": "utc-normalized",
+      "max_clock_skew_seconds": 300,
+      "invalid_events": "quarantine",
+      "dedup": "by-source-and-event-id",
+      "max_ingest_latency_seconds": 60,
+      "inventory_changes": "approved",
+      "approver_independent": true,
+      "approval_single_use": true,
+      "approval_ttl_seconds": 3600,
+      "raw_access": "restricted",
+      "detail": "reason_code_only"
+    }
+  },
   "flows": [
     {
       "id": "F01",
       "from": "Agente de logs",
       "to": "Colector y normalizador",
-      "interface": "Syslog TLS o HTTPS según fuente",
+      "interface": "Syslog TLS o HTTPS según la fuente",
       "example": {
-        "event_id": "E-01",
-        "source_id": "fw-01",
-        "event_time": "2030-01-01T00:00:00Z",
+        "event_id": "EV-01",
+        "source_id": "src-01",
+        "event_time": "2030-01-01T10:00:00Z",
         "action": "deny",
         "src_ref": "host-a"
       },
       "validate_at": "Colector y normalizador",
-      "validation": "Colector autentica origen, valida esquema y reloj; normalizador conserva referencia original protegida"
+      "validation": "El colector autentica el origen, valida esquema y reloj; el normalizador conserva la referencia al evento original."
+    },
+    {
+      "id": "F05",
+      "from": "Colector y normalizador",
+      "to": "Esquema común",
+      "interface": "Transformación",
+      "example": {
+        "event_id": "EV-01",
+        "source_id": "src-01",
+        "event_type": "network-deny",
+        "event_time": "2030-01-01T10:00:00Z"
+      },
+      "validate_at": "Esquema común",
+      "validation": "Evento inválido va a cuarentena"
+    },
+    {
+      "id": "F09",
+      "from": "Colector y normalizador",
+      "to": "Cuarentena de eventos inválidos",
+      "interface": "Cuarentena",
+      "example": {
+        "source_id": "src-01",
+        "reason_code": "esquema_invalido",
+        "quarantine_count": 1
+      },
+      "validate_at": "Cuarentena de eventos inválidos",
+      "validation": "La cuarentena conserva el motivo y el conteo, sin campos con credenciales."
+    },
+    {
+      "id": "F10",
+      "from": "Colector y normalizador",
+      "to": "Evento original conservado",
+      "interface": "Almacén del original",
+      "example": {
+        "event_id": "EV-01",
+        "source_id": "src-01",
+        "raw_ref": "raw-0001",
+        "retention_until": "2030-04-01T00:00:00Z"
+      },
+      "validate_at": "Evento original conservado",
+      "validation": "El original se conserva sin campos con credenciales, con acceso solo del rol de análisis y con retención aprobada."
     },
     {
       "id": "F02",
@@ -30,67 +94,186 @@
       "to": "Motor SIEM",
       "interface": "Evento normalizado",
       "example": {
-        "event_id": "E-01",
+        "event_id": "EV-01",
         "event_type": "network-deny",
-        "ingest_time": "2030-01-01T00:00:01Z",
-        "source_id": "fw-01"
+        "ingest_time": "2030-01-01T10:00:01Z",
+        "source_id": "src-01"
       },
       "validate_at": "Motor SIEM",
-      "validation": "SIEM comprueba cobertura, latencia y duplicados; genera alerta por fuente ausente"
+      "validation": "El SIEM comprueba cobertura, latencia y duplicados, y alerta cuando falta una fuente."
+    },
+    {
+      "id": "F06",
+      "from": "Colector y normalizador",
+      "to": "Latido por fuente",
+      "interface": "Seguimiento de fuente",
+      "example": {
+        "source_id": "src-01",
+        "last_event_time": "2030-01-01T10:00:00Z"
+      },
+      "validate_at": "Latido por fuente",
+      "validation": "Sin latido en el plazo, alerta"
+    },
+    {
+      "id": "F08",
+      "from": "Inventario de fuentes esperadas",
+      "to": "Latido por fuente",
+      "interface": "Inventario aprobado",
+      "example": {
+        "source_id": "src-01",
+        "owner_ref": "synthetic-owner",
+        "expected_interval_seconds": 300,
+        "approval_id": "AP-01"
+      },
+      "validate_at": "Latido por fuente",
+      "validation": "Un alta, un cambio de intervalo o una baja exigen una aprobación de una persona distinta, de un solo uso y vigente."
+    },
+    {
+      "id": "F07",
+      "from": "Latido por fuente",
+      "to": "Alerta de fuente silenciosa",
+      "interface": "Alerta",
+      "example": {
+        "source_id": "src-01",
+        "silence_seconds": 1000,
+        "reason_code": "fuente_silenciosa"
+      },
+      "validate_at": "Alerta de fuente silenciosa",
+      "validation": "El silencio se trata como incidente"
+    },
+    {
+      "id": "F11",
+      "from": "Alerta de fuente silenciosa",
+      "to": "SOC",
+      "interface": "Alerta interna",
+      "example": {
+        "source_id": "src-01",
+        "silence_seconds": 1000,
+        "reason_code": "fuente_silenciosa"
+      },
+      "validate_at": "SOC",
+      "validation": "El SOC recibe la alerta con la fuente y el tiempo de silencio."
     },
     {
       "id": "F03",
       "from": "Colector y normalizador",
       "to": "Agente de logs",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "decision": "deny",
+        "reason_code": "hora_invalida"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Agente de logs",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Colector y normalizador",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
-        "timestamp": "2030-01-01T00:00:00Z",
+        "timestamp": "2030-01-01T10:00:01Z",
         "actor_ref": "synthetic-role",
-        "decision": "deny",
-        "policy_version": "example-v1"
+        "decision": "quarantine",
+        "policy_version": "example-v1",
+        "source_id": "src-01",
+        "event_id": "EV-01"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
     }
   ],
-  "configuration": {
-    "status": "conceptual configuration not vendor syntax",
-    "location": "Colector y normalizador",
-    "parameters": {
-      "source_heartbeat": "contextual",
-      "raw_retention": "approved",
-      "token_fields": "excluded"
-    }
-  },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Recibir eventos de una fuente inventariada y de otra, y revisar el silencio a los 600 s y a los 1000 s sin nuevos eventos de una de ellas",
+      "expected": "A los 600 s no hay alerta; a los 1000 s se genera una alerta de fuente silenciosa (motivo fuente_silenciosa) solo para la fuente que dejó de enviar",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Detener envío de fuente de laboratorio",
-      "expected": "Detectar pérdida dentro del objetivo definido; no inferir ausencia de amenazas",
+      "stimulus": "Recuperar el evento original a partir de uno normalizado al día 1, al día 89 y al día 91",
+      "expected": "El original está disponible al día 1 y al día 89 y se eliminó al día 91; la recuperación no devuelve los campos con credenciales",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Enviar un evento con un token y una credencial sintéticos en sus campos, y leer el evento normalizado, el original conservado y un evento puesto en cuarentena",
+      "expected": "El token y la credencial no aparecen en el evento normalizado, en el original ni en la cuarentena",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Enviar eventos con una credencial, un token y un contenido de sesión sintéticos, uno aceptado y otro rechazado, y leer el registro",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Enviar un evento sin credencial de fuente, otro con una credencial desconocida, otro con una credencial válida que declara el identificador de otra fuente y otro conforme",
+      "expected": "Los tres primeros se rechazan (401 sin credencial o desconocida, 403 si la identidad no coincide) y no entran al SIEM; el conforme se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Enviar un evento con desfase +02:00 y otro sin zona",
+      "expected": "El evento con desfase se normaliza a UTC (la hora normalizada es la de las 10:00:00Z); el evento sin zona no entra al SIEM, va a cuarentena y se rechaza (422) con el motivo hora_invalida",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Enviar un evento con hora 200 s posterior a la de recepción y otro con hora 600 s posterior",
+      "expected": "El primero se acepta; el segundo va a cuarentena y se rechaza (422) con el motivo reloj_desfasado",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Enviar un evento sin identificador de evento y con un token sintético, y leer la cuarentena y el conteo",
+      "expected": "El evento no entra al SIEM, queda en cuarentena sin el token, se rechaza (422) con el motivo esquema_invalido y el conteo de cuarentena sube a 1",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Enviar dos veces el mismo evento de una fuente y otro con el mismo identificador desde otra fuente",
+      "expected": "El segundo envío de la misma fuente se descarta (motivo duplicado) y se cuenta; el de la otra fuente se acepta; el SIEM recibe 2 eventos",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Enviar un evento recibido 30 s después de su hora y otro recibido 120 s después",
+      "expected": "El primero no genera alerta; el segundo se acepta y genera una alerta de latencia (motivo latencia_alta)",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Intentar dar de baja una fuente esperada sin aprobación, con una aprobación del propio solicitante, con una aprobación válida, reutilizando esa aprobación y con una aprobación vencida",
+      "expected": "Sin aprobación se rechaza (409, cambio_sin_aprobacion); con la del propio solicitante (403, aprobador_no_independiente); con la válida se acepta (200) y la fuente deja de vigilarse; la reutilización (409, aprobacion_usada) y la vencida (409, aprobacion_vencida) se rechazan y la fuente sigue vigilada",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Leer un evento original con el rol de análisis y con otro rol",
+      "expected": "El rol de análisis lo lee (200); el otro rol recibe una denegación (403, permiso_denegado) sin el contenido",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Intentar borrar y modificar una entrada del registro de la ingesta, y anexar una nota",
+      "expected": "Borrar o modificar se rechaza (403, permiso_denegado) y la entrada queda igual; anexar se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Provocar una aceptación y una cuarentena, y leer el registro",
+      "expected": "Cada entrada lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, fuente e identificador del evento; sin valores del evento",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Provocar un rechazo y comparar la respuesta con la entrada del registro",
+      "expected": "La respuesta trae solo la decisión, el código de motivo y la correlación; el campo y el valor que fallaron no aparecen",
       "status": "not_run"
     }
   ]

@@ -12,6 +12,10 @@
         {
           "nombre": "Verificación de latido de fuente",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Latencia máxima de ingesta",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
@@ -31,6 +35,34 @@
         {
           "nombre": "Campos con credenciales excluidos",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Origen autenticado",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Hora normalizada en UTC",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Desfase máximo del reloj de la fuente",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Cuarentena de eventos inválidos",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Descarte de duplicados",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Acceso restringido al evento original",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v15"
         }
       ]
     },
@@ -46,6 +78,33 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Registro de solo anexar",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Campos del evento de ingesta",
+          "enlace": "Validacion.md#v14"
+        }
+      ]
+    },
+    {
+      "nombre": "Gestión del inventario de fuentes",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Cambios del inventario con aprobación independiente",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Aprobación de un solo uso y con vencimiento",
+          "enlace": "Validacion.md#v11"
         }
       ]
     }
@@ -53,44 +112,59 @@
   "parametros": [
     {
       "nombre": "Verificación de latido de fuente",
-      "valor": "según el contexto",
+      "valor": "silencio máximo de 900 s por fuente (laboratorio)",
       "componente": "Motor SIEM",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-5: Response to Audit Logging Process Failures",
+          "clausula": "AU-5: avisar a los roles definidos, dentro de un plazo definido, cuando falla el proceso de registro de auditoría; la guía incluye entre los fallos los de los mecanismos que capturan los registros (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-12: Audit Record Generation",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "Sigma (SigmaHQ), correlaciones",
+          "clausula": "event_count también sirve para detectar problemas de fiabilidad de una fuente de registros, cuando la cantidad de eventos cae por debajo de un umbral (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://sigmahq.io/docs/meta/correlations.html"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§4.1: entre las tareas de quien administra la infraestructura de gestión de registros está vigilar su estado, incluidos los fallos de los sistemas locales al transferir sus registros, y responder cuando hay problemas (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        },
+        {
+          "marco": "NIST CSF 2.0 (CSWP 29)",
+          "clausula": "DE.CM-01 y DE.CM-09: se monitorean las redes y servicios de red, y el hardware, el software, los entornos de ejecución y sus datos, para encontrar eventos potencialmente adversos (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://www.nist.gov/publications/nist-cybersecurity-framework-csf-20"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V01",
-      "recomendado": "cada fuente tiene un intervalo esperado y se alerta si no reporta",
-      "riesgo_laxo": "Una fuente caída pasa por normalidad.",
-      "riesgo_estricto": "Intervalos muy cortos alertan por fallos transitorios."
+      "recomendado": "cada fuente inventariada tiene un intervalo esperado y una fuente que no envía eventos durante más del silencio máximo genera una alerta; el silencio no se trata como normalidad",
+      "riesgo_laxo": "Una fuente caída pasa por normalidad y el SIEM no tiene datos cuando ocurre un incidente.",
+      "riesgo_estricto": "Un silencio máximo corto alerta por fallos transitorios o por fuentes que envían poco de noche. Los 900 s son del laboratorio. AU-5 trata de fallos del proceso de registro, no de cualquier fuente que se calla."
     },
     {
       "nombre": "Retención del registro original aprobada",
-      "valor": "aprobada",
+      "valor": "aprobada, 90 días en el laboratorio",
       "componente": "Colector y normalizador",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-11: Audit Record Retention",
+          "clausula": "AU-11: retener los registros de auditoría el tiempo definido para apoyar investigaciones posteriores de incidentes (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-4: asignar capacidad de almacenamiento de los registros de auditoría; la guía dice que una capacidad suficiente reduce la probabilidad de excederla y de perder o reducir la capacidad de registro (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V02",
-      "recomendado": "el registro original se conserva el tiempo aprobado para investigar y para evidencia",
-      "riesgo_laxo": "No se puede reconstruir un incidente.",
-      "riesgo_estricto": "Retener mucho genera costo y riesgo de privacidad."
+      "recomendado": "el evento original se conserva el tiempo aprobado para investigar, se puede recuperar a partir del evento normalizado y se elimina al vencer la retención",
+      "riesgo_laxo": "No se puede reconstruir un incidente con el evento original.",
+      "riesgo_estricto": "Retener mucho genera costo de almacenamiento y riesgo de privacidad. Los 90 días son del laboratorio; el plazo lo fija el responsable según el requisito aplicable."
     },
     {
       "nombre": "Campos con credenciales excluidos",
@@ -99,16 +173,21 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: Content of Audit Records",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§5.1.3: evitar registrar datos sensibles innecesarios, como contraseñas; cuando sea posible, configurar el registro para no guardarlos (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "los campos con contraseñas, tokens o claves se excluyen o se enmascaran en la ingesta",
+      "recomendado": "los campos con contraseñas, tokens o claves se excluyen o se enmascaran en la ingesta, antes de normalizar, guardar el original o poner el evento en cuarentena",
       "riesgo_laxo": "El SIEM se convierte en un almacén de credenciales.",
-      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias."
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias al evento original protegido."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -117,16 +196,285 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§5.1.3: evitar registrar datos sensibles innecesarios, como contraseñas; cuando sea posible, configurar el registro para no guardarlos (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
-      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido de sesión",
+      "riesgo_laxo": "El registro de la ingesta se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Origen autenticado",
+      "valor": "solo fuentes autenticadas y con identidad coincidente",
+      "componente": "Colector y normalizador",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-3: identificar y autenticar de forma única los dispositivos definidos antes de establecer una conexión; la guía admite información compartida conocida o soluciones de autenticación de la organización (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§3.3.2: la mayoría de las implementaciones de syslog no controlan el acceso, de modo que cualquier equipo puede enviar mensajes al servidor salvo que se tomen otras medidas, y un atacante puede inundar el servidor con datos falsos, lo que hace pasar inadvertidas entradas importantes o causa una denegación de servicio (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§3.4: en los SIEM, los agentes y los servidores pueden tener que presentarse credenciales y autenticarse entre sí antes de transferir datos (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§2.1.4: las fuentes de registros que no están bien protegidas, incluidos los transportes inseguros, son más susceptibles a cambios de configuración y a la alteración de los registros (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el colector acepta eventos solo de una fuente autenticada y la identidad autenticada coincide con el identificador de fuente que declara el evento",
+      "riesgo_laxo": "Cualquiera que llegue al colector inyecta eventos falsos o se hace pasar por otra fuente, e inunda el SIEM con datos falsos.",
+      "riesgo_estricto": "Autenticar cada fuente exige gestionar credenciales de las fuentes y rechaza a las que aún no se han dado de alta."
+    },
+    {
+      "nombre": "Hora normalizada en UTC",
+      "valor": "UTC con desfase explícito",
+      "componente": "Colector y normalizador",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-8: registrar sellos de tiempo de los registros de auditoría que usen el Tiempo Universal Coordinado (UTC), un desfase local fijo respecto de UTC o que incluyan el desfase local en el propio sello (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§3.2: la normalización convierte cada campo del registro a una representación común, y uno de sus usos más habituales es guardar fechas y horas en un solo formato; la nota 24 pide usar tecnologías de sincronización como NTP para que los relojes de las fuentes sean coherentes entre sí (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§5.5: sincronizar el reloj de cada sistema con una fuente de tiempo común para que sus marcas coincidan con las de otros sistemas (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "el evento trae la hora con zona o desfase y el colector la lleva a UTC; un evento sin zona no entra al SIEM y va a cuarentena",
+      "riesgo_laxo": "Los eventos de varios orígenes caen en horas equivocadas y no se pueden correlacionar.",
+      "riesgo_estricto": "Rechazar eventos sin zona deja fuera registros de fuentes antiguas hasta que se corrijan en el origen. Ninguna fuente dice que un evento sin zona deba ir a cuarentena: es criterio del patrón."
+    },
+    {
+      "nombre": "Desfase máximo del reloj de la fuente",
+      "valor": "300 s hacia el futuro (laboratorio)",
+      "componente": "Colector y normalizador",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§2.3.1: los relojes inexactos de cada equipo producen marcas de tiempo inexactas y dificultan el análisis de registros de varios equipos (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-8: registrar sellos de tiempo de los registros de auditoría que usen el Tiempo Universal Coordinado (UTC), un desfase local fijo respecto de UTC o que incluyan el desfase local en el propio sello (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "un evento con hora posterior a la de recepción en más del desfase máximo va a cuarentena con el motivo reloj_desfasado",
+      "riesgo_laxo": "Un reloj adelantado ordena mal los eventos y puede ocultar actividad en una ventana equivocada.",
+      "riesgo_estricto": "Un desfase corto rechaza eventos de fuentes con relojes ligeramente adelantados. Los 300 s son del laboratorio. La sincronización real del reloj del colector queda fuera."
+    },
+    {
+      "nombre": "Cuarentena de eventos inválidos",
+      "valor": "cuarentena con conteo",
+      "componente": "Colector y normalizador",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-10: comprobar la validez de las entradas definidas; la guía menciona la sintaxis y la semántica, y que las entradas no válidas no se aceptan (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "un evento que no cumple el esquema común no entra al SIEM: se aísla en cuarentena sin sus campos con credenciales y se cuenta",
+      "riesgo_laxo": "Eventos mal formados contaminan la correlación o se descartan sin que nadie lo sepa.",
+      "riesgo_estricto": "Una cuarentena sin dueño crece sin límite; hace falta revisarla. SI-10 trata de validar entradas, no de cuarentena."
+    },
+    {
+      "nombre": "Descarte de duplicados",
+      "valor": "por fuente e identificador de evento",
+      "componente": "Colector y normalizador",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§3.2: el filtrado de eventos suprime entradas que es poco probable que tengan información de interés, por ejemplo las duplicadas, y normalmente no altera los archivos de registro originales (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "un evento con la misma fuente y el mismo identificador de evento que uno ya recibido se descarta y se contabiliza; el mismo identificador desde otra fuente no es duplicado",
+      "riesgo_laxo": "Los reenvíos inflan los conteos de las reglas y entierran los eventos reales.",
+      "riesgo_estricto": "Descartar por identificador puede perder un evento distinto con un identificador reutilizado por error en la fuente."
+    },
+    {
+      "nombre": "Latencia máxima de ingesta",
+      "valor": "60 s (laboratorio)",
+      "componente": "Motor SIEM",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "se mide la diferencia entre la hora del evento y la de recepción y se alerta cuando supera el máximo",
+      "riesgo_laxo": "Eventos que llegan tarde hacen que las reglas de correlación miren una ventana ya cerrada.",
+      "riesgo_estricto": "Un máximo corto alerta por lotes legítimos de fuentes que envían por tandas. Los 60 s son del laboratorio."
+    },
+    {
+      "nombre": "Cambios del inventario con aprobación independiente",
+      "valor": "aprobación de quien no solicita",
+      "componente": "Gestión del inventario de fuentes",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: revisar los cambios propuestos sujetos a control de configuración y aprobarlos o rechazarlos considerando su impacto en seguridad y privacidad, documentar la decisión e implementar solo los cambios aprobados; la guía incluye entre estos cambios los que remedian vulnerabilidades (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-8: mantener un inventario de componentes que refleje el sistema con exactitud, incluya todos sus componentes, no cuente dos veces ninguno y tenga la información necesaria para rendir cuentas de cada componente; revisarlo y actualizarlo con la frecuencia definida (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: dividir funciones entre personas o roles distintos para reducir el riesgo de abuso de privilegios sin colusión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "el alta, el cambio de intervalo y la baja de una fuente esperada exigen una aprobación de una persona distinta de quien los solicita",
+      "riesgo_laxo": "Quitar una fuente del inventario o alargar su intervalo silencia la alerta de pérdida de esa fuente.",
+      "riesgo_estricto": "Exigir una persona distinta retrasa los cambios urgentes. El inventario de fuentes esperadas es criterio del patrón; CM-3 y AC-5 tratan de otros cambios y separación de funciones."
+    },
+    {
+      "nombre": "Aprobación de un solo uso y con vencimiento",
+      "valor": "un uso y 3600 s (laboratorio)",
+      "componente": "Gestión del inventario de fuentes",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "cada aprobación sirve para un solo cambio y vence; una aprobación usada o vencida se rechaza",
+      "riesgo_laxo": "Una aprobación antigua se reutiliza para otro cambio que nadie aprobó.",
+      "riesgo_estricto": "Un vencimiento corto obliga a repetir la aprobación si el cambio se retrasa. Los 3600 s son del laboratorio; ninguna fuente fija el vencimiento."
+    },
+    {
+      "nombre": "Acceso restringido al evento original",
+      "valor": "solo el rol de análisis",
+      "componente": "Colector y normalizador",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: aplicar el mínimo privilegio, con solo los accesos autorizados que sean necesarios para las tareas asignadas, también a procesos que actúan en nombre de usuarios (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§5.1.3: limitar el acceso a los archivos de registro; quienes necesitan crear entradas deberían tener solo privilegios de anexar y, si es posible, ningún acceso de lectura, y no deberían poder renombrar ni borrar archivos de registro (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§5.1.3: proteger los archivos de registro archivados, por ejemplo con resúmenes criptográficos protegidos y cifrado (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "solo el rol de análisis puede leer el evento original conservado; el resto recibe una denegación",
+      "riesgo_laxo": "El evento original, con datos de la fuente, lo lee cualquiera.",
+      "riesgo_estricto": "Restringir la lectura demora a quien investiga si el rol no está bien definido."
+    },
+    {
+      "nombre": "Registro de solo anexar",
+      "valor": "solo anexar",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro del acceso, la modificación y el borrado no autorizados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§5.1.3: limitar el acceso a los archivos de registro; quienes necesitan crear entradas deberían tener solo privilegios de anexar y, si es posible, ningún acceso de lectura, y no deberían poder renombrar ni borrar archivos de registro (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "el registro de la ingesta solo admite anexar; modificar o borrar una entrada se rechaza",
+      "riesgo_laxo": "Una decisión incómoda se borra o se reescribe y no queda rastro.",
+      "riesgo_estricto": "Corregir un error exige una entrada nueva que referencie la anterior."
+    },
+    {
+      "nombre": "Campos del evento de ingesta",
+      "valor": "ocho campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría con el contenido definido en AU-3 para los tipos de evento definidos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "cada decisión de la ingesta deja un evento con sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, fuente e identificador del evento",
+      "riesgo_laxo": "Sin esos campos no se reconstruye qué se aceptó, qué se puso en cuarentena y por qué.",
+      "riesgo_estricto": "Más campos exigen cuidado para no registrar valores del evento. AU-3 no fija ocho campos."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "código de motivo",
+      "componente": "Colector y normalizador",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir, sin revelar información que pueda explotarse, y mostrarlos solo a quien corresponda (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V15",
+      "recomendado": "el origen recibe la decisión y un código de motivo; el detalle va al registro",
+      "riesgo_laxo": "La respuesta enseña por qué un evento se rechazó y cómo evitarlo.",
+      "riesgo_estricto": "Menos información para quien opera la fuente; quien administra consulta el registro."
     }
   ]
 }
