@@ -6,6 +6,16 @@ cti:
   expired: exclude
   automatic_blocking: separate-policy
   source_provenance: required
+  sources: approved-allowlist
+  default_ttl_days: 30
+  max_ttl_days: 90
+  min_confidence_block: 70
+  tlp_redistribution: respect
+  protected_assets: never-block
+  false_positive: suspend-block
+  revoked_source: withdraw-indicators
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,6 +24,9 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - indicator_ref
+  - source_ref
+  mode: append-only
   exclude:
   - credentials
   - tokens

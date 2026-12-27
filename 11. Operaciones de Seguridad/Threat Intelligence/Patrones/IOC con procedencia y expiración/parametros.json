@@ -16,6 +16,26 @@
         {
           "nombre": "Procedencia de la fuente obligatoria",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Fuentes autorizadas con aprobación",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Vigencia por defecto y máxima",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Redistribución según TLP",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Retiro de indicadores de una fuente comprometida",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
@@ -31,6 +51,18 @@
         {
           "nombre": "Bloqueo automático con política separada",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Confianza mínima para bloquear",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Protección de activos propios",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Falso positivo suspende el bloqueo",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
@@ -46,6 +78,14 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de CTI",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Registro de solo anexar",
+          "enlace": "Validacion.md#v13"
         }
       ]
     }
@@ -57,22 +97,17 @@
       "componente": "Curación CTI",
       "fundamento": [
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "RA-3: Risk Assessment",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
-        },
-        {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-5: Security Alerts, Advisories, and Directives",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "OASIS STIX 2.1",
+          "clausula": "Indicator: valid_until es el momento en que el indicador deja de considerarse válido; si se omite, no hay límite para su validez, y debe ser posterior a valid_from (contrastada con el texto de la especificación, leído el 2026-12-26; fuente no registrada en sources.json (host docs.oasis-open.org))",
+          "enlace": "https://docs.oasis-open.org/cti/stix/v2.1/os/stix-v2.1-os.html"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "un indicador vencido no se distribuye a las herramientas defensivas",
-      "riesgo_laxo": "Bloqueos basados en datos obsoletos.",
-      "riesgo_estricto": "Vigencias demasiado cortas pierden amenazas persistentes."
+      "recomendado": "un indicador con valid_until anterior a la fecha actual no se distribuye, y al vencer se retira de las herramientas defensivas",
+      "riesgo_laxo": "Un indicador de hace dos años bloquea un servicio legítimo que hoy usa la empresa.",
+      "riesgo_estricto": "Excluir de más retira indicadores de campañas que siguen activas; el analista puede renovar la vigencia con evidencia nueva."
     },
     {
       "nombre": "Bloqueo automático con política separada",
@@ -80,17 +115,22 @@
       "componente": "SIEM o herramienta defensiva",
       "fundamento": [
         {
+          "marco": "NIST SP 800-150",
+          "clausula": "§4.3: un indicador debería ser correcto, completo y sin ambigüedad; la información inexacta o incompleta puede estimular acciones innecesarias, y los receptores deben conocer las incertidumbres sobre su exactitud (contrastada con el texto del documento, leído el 2026-12-26; apoyo parcial: trata de la calidad del indicador, no de cuándo se bloquea)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/150/final"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-4: System Monitoring",
+          "clausula": "SI-4: monitorear el sistema para detectar ataques e indicadores de posibles ataques, y analizar los eventos y anomalías detectados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V02",
-      "recomendado": "el bloqueo automático depende de una política aparte según confianza y contexto",
-      "riesgo_laxo": "Un indicador dudoso bloquea servicios legítimos.",
-      "riesgo_estricto": "Sin bloqueo automático, la respuesta es más lenta."
+      "recomendado": "el bloqueo automático se decide con una política habilitada aparte de la curación; sin esa política, el indicador solo se monitorea",
+      "riesgo_laxo": "Cada indicador recibido se convierte en un bloqueo sin que nadie lo haya aprobado.",
+      "riesgo_estricto": "Sin bloqueo automático la respuesta es más lenta; el monitoreo y la revisión manual lo compensan. Ninguna fuente exige separar la política."
     },
     {
       "nombre": "Procedencia de la fuente obligatoria",
@@ -99,16 +139,26 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-5: Security Alerts, Advisories, and Directives",
+          "clausula": "SI-5: recibir alertas, avisos y directivas de seguridad de las fuentes definidas por la organización de forma continua, generar alertas internas cuando se considere necesario y difundirlas a los destinatarios definidos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-150",
+          "clausula": "§4.3: el consumo de indicadores incluye la validación de la integridad del contenido y de la procedencia mediante firmas digitales, hashes criptográficos u otros medios (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/150/final"
+        },
+        {
+          "marco": "OASIS STIX 2.1",
+          "clausula": "propiedades comunes: created_by_ref identifica la identidad que creó el objeto; si se omite, la fuente de la información no está definida (contrastada con el texto de la especificación, leído el 2026-12-26; fuente no registrada en sources.json (host docs.oasis-open.org))",
+          "enlace": "https://docs.oasis-open.org/cti/stix/v2.1/os/stix-v2.1-os.html"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "cada indicador conserva su fuente, fecha y condiciones de uso",
-      "riesgo_laxo": "Indicadores de origen desconocido o con licencia restrictiva.",
-      "riesgo_estricto": "Descartar fuentes sin procedencia reduce volumen."
+      "recomendado": "un indicador sin identidad de quien lo creó se rechaza; la procedencia se guarda con el indicador",
+      "riesgo_laxo": "No se sabe de dónde vino un indicador que bloquea tráfico y no se puede retirar por fuente.",
+      "riesgo_estricto": "Exigir procedencia rechaza indicadores anónimos que a veces son útiles; pueden entrar como monitoreo con revisión."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -117,16 +167,219 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§5.1.3: evitar registrar datos sensibles innecesarios, como contraseñas; cuando sea posible, configurar el registro para no guardarlos (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
-      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
-      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido de sesión",
+      "riesgo_laxo": "El registro de la curación se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con una referencia a la evidencia."
+    },
+    {
+      "nombre": "Fuentes autorizadas con aprobación",
+      "valor": "lista cerrada con aprobador",
+      "componente": "Curación CTI",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-15: establecer y mantener contacto con grupos y asociaciones seleccionados de la comunidad de seguridad y privacidad para compartir información actual sobre amenazas, vulnerabilidades e incidentes (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-150",
+          "clausula": "§3.5: las comunidades abiertas de intercambio en general no afirman nada sobre la calidad ni la exactitud de lo que publican sus miembros, y cuánto confiar en la información depende de la reputación de quien la publica (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/150/final"
+        },
+        {
+          "marco": "NIST CSF 2.0 (CSWP 29)",
+          "clausula": "ID.RA-02: se recibe inteligencia de amenazas de foros y fuentes de intercambio de información (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://www.nist.gov/publications/nist-cybersecurity-framework-csf-20"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "solo se aceptan indicadores de fuentes de una lista cerrada, y agregar una fuente exige un aprobador registrado",
+      "riesgo_laxo": "Cualquier fuente abierta introduce indicadores sin reputación ni condiciones de uso conocidas.",
+      "riesgo_estricto": "Una lista corta deja pasar inteligencia útil de otras fuentes. La lista y el aprobador son del patrón."
+    },
+    {
+      "nombre": "Vigencia por defecto y máxima",
+      "valor": "30 días por defecto y 90 como máximo",
+      "componente": "Curación CTI",
+      "fundamento": [
+        {
+          "marco": "OASIS STIX 2.1",
+          "clausula": "Indicator: si se omite valid_until, no hay restricción sobre el último momento en que el indicador es válido (contrastada con el texto de la especificación, leído el 2026-12-26; fuente no registrada en sources.json (host docs.oasis-open.org))",
+          "enlace": "https://docs.oasis-open.org/cti/stix/v2.1/os/stix-v2.1-os.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "un indicador sin valid_until recibe la vigencia por defecto, y una vigencia mayor que el máximo se rechaza",
+      "riesgo_laxo": "Un indicador sin vencimiento queda vigente para siempre.",
+      "riesgo_estricto": "Un máximo corto obliga a renovar indicadores de campañas largas. Los valores 30 y 90 son del laboratorio: ninguna fuente fija un número."
+    },
+    {
+      "nombre": "Confianza mínima para bloquear",
+      "valor": "70 (inicio del rango High)",
+      "componente": "SIEM o herramienta defensiva",
+      "fundamento": [
+        {
+          "marco": "OASIS STIX 2.1",
+          "clausula": "propiedades comunes y Apéndice A: confidence es la confianza del creador en la corrección de sus datos, un entero de 0 a 100; en la escala None/Low/Med/High, High corresponde a 70-100 (contrastada con el texto de la especificación, leído el 2026-12-26; fuente no registrada en sources.json (host docs.oasis-open.org))",
+          "enlace": "https://docs.oasis-open.org/cti/stix/v2.1/os/stix-v2.1-os.html"
+        },
+        {
+          "marco": "NIST SP 800-150",
+          "clausula": "§4.3: al reunir información de varias fuentes con precisión distinta, conviene asignar etiquetas que describan la calidad o el nivel de confianza, sobre todo para resolver discrepancias entre fuentes; la priorización considera la confianza global en los datos (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/150/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "el bloqueo automático exige confianza de 70 o más; por debajo, el indicador solo se monitorea",
+      "riesgo_laxo": "Un indicador de baja confianza bloquea tráfico legítimo.",
+      "riesgo_estricto": "Un mínimo alto deja sin bloquear indicadores correctos con confianza baja. El 70 sale del límite inferior del rango High de STIX; que sea el mínimo para bloquear es del patrón."
+    },
+    {
+      "nombre": "Redistribución según TLP",
+      "valor": "se respeta la marca TLP",
+      "componente": "Curación CTI",
+      "fundamento": [
+        {
+          "marco": "FIRST, Traffic Light Protocol (TLP) 2.0",
+          "clausula": "TLP:RED no se comparte con nadie más; TLP:AMBER+STRICT restringe la difusión a la propia organización; TLP:GREEN permite compartir dentro de la comunidad pero no por canales públicos; TLP:CLEAR no tiene límite de difusión; las etiquetas se escriben sin espacios y en su forma original (contrastada con el texto de la página, leída el 2026-12-26; fuente no registrada en sources.json (host www.first.org))",
+          "enlace": "https://www.first.org/tlp/"
+        },
+        {
+          "marco": "NIST SP 800-150",
+          "clausula": "§3.4.2, Tabla 3-3 (TLP versión 1.0): TLP:RED no se comparte fuera del intercambio original, TLP:AMBER solo con la propia organización y con clientes que necesiten conocerlo, y TLP:GREEN con pares de la comunidad pero no por canales públicos (contrastada con el texto del documento, leído el 2026-12-26; apoyo parcial: describe la versión 1.0 del TLP, ya reemplazada por la 2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/150/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "un indicador solo se comparte con destinatarios que su marca TLP permite; sin marca, no se comparte",
+      "riesgo_laxo": "Se comparte con terceros un indicador que la fuente restringió, con riesgo de violar un acuerdo.",
+      "riesgo_estricto": "Compartir menos reduce el beneficio a la comunidad. El modelo es más estricto que TLP:AMBER, que permite compartir con clientes que lo necesiten."
+    },
+    {
+      "nombre": "Protección de activos propios",
+      "valor": "nunca se bloquean",
+      "componente": "SIEM o herramienta defensiva",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "un indicador que coincide con un activo propio o un servicio esencial pasa a revisión y no se bloquea",
+      "riesgo_laxo": "Un indicador envenenado o mal asignado bloquea un servicio crítico de la propia organización.",
+      "riesgo_estricto": "Una lista de protección incompleta deja bloquear lo que no se listó; hay que mantenerla."
+    },
+    {
+      "nombre": "Falso positivo suspende el bloqueo",
+      "valor": "suspender y revisar",
+      "componente": "SIEM o herramienta defensiva",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "DE.AE-08 (R1): aplicar los criterios de incidente a las características conocidas y supuestas de la actividad analizada y considerar los falsos positivos conocidos (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "un falso positivo reportado suspende el bloqueo del indicador hasta que la curación lo revise",
+      "riesgo_laxo": "El indicador sigue bloqueando mientras se revisa el reporte.",
+      "riesgo_estricto": "Suspender ante cualquier reporte puede dejar de bloquear una amenaza real; la revisión debe ser rápida. DE.AE-08 trata de declarar incidentes, no de retirar indicadores."
+    },
+    {
+      "nombre": "Retiro de indicadores de una fuente comprometida",
+      "valor": "retirar todos",
+      "componente": "Curación CTI",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "al revocar una fuente, todos sus indicadores se retiran de las herramientas defensivas",
+      "riesgo_laxo": "Una fuente comprometida sigue alimentando bloqueos o falsas pistas.",
+      "riesgo_estricto": "Retirar todo puede dejar sin cobertura indicadores correctos de esa fuente; se vuelven a cargar de otra fuente."
+    },
+    {
+      "nombre": "Campos del evento de CTI",
+      "valor": "ocho campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría con el contenido definido en AU-3 para los tipos de evento definidos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "cada decisión deja un evento con sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, indicador y fuente",
+      "riesgo_laxo": "Sin esos campos no se reconstruye qué se hizo con qué indicador y de qué fuente.",
+      "riesgo_estricto": "Más campos exigen más cuidado para no registrar valores sensibles. AU-3 no fija ocho campos."
+    },
+    {
+      "nombre": "Registro de solo anexar",
+      "valor": "solo anexar",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro del acceso, la modificación y el borrado no autorizados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-92",
+          "clausula": "§5.1.3: los usuarios no deben poder renombrar, borrar ni hacer otras operaciones sobre los archivos de registro (contrastada con el texto del documento, leído el 2026-12-26)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/92/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "el registro de indicadores y de decisiones solo admite anexar; modificar o borrar una entrada se rechaza",
+      "riesgo_laxo": "Una decisión incómoda se borra o se reescribe y no queda rastro.",
+      "riesgo_estricto": "Corregir un error exige una entrada nueva que referencie la anterior."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "código de motivo",
+      "componente": "Curación CTI",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir, sin revelar información que pueda explotarse, y mostrarlos solo a quien corresponda (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V14",
+      "recomendado": "el origen recibe la decisión y un código de motivo; el detalle va al registro",
+      "riesgo_laxo": "La respuesta enseña por qué un indicador se rechazó y cómo evitarlo.",
+      "riesgo_estricto": "Menos información para quien opera la fuente; el analista consulta el registro."
     }
   ]
 }

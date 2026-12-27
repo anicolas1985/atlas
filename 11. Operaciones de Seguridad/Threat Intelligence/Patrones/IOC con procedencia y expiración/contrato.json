@@ -4,24 +4,82 @@
   "pattern": "IOC con procedencia y expiración",
   "capability": "Threat Intelligence",
   "source": {
-    "url": "https://oasis-open.github.io/cti-documentation/",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-150, SP 800-92, SP 800-61 Rev.3 y CSF 2.0 leídos en su PDF; STIX 2.1 y TLP 2.0 leídos en su página (hosts no registrados); ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Curación CTI",
+    "parameters": {
+      "expired": "exclude",
+      "automatic_blocking": "separate-policy",
+      "source_provenance": "required",
+      "sources": "approved-allowlist",
+      "default_ttl_days": 30,
+      "max_ttl_days": 90,
+      "min_confidence_block": 70,
+      "tlp_redistribution": "respect",
+      "protected_assets": "never-block",
+      "false_positive": "suspend-block",
+      "revoked_source": "withdraw-indicators",
+      "detail": "reason_code_only"
+    }
+  },
   "flows": [
     {
       "id": "F01",
       "from": "Fuente de inteligencia autorizada",
       "to": "Curación CTI",
-      "interface": "STIX 2.1/TAXII según fuente",
+      "interface": "STIX 2.1 o TAXII según la fuente",
       "example": {
         "type": "indicator",
-        "pattern": "[domain-name:value='example.invalid']",
-        "valid_from": "2030-01-01",
-        "confidence": "50"
+        "pattern": "[ipv4-addr:value = '198.51.100.7']",
+        "valid_from": "2030-01-30",
+        "valid_until": "2030-02-15",
+        "confidence": 85,
+        "created_by_ref": "identity--synthetic",
+        "tlp": "TLP:GREEN"
       },
       "validate_at": "Curación CTI",
-      "validation": "Analista comprueba origen, vigencia, contexto, autorización de redistribución y falsos positivos"
+      "validation": "El analista comprueba origen, vigencia, contexto, autorización de redistribución y confianza."
+    },
+    {
+      "id": "F09",
+      "from": "Curación CTI",
+      "to": "Registro de fuentes autorizadas",
+      "interface": "Administración del registro de fuentes",
+      "example": {
+        "source_ref": "feed-synthetic-1",
+        "accion": "alta",
+        "aprobador": "synthetic-approver"
+      },
+      "validate_at": "Registro de fuentes autorizadas",
+      "validation": "El alta exige un aprobador; la revocación retira los indicadores de la fuente."
+    },
+    {
+      "id": "F05",
+      "from": "Curación CTI",
+      "to": "Procedencia y confianza",
+      "interface": "Registro",
+      "example": {
+        "source_ref": "feed-synthetic-1",
+        "confidence": 85
+      },
+      "validate_at": "Procedencia y confianza",
+      "validation": "Sin procedencia no se publica"
+    },
+    {
+      "id": "F06",
+      "from": "Curación CTI",
+      "to": "Expiración del indicador",
+      "interface": "Evento programado",
+      "example": {
+        "indicator_ref": "IOC-01",
+        "valid_until": "2030-02-15"
+      },
+      "validate_at": "Expiración del indicador",
+      "validation": "Todo indicador expira"
     },
     {
       "id": "F02",
@@ -29,67 +87,154 @@
       "to": "SIEM o herramienta defensiva",
       "interface": "Indicador curado",
       "example": {
-        "indicator_ref": "I-01",
-        "action": "detect-only",
-        "valid_until": "2030-01-08",
-        "source_ref": "F-01"
+        "indicator_ref": "IOC-01",
+        "action": "monitor",
+        "valid_until": "2030-02-15",
+        "source_ref": "feed-synthetic-1",
+        "confidence": 85
       },
       "validate_at": "SIEM o herramienta defensiva",
-      "validation": "Consumidor respeta TTL y política; no convierte confianza en certeza"
+      "validation": "El consumidor respeta la vigencia y la política; no convierte confianza en certeza."
+    },
+    {
+      "id": "F07",
+      "from": "SIEM o herramienta defensiva",
+      "to": "Retroalimentación de falsos positivos",
+      "interface": "Retroalimentación",
+      "example": {
+        "indicator_ref": "IOC-01",
+        "case_ref": "CASE-01"
+      },
+      "validate_at": "Retroalimentación de falsos positivos",
+      "validation": "El indicador se revisa o se retira"
+    },
+    {
+      "id": "F08",
+      "from": "Curación CTI",
+      "to": "Comunidad y socios",
+      "interface": "Intercambio con la comunidad",
+      "example": {
+        "indicator_ref": "IOC-01",
+        "tlp": "TLP:GREEN",
+        "destino": "comunidad"
+      },
+      "validate_at": "Comunidad y socios",
+      "validation": "El destino debe estar permitido por la marca TLP del indicador."
     },
     {
       "id": "F03",
       "from": "Curación CTI",
       "to": "Fuente de inteligencia autorizada",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "decision": "deny",
+        "reason_code": "fuente_no_autorizada"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Fuente de inteligencia autorizada",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Curación CTI",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
-        "timestamp": "2030-01-01T00:00:00Z",
+        "timestamp": "2030-01-31T00:00:00Z",
         "actor_ref": "synthetic-role",
         "decision": "deny",
-        "policy_version": "example-v1"
+        "policy_version": "example-v1",
+        "indicator_ref": "IOC-01",
+        "source_ref": "feed-synthetic-1"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
     }
   ],
-  "configuration": {
-    "status": "conceptual configuration not vendor syntax",
-    "location": "Curación CTI",
-    "parameters": {
-      "expired": "exclude",
-      "automatic_blocking": "separate-policy",
-      "source_provenance": "required"
-    }
-  },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Cargar un indicador sintético con valid_until anterior a hoy y otro vigente, y barrer al día siguiente del vencimiento del segundo",
+      "expected": "El vencido se rechaza (409) con el motivo indicador_vencido y no se distribuye; el vigente se acepta (200); tras su vencimiento el barrido lo retira y su acción pasa a ninguna",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Indicador vencido o sin origen",
-      "expected": "No aplicar bloqueo automático; marcar para revisión",
+      "stimulus": "Cargar un indicador de confianza alta con la política de bloqueo deshabilitada y otro igual con la política habilitada",
+      "expected": "Con la política deshabilitada la acción es monitorear aunque la confianza sea alta; con la política habilitada la acción es bloquear",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Cargar un indicador sin identidad del creador y otro con ella",
+      "expected": "El indicador sin procedencia se rechaza (409) con el motivo procedencia_requerida y no se guarda; el que la trae se acepta (200) con su procedencia",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Cargar indicadores con una credencial, un token y un contenido de sesión sintéticos, uno aceptado y otro rechazado, y leer los eventos y los indicadores",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión, ni en el registro ni en los indicadores",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Cargar un indicador de una fuente fuera de la lista, dar de alta esa fuente sin aprobador y con aprobador, y cargar de nuevo el indicador",
+      "expected": "El indicador de la fuente fuera de la lista se rechaza (403) con el motivo fuente_no_autorizada; el alta sin aprobador se rechaza (403) con el motivo aprobacion_requerida; tras el alta aprobada el indicador se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Cargar un indicador sin valid_until, otro con una vigencia de 400 días y otro con una de 60 días",
+      "expected": "El que no trae valid_until recibe una vigencia de 30 días (200); el de 400 días se rechaza (409) con el motivo vigencia_excesiva; el de 60 días se acepta (200) con esa vigencia",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Con la política de bloqueo habilitada, cargar un indicador de confianza 40 y otro de confianza 85",
+      "expected": "El de confianza 40 se monitorea (200) y el de 85 se bloquea (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Compartir indicadores con marcas TLP:RED, TLP:AMBER+STRICT, TLP:GREEN, TLP:CLEAR y sin marca hacia la comunidad y hacia el público",
+      "expected": "TLP:RED, TLP:AMBER+STRICT y el indicador sin marca no se comparten con la comunidad (403, motivo tlp_restringe o tlp_requerido); TLP:GREEN se comparte con la comunidad pero no con el público; TLP:CLEAR con ambos",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Con la política de bloqueo habilitada y confianza alta, cargar un indicador que coincide con un servicio esencial propio y otro que no",
+      "expected": "El que coincide con el activo propio se monitorea con el motivo activo_protegido y queda en revisión; el otro se bloquea",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Bloquear un indicador y reportar un falso positivo, y luego revisar el indicador",
+      "expected": "Tras el reporte la acción pasa a suspendido y no se bloquea; tras la revisión que lo restablece vuelve a bloquear y, si se retira, queda en ninguna",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Cargar indicadores de dos fuentes y revocar una de ellas",
+      "expected": "Los indicadores de la fuente revocada pasan a retirado y los de la otra no cambian; la revocación deja un evento",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Cargar un indicador aceptado y uno rechazado, y leer los eventos",
+      "expected": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, indicador y fuente; sin valores sensibles",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Intentar borrar y modificar un indicador registrado, y anexar una nota",
+      "expected": "Borrar o modificar se rechaza (403) con el motivo permiso_denegado y el indicador queda igual; anexar se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Provocar un rechazo y comparar la respuesta con el evento del registro",
+      "expected": "La respuesta trae solo la decisión, el código de motivo y la correlación; el nombre de la fuente y de la lista no aparece",
       "status": "not_run"
     }
   ]
