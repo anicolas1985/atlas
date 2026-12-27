@@ -1,34 +1,118 @@
 {
   "reglas": [
     {
-      "descripcion": "Retención aprobada",
+      "descripcion": "La retención es aprobada",
       "ruta": "backup.retention",
       "operador": "eq",
       "valor": "approved",
-      "fuente": "CP-9"
+      "fuente": "NIST SP 800-209 RA-SS-R7"
     },
     {
-      "descripcion": "Inmutabilidad según el contexto",
+      "descripcion": "La retención es de 35 días o menos en el laboratorio",
+      "ruta": "backup.retention_days",
+      "operador": "le",
+      "valor": 35
+    },
+    {
+      "descripcion": "La inmutabilidad se decide según el contexto",
       "ruta": "backup.immutability",
       "operador": "eq",
       "valor": "contextual",
-      "fuente": "CP-9(8)"
+      "fuente": "NIST SP 800-209 IS-SS-R10"
     },
     {
-      "descripcion": "Prueba de restauración obligatoria",
+      "descripcion": "Las copias críticas se bloquean al menos 14 días",
+      "ruta": "backup.immutable_min_days",
+      "operador": "ge",
+      "valor": 14
+    },
+    {
+      "descripcion": "La prueba de restauración es obligatoria",
       "ruta": "backup.restore_test",
       "operador": "eq",
       "valor": "required",
-      "fuente": "CP-9(1)"
+      "fuente": "NIST SP 800-53 CP-9(1)"
     },
     {
-      "descripcion": "El registro excluye credenciales y tokens",
+      "descripcion": "La prueba de restauración se repite cada 30 días o menos",
+      "ruta": "backup.restore_test_interval_days",
+      "operador": "le",
+      "valor": 30,
+      "fuente": "NIST SP 800-209 DP-SS-R3"
+    },
+    {
+      "descripcion": "La administración está separada de producción",
+      "ruta": "backup.admin_domain",
+      "operador": "eq",
+      "valor": "separate-from-production",
+      "fuente": "NIST SP 800-209 IS-SS-R2"
+    },
+    {
+      "descripcion": "Hay una copia en un sitio separado",
+      "ruta": "backup.separate_site",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "NIST SP 800-53 CP-6"
+    },
+    {
+      "descripcion": "Borrar exige doble autorización",
+      "ruta": "backup.delete_authorization",
+      "operador": "eq",
+      "valor": "dual",
+      "fuente": "NIST SP 800-53 CP-9(7)"
+    },
+    {
+      "descripcion": "Cada copia se verifica",
+      "ruta": "backup.integrity",
+      "operador": "eq",
+      "valor": "verify-each-copy",
+      "fuente": "NIST SP 800-53 CP-9(1)"
+    },
+    {
+      "descripcion": "Las copias se cifran",
+      "ruta": "backup.encryption",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "NIST SP 800-53 CP-9(8)"
+    },
+    {
+      "descripcion": "La clave se custodia aparte y es recuperable",
+      "ruta": "backup.key_custody",
+      "operador": "eq",
+      "valor": "separate-recoverable",
+      "fuente": "NIST SP 800-34 Rev.1 §5.1.2"
+    },
+    {
+      "descripcion": "La restauración va a un entorno aislado",
+      "ruta": "backup.restore_target",
+      "operador": "eq",
+      "valor": "isolated-staging",
+      "fuente": "NIST SP 800-209 IS-SS-R7"
+    },
+    {
+      "descripcion": "La copia se escanea y se cataloga antes de darla por válida",
+      "ruta": "backup.malware_scan",
+      "operador": "eq",
+      "valor": "before-valid-and-catalog",
+      "fuente": "NIST SP 800-209 DP-SS-R3"
+    },
+    {
+      "descripcion": "Toda falla de copia genera una alerta",
+      "ruta": "backup.failure_alert",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "NIST SP 800-209 DP-SS-R3"
+    },
+    {
+      "descripcion": "El registro excluye credenciales, tokens y contenido de sesión",
       "ruta": "audit.exclude",
       "operador": "contiene_todos",
       "valor": [
         "credentials",
-        "tokens"
-      ]
+        "tokens",
+        "session_contents"
+      ],
+      "fuente": "NIST SP 800-53 AU-3"
     },
     {
       "descripcion": "El registro no guarda credenciales",

@@ -16,6 +16,34 @@
         {
           "nombre": "Inmutabilidad según el contexto",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Administración de la copia separada de producción",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Copia en un dominio y un sitio separados",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Doble autorización para borrar copias",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Integridad verificada de cada copia",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Copias cifradas",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Clave de las copias custodiada aparte y recuperable",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Falla de la copia alertada",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
@@ -31,6 +59,14 @@
         {
           "nombre": "Prueba de restauración obligatoria",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Restauración en un entorno aislado",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Copia escaneada y catalogada",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
@@ -53,62 +89,87 @@
   "parametros": [
     {
       "nombre": "Retención aprobada",
-      "valor": "aprobada",
+      "valor": "aprobada; 35 días en el laboratorio",
       "componente": "Gestor de backup aislado",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CP-9: System Backup",
+          "clausula": "CP-9: hacer copias de la información de usuario, de sistema y de la documentación, y proteger su confidencialidad, integridad y disponibilidad; la guía menciona firmas digitales y hashes criptográficos para proteger la integridad (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-209",
+          "clausula": "DP-SS-R1: el plan de protección de datos especifica la frecuencia y la retención por nivel (por ejemplo 48 copias horarias y 30 diarias), el tipo, los medios y la gestión del ciclo de vida, que incluye el seguimiento de las copias frente a la política y el borrado afirmativo de las que ya no se necesitan (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/209/final"
+        },
+        {
+          "marco": "NIST SP 800-209",
+          "clausula": "RA-SS-R7: fijar los requisitos de retención y de frecuencia de copia de cada activo de datos y diseñar la tecnología para cumplirlos (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/209/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "la retención se define por tipo de dato y requisito, con revisión periódica",
+      "recomendado": "la retención se define por tipo de dato y requisito, con revisión periódica; lo que vence se elimina según la política y lo que no vence se conserva",
       "riesgo_laxo": "Se conserva poco y no se puede volver a un punto necesario, o demasiado y se acumula riesgo.",
-      "riesgo_estricto": "Retener mucho cuesta y aumenta la exposición."
+      "riesgo_estricto": "Retener mucho cuesta y aumenta la exposición. Los 35 días son del laboratorio; las fuentes piden fijar la retención, no un valor."
     },
     {
       "nombre": "Inmutabilidad según el contexto",
-      "valor": "según el riesgo",
+      "valor": "copias críticas inmutables durante 14 días",
       "componente": "Gestor de backup aislado",
       "fundamento": [
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CP-9(8): Cryptographic Protection",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "NIST SP 800-209",
+          "clausula": "Definición: la inmutabilidad es la capacidad de bloquear los datos después de crearlos para impedir que se alteren o se borren; IS-SS-R10: considerar el almacenamiento inmutable (bloqueo de retención, bloqueo de bóveda, políticas de inmutabilidad) para aislar y proteger los datos de recuperación (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/209/final"
+        },
+        {
+          "marco": "NIST IR 8374r1",
+          "clausula": "PR.DS-11 aplicado al ransomware: las copias deben tener una copia fuera de línea o de otro modo fuera del alcance del atacante o de la infección; entre las medidas se menciona guardar los datos en un formato inmutable (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/ir/8374/r1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V02",
-      "recomendado": "las copias críticas son inmutables durante su retención; el resto según el riesgo",
+      "recomendado": "las copias críticas son inmutables durante su retención mínima; el resto según el riesgo",
       "riesgo_laxo": "Un ataque o error borra las copias.",
-      "riesgo_estricto": "La inmutabilidad dificulta corregir errores y aumenta el costo."
+      "riesgo_estricto": "La inmutabilidad dificulta corregir errores y aumenta el costo. Las fuentes piden considerarla; qué copias son críticas y los 14 días de bloqueo del laboratorio son del patrón."
     },
     {
       "nombre": "Prueba de restauración obligatoria",
-      "valor": "requerida",
+      "valor": "requerida; al menos cada 30 días en datos críticos",
       "componente": "Entorno de restauración",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CP-9(1): Testing for Reliability and Integrity",
+          "clausula": "CP-9(1): probar la información de las copias para verificar la fiabilidad del medio y la integridad de la información; la guía sugiere descifrar y llevar una muestra de archivos al sitio primario para compararla (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CP-4: Contingency Plan Testing",
+          "clausula": "CP-9(2): usar una muestra de la información de las copias en la restauración de funciones seleccionadas del sistema como parte de las pruebas del plan de contingencia (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-209",
+          "clausula": "DP-SS-R3(b): probar periódicamente las copias (al menos cada mes en datos críticos) para verificar su integridad y que se pueden restaurar; con requisitos estrictos de velocidad, una restauración completa de punta a punta, por ejemplo del conjunto de datos a un entorno aislado de recuperación (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/209/final"
+        },
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "PR.DS-11: las copias de los datos se crean, protegen, mantienen y prueban (contrastada con el texto del documento (CSWP 29, 26 de febrero de 2024), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "la restauración se prueba de forma periódica, con verificación funcional",
+      "recomendado": "la restauración se prueba de forma periódica, con verificación funcional, y una prueba vencida se alerta",
       "riesgo_laxo": "Copias inservibles descubiertas en el desastre.",
-      "riesgo_estricto": "Probar cuesta capacidad y tiempo."
+      "riesgo_estricto": "Probar cuesta capacidad y tiempo. SP 800-209 pide al menos una prueba mensual en datos críticos; la prueba funcional de la aplicación va más allá del checksum y es del patrón."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -117,8 +178,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro contra el acceso, la modificación y el borrado no autorizados, y alertar si se detectan (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.AN-06 (R1 y N2): proteger la confidencialidad y la integridad de los registros de la respuesta y dejar el acceso solo a personal autorizado, porque pueden contener información sensible (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
         }
       ],
       "caracter": "advisory",
@@ -126,7 +197,249 @@
       "prueba": "V04",
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
-      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia. Ninguna fuente enumera las exclusiones."
+    },
+    {
+      "nombre": "Administración de la copia separada de producción",
+      "valor": "credenciales y sistema de gestión distintos de producción",
+      "componente": "Gestor de backup aislado",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-209",
+          "clausula": "IS-SS-R2: los sistemas que guardan las copias de recuperación ante un ciberataque se gestionan desde sistemas de gestión designados y separados de producción y de todo lo conectado a producción, y no se puede acceder a ellos con credenciales normales (de producción ni de copias normales) (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/209/final"
+        },
+        {
+          "marco": "NIST SP 800-209",
+          "clausula": "IS-SS-R3(b): los derechos de acceso a los archivos y copias de largo plazo son distintos de los de otras tareas de administración de almacenamiento, con identificadores de usuario, cuentas y credenciales separados (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/209/final"
+        },
+        {
+          "marco": "NIST SP 800-209",
+          "clausula": "DP-SS-R4: la configuración de la protección de datos se gestiona de forma central y separada del plano de consumo de datos, y los servidores y clientes no pueden cambiar su propia configuración de protección (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/209/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "quien administra las copias no usa credenciales de producción, y un administrador o un servidor de producción no puede borrar ni cambiar la retención de las copias",
+      "riesgo_laxo": "Con las credenciales de producción comprometidas, el atacante borra o cifra también las copias.",
+      "riesgo_estricto": "Una administración separada exige más personas y credenciales y puede demorar una restauración urgente; se compensa con un procedimiento de emergencia ensayado. Quién emite esas credenciales es del dominio 04."
+    },
+    {
+      "nombre": "Copia en un dominio y un sitio separados",
+      "valor": "una copia fuera del sitio y del dominio de producción",
+      "componente": "Gestor de backup aislado",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-6: establecer un sitio alterno de almacenamiento con acuerdos para guardar y recuperar las copias, con controles equivalentes a los del sitio primario (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-6(1): identificar un sitio alterno de almacenamiento suficientemente separado del primario para reducir la exposición a las mismas amenazas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-9(3): guardar copias de la información crítica en una instalación separada o en un contenedor resistente al fuego que no esté en el mismo lugar que el sistema operativo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-209",
+          "clausula": "IS-SS-R1(a) e IS-SS-R4: las copias de recuperación ante un ciberataque se crean en entornos de almacenamiento separados (sistemas físicamente separados en nubes privadas, cuentas separadas en nubes públicas) y se guardan fuera del sitio donde está producción (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/209/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "al menos una copia vive en un sitio y un dominio de administración distintos de los de producción",
+      "riesgo_laxo": "Un siniestro o un ataque en producción alcanza también a las copias.",
+      "riesgo_estricto": "Un sitio separado cuesta y alarga la restauración si hay que traer los datos. Que la separación sea de sitio y de dominio a la vez es la forma del patrón."
+    },
+    {
+      "nombre": "Doble autorización para borrar copias",
+      "valor": "dos personas autenticadas y distintas",
+      "componente": "Gestor de backup aislado",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-9(7): exigir doble autorización para borrar o destruir las copias definidas; la guía lo llama también control de dos personas y sugiere rotar a quienes autorizan para reducir la colusión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: dividir funciones entre personas o roles distintos para reducir el riesgo de abuso de privilegios sin colusión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "borrar o acortar la retención de una copia exige la autorización de dos personas autenticadas y distintas",
+      "riesgo_laxo": "Una persona, por error o por sabotaje, borra copias que nadie más ve.",
+      "riesgo_estricto": "Dos personas por cada borrado frenan la limpieza rutinaria; se compensa con una política de vencimiento automático dentro de la retención. CP-9(7) deja a la organización definir qué copias cubre."
+    },
+    {
+      "nombre": "Integridad verificada de cada copia",
+      "valor": "verificar cada copia al crearla y antes de usarla",
+      "componente": "Gestor de backup aislado",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-9: hacer copias de la información de usuario, de sistema y de la documentación, y proteger su confidencialidad, integridad y disponibilidad; la guía menciona firmas digitales y hashes criptográficos para proteger la integridad (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-9(1): probar la información de las copias para verificar la fiabilidad del medio y la integridad de la información; la guía sugiere descifrar y llevar una muestra de archivos al sitio primario para compararla (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7: emplear herramientas de verificación de integridad para detectar cambios no autorizados en el software, el firmware y la información, y actuar cuando se detecten; la guía incluye sumas de verificación y hashes criptográficos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "RC.RP-03: verificar la integridad de las copias y de otros activos de restauración antes de usarlos para restaurar (contrastada con el texto del documento (CSWP 29, 26 de febrero de 2024), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "cada copia lleva una huella; una copia con huella distinta no cuenta como válida ni se restaura",
+      "riesgo_laxo": "Una copia corrupta o alterada se acepta como válida y se descubre al restaurar.",
+      "riesgo_estricto": "Verificar cada copia consume tiempo y lectura de almacenamiento; se compensa con la verificación al crear y una muestra periódica. Las fuentes piden verificar; la regla de no restaurar una copia sin verificar es del patrón."
+    },
+    {
+      "nombre": "Copias cifradas",
+      "valor": "cifrado requerido en reposo",
+      "componente": "Gestor de backup aislado",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-9(8): aplicar mecanismos criptográficos para evitar la divulgación y la modificación de las copias definidas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-28: proteger la confidencialidad y la integridad de la información en reposo, con mecanismos como el cifrado, tanto de la información de usuario como de la de sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-209",
+          "clausula": "DP-SS-R1(c): los métodos de cifrado de los datos de las copias deben ser al menos tan seguros como el cifrado de los datos protegidos, y se considera la retención y la rotación de las claves (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/209/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "las copias se cifran en reposo con un método al menos tan fuerte como el de los datos protegidos",
+      "riesgo_laxo": "Quien roba una copia lee los datos.",
+      "riesgo_estricto": "El cifrado añade gestión de claves y puede alargar la restauración. Qué algoritmo y qué longitud se usan lo fijan los patrones de criptografía."
+    },
+    {
+      "nombre": "Clave de las copias custodiada aparte y recuperable",
+      "valor": "clave fuera de la copia y con un segundo custodio",
+      "componente": "Gestor de backup aislado",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-12: establecer y gestionar las claves criptográficas cuando se usa criptografía, según los requisitos de gestión de claves definidos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-34 Rev.1",
+          "clausula": "§5.1.2: las claves se guardan separadas de los datos cifrados de la copia primaria, pero accesibles, y hace falta un proceso sólido de gestión de claves para que los datos cifrados estén disponibles cuando se necesiten (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-209",
+          "clausula": "RA-SS-R1: incluir entre los elementos protegidos y respaldados los certificados y las claves de cifrado para que la restauración sea completa (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/209/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "la clave no se guarda con la copia y existe un segundo custodio que la recupera si el principal se pierde",
+      "riesgo_laxo": "La clave junto a la copia permite a quien la roba descifrarla, y una clave perdida vuelve inservibles todas las copias.",
+      "riesgo_estricto": "Un segundo custodio amplía la superficie de la clave; se compensa con acceso de dos personas. Las fuentes piden guardarla separada y accesible; el segundo custodio es del patrón (OSA SP-034 trae la pérdida de claves como amenaza)."
+    },
+    {
+      "nombre": "Restauración en un entorno aislado",
+      "valor": "entorno aislado de preparación, sin montaje en producción",
+      "componente": "Entorno de restauración",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-209",
+          "clausula": "IS-SS-R7(a): las copias de recuperación ante un ciberataque no se montan, exportan ni mapean a un host o aplicación, y se restauran (se empujan) a un entorno aislado de preparación y no directamente a los equipos de destino (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/209/final"
+        },
+        {
+          "marco": "NIST SP 800-209",
+          "clausula": "RA-SS-R9: separar los datos de la aplicación para poder restaurar los datos sin restaurar código o software infectado (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/209/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "la restauración, también la de prueba, se hace a un entorno aislado y nunca sobre producción ni montando la copia en un host de producción",
+      "riesgo_laxo": "Una restauración de prueba sobrescribe producción o introduce una copia infectada en ella.",
+      "riesgo_estricto": "Un entorno aislado cuesta capacidad y no reproduce todo el tráfico. Las fuentes lo piden para las copias de recuperación ante un ciberataque; aplicarlo a toda restauración es del patrón."
+    },
+    {
+      "nombre": "Copia escaneada y catalogada",
+      "valor": "escaneo antes de dar la copia por válida y registro en el catálogo",
+      "componente": "Entorno de restauración",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-209",
+          "clausula": "DP-SS-R3(c): mantener un catálogo de recuperación actualizado que registre cada copia y con qué herramientas antimalware se escaneó y con qué resultado; para datos sensibles, escanear periódicamente al menos un subconjunto de las copias pasadas para identificar copias envenenadas (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/209/final"
+        },
+        {
+          "marco": "NIST SP 800-209",
+          "clausula": "RA-SS-R11: en la información crítica, escanear las copias de recuperación con varias herramientas antimalware; si no es posible escanearlas todas, escanear un subconjunto y llevar el registro de las escaneadas (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/209/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "una copia no es válida hasta que se escanea; el resultado queda en el catálogo y una copia infectada no se restaura",
+      "riesgo_laxo": "Una copia envenenada se restaura y reintroduce el malware.",
+      "riesgo_estricto": "Escanear todas las copias es lento y caro; se compensa con un subconjunto registrado. Las fuentes aceptan escanear un subconjunto; exigirlo antes de dar la copia por válida es más estricto y es del patrón."
+    },
+    {
+      "nombre": "Falla de la copia alertada",
+      "valor": "alerta ante toda falla de una copia",
+      "componente": "Gestor de backup aislado",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-209",
+          "clausula": "DP-SS-R3(a): vigilar la ejecución de las copias según la política y los mecanismos de notificación asociados (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/209/final"
+        },
+        {
+          "marco": "NIST SP 800-209",
+          "clausula": "RA-SS-R8: validar periódicamente que las copias están en buen estado, incluida la comprobación de que no hay errores registrados y de que el medio está sano (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/209/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "una copia que falla genera una alerta con su identificador; el silencio no cuenta como éxito",
+      "riesgo_laxo": "La copia falla durante semanas y se descubre al restaurar.",
+      "riesgo_estricto": "Alertar toda falla produce ruido ante fallas breves y reintentables; se compensa con agrupar por trabajo. Las fuentes piden vigilar; la regla de alertar cada falla es del patrón."
     }
   ]
 }

@@ -7,7 +7,30 @@
       "nodos": [
         {
           "id": "A",
-          "nombre": "🗄️ Servicio de datos<br/>origen de la copia"
+          "nombre": "🗄 Servicio de datos<br/>origen de la copia"
+        }
+      ]
+    },
+    {
+      "id": "ADM",
+      "nombre": "Administración del respaldo",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "ADN",
+          "nombre": "🔐 Administración del respaldo<br/>credenciales y doble autorización"
+        }
+      ]
+    },
+    {
+      "id": "CLV",
+      "nombre": "Custodia de claves",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "KEY",
+          "nombre": "🔑 Custodia de claves<br/>principal y segundo custodio",
+          "forma": "datos"
         }
       ]
     },
@@ -18,7 +41,7 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Gestor de backup aislado<br/>integridad y retención"
+          "nombre": "🛡 Gestor de backup aislado<br/>integridad y retención"
         },
         {
           "id": "INM",
@@ -27,8 +50,25 @@
         },
         {
           "id": "INT",
-          "nombre": "#️⃣ Verificación de integridad",
+          "nombre": "#⃣ Verificación de integridad",
           "forma": "decision"
+        },
+        {
+          "id": "CAT",
+          "nombre": "📒 Catálogo de copias<br/>verificación y escaneo",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "SIT",
+      "nombre": "Sitio y dominio separados",
+      "tipo": "borde",
+      "nodos": [
+        {
+          "id": "ALT",
+          "nombre": "🏢 Copia en sitio separado<br/>fuera de producción",
+          "forma": "datos"
         }
       ]
     },
@@ -50,8 +90,12 @@
       "nodos": [
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
+        },
+        {
+          "id": "ALR",
+          "nombre": "🔔 Alerta de falla de copia"
         }
       ]
     }
@@ -66,6 +110,7 @@
       "interfaz": "Canal autenticado de copia",
       "campos": "dataset_id, backup_id, cutoff, checksum_ref",
       "clasificacion": "🔒 confidencial",
+      "confidencial": true,
       "validacion": "El gestor verifica alcance, permisos, integridad y retención; la administración está separada de producción.",
       "stride": [
         {
@@ -73,9 +118,9 @@
           "amenaza": "Las copias se cifran o borran junto con producción",
           "mitigacion": "Copia segregada con administración separada",
           "parametros": [
-            "Retención aprobada"
+            "Administración de la copia separada de producción"
           ],
-          "caso": "V01"
+          "caso": "V05"
         },
         {
           "categoria": "T",
@@ -85,9 +130,17 @@
             "Inmutabilidad según el contexto"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Quien roba una copia lee los datos",
+          "mitigacion": "Copias cifradas en reposo",
+          "parametros": [
+            "Copias cifradas"
+          ],
+          "caso": "V09"
         }
-      ],
-      "confidencial": true
+      ]
     },
     {
       "id": "F05",
@@ -97,9 +150,52 @@
       "vista": "cop",
       "interfaz": "Escritura única",
       "campos": "copia, retención",
-      "clasificacion": "🔒 interno",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
       "validacion": "Los administradores del origen no pueden borrarla",
-      "confidencial": false
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Una copia crítica se borra durante su bloqueo",
+          "mitigacion": "Bloqueo de la copia crítica durante su retención mínima",
+          "parametros": [
+            "Inmutabilidad según el contexto"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Una copia se conserva fuera de la retención aprobada o se elimina antes de tiempo",
+          "mitigacion": "Retención aprobada aplicada por política",
+          "parametros": [
+            "Retención aprobada"
+          ],
+          "caso": "V01"
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "de": "INM",
+      "a": "ALT",
+      "etiqueta": "copiar al sitio separado",
+      "vista": "cop",
+      "interfaz": "Réplica al sitio y dominio separados",
+      "campos": "backup_id, destino, huella",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "La copia se replica a un sitio y un dominio de administración distintos de los de producción.",
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Un siniestro o un ataque en producción alcanza también a las copias",
+          "mitigacion": "Una copia en un sitio y un dominio separados",
+          "parametros": [
+            "Copia en un dominio y un sitio separados"
+          ],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -110,8 +206,117 @@
       "interfaz": "Verificación",
       "campos": "hash, fecha",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "Una copia sin verificar no cuenta",
-      "confidencial": false
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una copia corrupta o alterada se acepta como válida",
+          "mitigacion": "Verificar la huella de cada copia al crearla y antes de usarla",
+          "parametros": [
+            "Integridad verificada de cada copia"
+          ],
+          "caso": "V08"
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "de": "INT",
+      "a": "CAT",
+      "etiqueta": "registrar verificación y escaneo",
+      "vista": "ver",
+      "interfaz": "Registro en el catálogo",
+      "campos": "backup_id, verificada, escaneo, fecha",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "Una copia sin escaneo registrado no se da por válida y una infectada no se restaura.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una copia envenenada con malware se da por válida y se restaura",
+          "mitigacion": "Escaneo antes de dar la copia por válida, con resultado en el catálogo",
+          "parametros": [
+            "Copia escaneada y catalogada"
+          ],
+          "caso": "V12"
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "de": "ADN",
+      "a": "B",
+      "etiqueta": "órdenes de administración",
+      "vista": "adm",
+      "tipo": "identidad",
+      "interfaz": "Órdenes administrativas autenticadas",
+      "campos": "acción, backup_id, cuenta, autorizaciones",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "El gestor rechaza órdenes de cuentas de producción y exige dos autorizaciones distintas para borrar o acortar la retención.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una cuenta de administración de producción borra o cambia la retención de las copias",
+          "mitigacion": "Cuentas y sistema de gestión distintos de los de producción",
+          "parametros": [
+            "Administración de la copia separada de producción"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una sola persona borra o acorta la retención de una copia",
+          "mitigacion": "Doble autorización de personas autenticadas y distintas",
+          "parametros": [
+            "Doble autorización para borrar copias"
+          ],
+          "caso": "V07"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "de": "KEY",
+      "a": "B",
+      "etiqueta": "clave de las copias",
+      "vista": "adm",
+      "tipo": "identidad",
+      "interfaz": "Clave efímera de custodia",
+      "campos": "key_ref, custodio, vigencia",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "La clave no se guarda con la copia, ni en el registro, y existe un segundo custodio que la recupera.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La clave se guarda junto a la copia y quien roba la copia la descifra",
+          "mitigacion": "Clave fuera de la copia, en una custodia aparte",
+          "parametros": [
+            "Clave de las copias custodiada aparte y recuperable"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Se pierde la clave y ninguna copia se puede leer",
+          "mitigacion": "Segundo custodio que recupera la clave",
+          "parametros": [
+            "Clave de las copias custodiada aparte y recuperable"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "La clave queda en el registro",
+          "mitigacion": "Excluir credenciales y claves del registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -122,6 +327,7 @@
       "interfaz": "Restauración autorizada a un entorno aislado",
       "campos": "backup_id, restore_ref, checksum_verified, functional_test",
       "clasificacion": "🔒 confidencial",
+      "confidencial": true,
       "validacion": "El operador comprueba la consistencia de la aplicación, no solo el checksum.",
       "stride": [
         {
@@ -141,9 +347,17 @@
             "Prueba de restauración obligatoria"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "La restauración sobrescribe producción o monta la copia en un host de producción",
+          "mitigacion": "Restauración a un entorno aislado, sin montaje",
+          "parametros": [
+            "Restauración en un entorno aislado"
+          ],
+          "caso": "V11"
         }
-      ],
-      "confidencial": true
+      ]
     },
     {
       "id": "F03",
@@ -154,6 +368,7 @@
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
       "stride": [
         {
@@ -165,8 +380,7 @@
           ],
           "caso": "V04"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F04",
@@ -178,6 +392,7 @@
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
@@ -198,25 +413,53 @@
           ],
           "caso": "V04"
         }
-      ],
-      "confidencial": false
+      ]
+    },
+    {
+      "id": "F11",
+      "de": "B",
+      "a": "ALR",
+      "etiqueta": "falla de la copia",
+      "vista": "res",
+      "tipo": "telemetria",
+      "interfaz": "Alerta de falla de copia",
+      "campos": "job_id, backup_id, motivo",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "Toda copia que falla genera una alerta con su identificador.",
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Una copia falla en silencio y no se descubre hasta restaurar",
+          "mitigacion": "Alerta ante toda falla de una copia",
+          "parametros": [
+            "Falla de la copia alertada"
+          ],
+          "caso": "V13"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "cop",
       "titulo": "1. Se copia a un dominio separado",
-      "texto": "La copia sale del dominio del servicio y se guarda de forma inmutable."
+      "texto": "La copia sale del dominio del servicio, se cifra, se guarda de forma inmutable y se replica a un sitio separado."
     },
     {
       "id": "ver",
       "titulo": "2. Se verifica la integridad",
-      "texto": "Cada copia tiene hash y retención definidos."
+      "texto": "Cada copia tiene hash, escaneo y retención definidos, y queda en un catálogo."
     },
     {
       "id": "res",
       "titulo": "3. Se prueba la restauración",
-      "texto": "Una restauración periódica comprueba que el dato es utilizable, no solo que la copia existe."
+      "texto": "Una restauración periódica a un entorno aislado comprueba que el dato es utilizable, no solo que la copia existe."
+    },
+    {
+      "id": "adm",
+      "titulo": "4. Se administra aparte y se custodia la clave",
+      "texto": "La administración usa credenciales separadas y doble autorización para borrar; la clave vive aparte, con un segundo custodio."
     }
   ]
 }
