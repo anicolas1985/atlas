@@ -48,7 +48,7 @@ flowchart LR
   A["👤 Coordinador de incidente<br/>informa la situación"]
  end
  subgraph COM["Comité de crisis<br/>&nbsp;"]
-  B["🛡 Comité de crisis<br/>activación y roles"]
+  B["🛡️ Comité de crisis<br/>activación y roles"]
   ROL[("📋 Autoridad y suplentes designados")]
  end
  A -->|"F01 · informe de situación"| B
@@ -77,7 +77,7 @@ Un solo mensaje aprobado y revisado por el área legal, por un canal que no depe
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
 flowchart LR
  subgraph COM["Comité de crisis<br/>&nbsp;"]
-  B["🛡 Comité de crisis<br/>activación y roles"]
+  B["🛡️ Comité de crisis<br/>activación y roles"]
   MSG[/"📝 Mensaje validado"/]
   CAN{{"📡 Canal alterno fuera de banda"}}
  end
@@ -110,13 +110,13 @@ Solo reciben información los grupos autorizados para ese mensaje; cada comunica
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
 flowchart LR
  subgraph COM["Comité de crisis<br/>&nbsp;"]
-  B["🛡 Comité de crisis<br/>activación y roles"]
+  B["🛡️ Comité de crisis<br/>activación y roles"]
  end
  subgraph PAR["Partes interesadas<br/>&nbsp;"]
   C["📣 Partes interesadas autorizadas"]
  end
  subgraph OPS["Evidencia protegida<br/>&nbsp;"]
-  L[("🗄 Registro protegido")]
+  L[("🗄️ Registro protegido")]
  end
  B -->|"F02 · comunicaciones y decisiones"| C
  B -.->|"F04 · decisión y correlación"| L
@@ -147,13 +147,13 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 sequenceDiagram
  autonumber
  participant n_A as 👤 Coordinador de incidente<br/>informa la situación
- participant n_B as 🛡 Comité de crisis<br/>activación y roles
+ participant n_B as 🛡️ Comité de crisis<br/>activación y roles
  participant n_ROL as 📋 Autoridad y suplentes designados
  participant n_MSG as 📝 Mensaje validado
  participant n_CAN as 📡 Canal alterno fuera de banda
  participant n_LGL as ⚖ Área legal<br/>revisa el mensaje
  participant n_C as 📣 Partes interesadas autorizadas
- participant n_L as 🗄 Registro protegido
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
  Note over n_A,n_ROL: 1. Se activa el comité
  n_A->>n_B: F01 · informe de situación

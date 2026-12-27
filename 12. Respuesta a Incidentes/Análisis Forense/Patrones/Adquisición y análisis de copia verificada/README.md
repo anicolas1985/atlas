@@ -45,7 +45,7 @@ Sin autorización escrita y alcance no se toca el activo.
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
 flowchart LR
  subgraph CUS["Custodio de evidencia<br/>&nbsp;"]
-  B["🛡 Custodio<br/>autorización, hash, manifiesto"]
+  B["🛡️ Custodio<br/>autorización, hash, manifiesto"]
   AUT{{"✅ Autorización de adquisición"}}
  end
  B -->|"F05 · verificar autorización"| AUT
@@ -70,8 +70,8 @@ flowchart LR
   A["💻 Activo de laboratorio<br/>origen de la evidencia"]
  end
  subgraph CUS["Custodio de evidencia<br/>&nbsp;"]
-  B["🛡 Custodio<br/>autorización, hash, manifiesto"]
-  HSH[("#⃣ Hash de origen y de copia")]
+  B["🛡️ Custodio<br/>autorización, hash, manifiesto"]
+  HSH[("#️⃣ Hash de origen y de copia")]
   MST[("🗃 Copia maestra<br/>no se analiza")]
  end
  A -->|"F01 · adquisición y manifiesto 🔒"| B
@@ -103,7 +103,7 @@ El análisis ocurre en un entorno aislado, con herramientas aprobadas, sobre una
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
 flowchart LR
  subgraph CUS["Custodio de evidencia<br/>&nbsp;"]
-  B["🛡 Custodio<br/>autorización, hash, manifiesto"]
+  B["🛡️ Custodio<br/>autorización, hash, manifiesto"]
  end
  subgraph TLZ["Herramientas de confianza<br/>&nbsp;"]
   TOL[("🧰 Herramientas aprobadas<br/>medio de solo lectura")]
@@ -112,7 +112,7 @@ flowchart LR
   C[("🔬 Copia de trabajo aislada")]
  end
  subgraph OPS["Evidencia protegida<br/>&nbsp;"]
-  L[("🗄 Registro protegido")]
+  L[("🗄️ Registro protegido")]
  end
  B -->|"F02 · copia de trabajo 🔒"| C
  TOL -.->|"F08 · herramientas versionadas"| C
@@ -172,14 +172,14 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 sequenceDiagram
  autonumber
  participant n_A as 💻 Activo de laboratorio<br/>origen de la evidencia
- participant n_B as 🛡 Custodio<br/>autorización, hash, manifiesto
+ participant n_B as 🛡️ Custodio<br/>autorización, hash, manifiesto
  participant n_AUT as ✅ Autorización de adquisición
- participant n_HSH as #⃣ Hash de origen y de copia
+ participant n_HSH as #️⃣ Hash de origen y de copia
  participant n_MST as 🗃 Copia maestra<br/>no se analiza
  participant n_TOL as 🧰 Herramientas aprobadas<br/>medio de solo lectura
  participant n_C as 🔬 Copia de trabajo aislada
  participant n_REV as 🧑⚖ Revisor independiente<br/>reproduce el hallazgo
- participant n_L as 🗄 Registro protegido
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
  Note over n_B,n_AUT: 1. Se autoriza la adquisición
  n_B->>n_AUT: F05 · verificar autorización

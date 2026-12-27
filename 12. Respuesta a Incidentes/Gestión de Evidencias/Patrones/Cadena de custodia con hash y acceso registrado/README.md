@@ -45,11 +45,11 @@ La evidencia entra con caso, clasificación, hash, firma del recolector y sello 
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
 flowchart LR
  subgraph ORI["Recolector<br/>&nbsp;"]
-  A["🧑🔬 Recolector autorizado<br/>origen de la evidencia"]
+  A["🧑‍🔬 Recolector autorizado<br/>origen de la evidencia"]
  end
  subgraph REP["Repositorio de evidencia<br/>&nbsp;"]
-  B["🗃 Repositorio de evidencia<br/>hash, caso, clasificación"]
-  HSH[("#⃣ Hash al ingreso")]
+  B["🗃️ Repositorio de evidencia<br/>hash, caso, clasificación"]
+  HSH[("#️⃣ Hash al ingreso")]
  end
  subgraph TSZ["Autoridad de sello de tiempo<br/>&nbsp;"]
   TSA["🕒 Autoridad de sello de tiempo<br/>solo recibe la huella"]
@@ -84,11 +84,11 @@ Solo acceden roles autorizados al caso; cada acceso queda registrado y todo inte
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
 flowchart LR
  subgraph REP["Repositorio de evidencia<br/>&nbsp;"]
-  B["🗃 Repositorio de evidencia<br/>hash, caso, clasificación"]
+  B["🗃️ Repositorio de evidencia<br/>hash, caso, clasificación"]
   ACL{{"🔑 Acceso por rol y caso"}}
  end
  subgraph OPS["Evidencia protegida<br/>&nbsp;"]
-  L["🗄 Registro de custodia"]
+  L["🗄️ Registro de custodia"]
   ALR["🔔 Alerta de acceso no autorizado"]
  end
  B -->|"F06 · autorizar acceso"| ACL
@@ -117,10 +117,10 @@ Cada transferencia verifica el hash y registra quién entrega y quién recibe.
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
 flowchart LR
  subgraph REP["Repositorio de evidencia<br/>&nbsp;"]
-  B["🗃 Repositorio de evidencia<br/>hash, caso, clasificación"]
+  B["🗃️ Repositorio de evidencia<br/>hash, caso, clasificación"]
  end
  subgraph REV["Custodio y revisor<br/>&nbsp;"]
-  C["🧑⚖ Custodio y revisor"]
+  C["🧑‍⚖️ Custodio y revisor"]
  end
  B -->|"F02 · transferencia controlada 🔒"| C
  style REP fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
@@ -145,7 +145,7 @@ flowchart LR
   ADN["🔐 Administración del repositorio<br/>sin acceso a la evidencia"]
  end
  subgraph REP["Repositorio de evidencia<br/>&nbsp;"]
-  B["🗃 Repositorio de evidencia<br/>hash, caso, clasificación"]
+  B["🗃️ Repositorio de evidencia<br/>hash, caso, clasificación"]
  end
  ADN -.->|"F07 · administración de la plataforma 🔒"| B
  style ADM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
@@ -171,14 +171,14 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant n_A as 🧑🔬 Recolector autorizado<br/>origen de la evidencia
+ participant n_A as 🧑‍🔬 Recolector autorizado<br/>origen de la evidencia
  participant n_ADN as 🔐 Administración del repositorio<br/>sin acceso a la evidencia
- participant n_B as 🗃 Repositorio de evidencia<br/>hash, caso, clasificación
- participant n_HSH as #⃣ Hash al ingreso
+ participant n_B as 🗃️ Repositorio de evidencia<br/>hash, caso, clasificación
+ participant n_HSH as #️⃣ Hash al ingreso
  participant n_ACL as 🔑 Acceso por rol y caso
  participant n_TSA as 🕒 Autoridad de sello de tiempo<br/>solo recibe la huella
- participant n_C as 🧑⚖ Custodio y revisor
- participant n_L as 🗄 Registro de custodia
+ participant n_C as 🧑‍⚖️ Custodio y revisor
+ participant n_L as 🗄️ Registro de custodia
  participant n_ALR as 🔔 Alerta de acceso no autorizado
  rect rgb(224,242,254)
  Note over n_A,n_TSA: 1. Se ingresa con hash

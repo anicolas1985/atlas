@@ -49,7 +49,7 @@ flowchart LR
   A["🔭 SOC<br/>escala con evidencia"]
  end
  subgraph COO["Coordinador de incidentes<br/>&nbsp;"]
-  B["🛡 Coordinador de incidentes"]
+  B["🛡️ Coordinador de incidentes"]
  end
  A -->|"F01 · escalamiento del SOC 🔒"| B
  B -->|"F03 · resultado"| A
@@ -74,8 +74,8 @@ El coordinador asigna severidad y un solo responsable; la declaración y cada re
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
 flowchart LR
  subgraph COO["Coordinador de incidentes<br/>&nbsp;"]
-  B["🛡 Coordinador de incidentes"]
-  SEV{{"🌡 Clasificación de severidad"}}
+  B["🛡️ Coordinador de incidentes"]
+  SEV{{"🌡️ Clasificación de severidad"}}
   AUT[/"📜 Autoridad y roles"/]
  end
  B -->|"F05 · clasificar y declarar"| SEV
@@ -100,7 +100,7 @@ Las tareas se asignan con responsable y plazo; a los proveedores solo se les com
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
 flowchart LR
  subgraph COO["Coordinador de incidentes<br/>&nbsp;"]
-  B["🛡 Coordinador de incidentes"]
+  B["🛡️ Coordinador de incidentes"]
  end
  subgraph EQU["Equipos y gobierno<br/>&nbsp;"]
   C["🧑‍💻 Equipos técnicos<br/>y gobierno"]
@@ -109,7 +109,7 @@ flowchart LR
   TRC["🤝 Proveedor de respuesta<br/>y terceros"]
  end
  subgraph OPS["Evidencia protegida<br/>&nbsp;"]
-  L["🗄 Registro del incidente"]
+  L["🗄️ Registro del incidente"]
  end
  B -->|"F02 · registro y tareas"| C
  B -->|"F07 · coordinación con proveedores 🔒"| TRC
@@ -139,7 +139,7 @@ Los plazos cuentan desde la constancia; notifica el rol designado con aprobació
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
 flowchart LR
  subgraph COO["Coordinador de incidentes<br/>&nbsp;"]
-  B["🛡 Coordinador de incidentes"]
+  B["🛡️ Coordinador de incidentes"]
   PLZ[("⏱ Plazos desde la constancia")]
  end
  subgraph AUN["Autoridades y afectados<br/>&nbsp;"]
@@ -173,14 +173,14 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 sequenceDiagram
  autonumber
  participant n_A as 🔭 SOC<br/>escala con evidencia
- participant n_B as 🛡 Coordinador de incidentes
- participant n_SEV as 🌡 Clasificación de severidad
+ participant n_B as 🛡️ Coordinador de incidentes
+ participant n_SEV as 🌡️ Clasificación de severidad
  participant n_AUT as 📜 Autoridad y roles
  participant n_PLZ as ⏱ Plazos desde la constancia
  participant n_C as 🧑‍💻 Equipos técnicos<br/>y gobierno
  participant n_TRC as 🤝 Proveedor de respuesta<br/>y terceros
  participant n_REG as 🏛 Autoridad competente<br/>y afectados
- participant n_L as 🗄 Registro del incidente
+ participant n_L as 🗄️ Registro del incidente
  rect rgb(224,242,254)
  Note over n_A,n_B: 1. El SOC escala con evidencia
  n_A->>n_B: F01 · escalamiento del SOC 🔒

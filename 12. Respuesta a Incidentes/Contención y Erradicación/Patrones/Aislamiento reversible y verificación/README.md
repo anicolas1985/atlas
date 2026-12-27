@@ -52,7 +52,7 @@ flowchart LR
   OWN1["🧑💼 Responsable del servicio<br/>acuerda el impacto"]
  end
  subgraph OPE["Operador de contención<br/>&nbsp;"]
-  B["🛡 Operador de contención"]
+  B["🛡️ Operador de contención"]
   IMP{{"📏 Evaluación de impacto y alcance"}}
  end
  A -->|"F01 · orden de contención"| B
@@ -85,13 +85,13 @@ flowchart LR
   AUT["🤖 Automatización de contención<br/>acciones de una lista"]
  end
  subgraph OPE["Operador de contención<br/>&nbsp;"]
-  B["🛡 Operador de contención"]
+  B["🛡️ Operador de contención"]
  end
  subgraph ACT["Activo afectado<br/>&nbsp;"]
   C[("💻 Activo aislado<br/>con gestión preservada")]
  end
  subgraph OPS["Evidencia protegida<br/>&nbsp;"]
-  L[("🗄 Registro protegido")]
+  L[("🗄️ Registro protegido")]
   ALR["🔔 Alerta de medida vencida"]
  end
  AUT -.->|"F09 · contención automática"| B
@@ -128,8 +128,8 @@ flowchart LR
   A["👤 Coordinador de incidente<br/>autoriza la acción"]
  end
  subgraph OPE["Operador de contención<br/>&nbsp;"]
-  B["🛡 Operador de contención"]
-  REV[/"↩ Plan de reversión"/]
+  B["🛡️ Operador de contención"]
+  REV[/"↩️ Plan de reversión"/]
  end
  subgraph ACT["Activo afectado<br/>&nbsp;"]
   C[("💻 Activo aislado<br/>con gestión preservada")]
@@ -161,7 +161,7 @@ El incidente se declara erradicado solo cuando cada activo afectado se verificó
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
 flowchart LR
  subgraph OPE["Operador de contención<br/>&nbsp;"]
-  B["🛡 Operador de contención"]
+  B["🛡️ Operador de contención"]
   ERA{{"🧹 Verificación de erradicación"}}
  end
  B -->|"F10 · verificar erradicación"| ERA
@@ -190,12 +190,12 @@ sequenceDiagram
  participant n_A as 👤 Coordinador de incidente<br/>autoriza la acción
  participant n_OWN1 as 🧑💼 Responsable del servicio<br/>acuerda el impacto
  participant n_AUT as 🤖 Automatización de contención<br/>acciones de una lista
- participant n_B as 🛡 Operador de contención
+ participant n_B as 🛡️ Operador de contención
  participant n_IMP as 📏 Evaluación de impacto y alcance
- participant n_REV as ↩ Plan de reversión
+ participant n_REV as ↩️ Plan de reversión
  participant n_ERA as 🧹 Verificación de erradicación
  participant n_C as 💻 Activo aislado<br/>con gestión preservada
- participant n_L as 🗄 Registro protegido
+ participant n_L as 🗄️ Registro protegido
  participant n_ALR as 🔔 Alerta de medida vencida
  rect rgb(224,242,254)
  Note over n_A,n_IMP: 1. El coordinador autoriza la acción
