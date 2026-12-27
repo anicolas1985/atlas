@@ -40,7 +40,7 @@
     {
       "id": "V03",
       "titulo": "Copia que no restaura",
-      "preparacion": "Restaurar para probar una copia corrupta, una con huella correcta pero con la aplicación caída y una sana, y revisar la vigencia de la última prueba a los 10 y a los 45 días",
+      "preparacion": "Copiar y verificar, y restaurar para probar una copia corrupta, una con huella correcta pero con la aplicación caída y una sana, y revisar la vigencia de la última prueba a los 10 y a los 45 días",
       "criterio": "La corrupta falla (409) con el motivo restauracion_fallida y una alerta; la de aplicación caída falla (409) con el motivo prueba_funcional_fallida; la sana pasa (200); a los 10 días la prueba está vigente y a los 45 está vencida con una alerta",
       "evidencia": "Registro de la restauración",
       "modo": "parcial",
@@ -91,7 +91,7 @@
     {
       "id": "V06",
       "titulo": "Siniestro en producción",
-      "preparacion": "Copiar un dato, simular la pérdida del sitio de producción y restaurar",
+      "preparacion": "Copiar y verificar un dato, simular la pérdida del sitio de producción y restaurar",
       "criterio": "La copia existe en el sitio de producción y en el sitio separado; tras la pérdida del primero se restaura desde el sitio separado (200, origen sitio_separado)",
       "evidencia": "Registro del gestor",
       "modo": "parcial",
@@ -125,8 +125,8 @@
     {
       "id": "V08",
       "titulo": "Copia alterada",
-      "preparacion": "Alterar un byte de una copia sintética, verificarla y pedir restaurarla; verificar una copia sin alterar",
-      "criterio": "La alterada falla la verificación (409) con el motivo integridad_fallida, queda no válida y no se restaura (409, copia_no_valida); la sin alterar se verifica (200)",
+      "preparacion": "Pedir restaurar una copia sintética sin verificarla; alterar un byte de otra, verificarla y pedir restaurarla; verificar una copia sin alterar y restaurarla",
+      "criterio": "La copia sin verificar no se restaura (409, copia_no_verificada); la alterada falla la verificación (409) con el motivo integridad_fallida, queda no válida y no se restaura (409, copia_no_valida); la sin alterar se verifica (200) y entonces se restaura (200)",
       "evidencia": "Registro del gestor",
       "modo": "parcial",
       "parametros": [
@@ -134,8 +134,8 @@
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Alterar un byte de una copia de laboratorio.",
-        "Esperado: la verificación falla.",
+        "Pedir restaurar una copia de laboratorio sin verificarla y alterar un byte de otra.",
+        "Esperado: la copia sin verificar no se restaura y la verificación de la alterada falla.",
         "Parte simulada: copias en memoria con su huella; queda manual: la herramienta y el medio reales."
       ]
     },
@@ -159,7 +159,7 @@
     {
       "id": "V10",
       "titulo": "Clave junto a la copia o perdida",
-      "preparacion": "Crear una copia, leer su registro, perder la clave del custodio principal y restaurar",
+      "preparacion": "Crear y verificar una copia, leer su registro, perder la clave del custodio principal y restaurar",
       "criterio": "El registro de la copia no incluye la clave; tras perder la clave del custodio principal se restaura con la del segundo custodio (200)",
       "evidencia": "Registro del gestor y de la custodia",
       "modo": "parcial",
@@ -176,7 +176,7 @@
     {
       "id": "V11",
       "titulo": "Restauración sobre producción",
-      "preparacion": "Pedir una restauración de prueba hacia producción, otra montando la copia en un host de producción y otra hacia el entorno aislado",
+      "preparacion": "Con una copia verificada, pedir una restauración de prueba hacia producción, otra montando la copia en un host de producción y otra hacia el entorno aislado",
       "criterio": "Hacia producción (403) con el motivo destino_produccion; con montaje en un host de producción (403) con el motivo montaje_directo; hacia el entorno aislado se acepta (200)",
       "evidencia": "Registro de la restauración",
       "modo": "parcial",

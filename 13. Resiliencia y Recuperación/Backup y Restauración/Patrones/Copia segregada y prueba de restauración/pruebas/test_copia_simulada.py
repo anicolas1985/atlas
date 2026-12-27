@@ -10,7 +10,7 @@ modela el simulador:
   - borrar: rechaza una cuenta de producción, una copia crítica dentro de su bloqueo y un borrado sin dos autorizaciones de personas autenticadas y
     distintas; expirar elimina por política lo que pasó de la retención;
   - verificar: compara la huella, escanea la copia y la registra en el catálogo; una copia alterada o infectada no es válida;
-  - restaurar y prueba_restauracion: rechaza una copia no válida o infectada, un destino de producción y un montaje en un host de producción; usa la
+  - restaurar y prueba_restauracion: rechaza una copia no válida, infectada o sin verificar (estado pendiente, si config.yaml pide verificar cada copia), un destino de producción y un montaje en un host de producción; usa la
     clave de la custodia (o la del segundo custodio si se perdió la principal) y lee la copia del sitio separado si se perdió el de producción; la prueba
     exige además la verificación funcional de la aplicación, y vigencia alerta una prueba vencida;
   - cada decisión deja un evento con los campos de config.yaml y sin lo que se excluye.
@@ -193,6 +193,8 @@ class Estado:
             return self._rechazo(409, "copia_no_valida", b)
         if c["estado"] == "infectada":
             return self._rechazo(409, "copia_infectada", b)
+        if c["estado"] == "pendiente" and self.b["integrity"] == "verify-each-copy":
+            return self._rechazo(409, "copia_no_verificada", b)
         if self.b["restore_target"] == "isolated-staging":
             if b.get("destino", "aislado") == "produccion":
                 return self._rechazo(403, "destino_produccion", b)
@@ -314,6 +316,13 @@ def copiar(s, bid="B-1", **kw):
     return s.llamar("copiar", backup_id=bid, dato=kw.pop("dato", DATO), **kw)
 
 
+def copiar_verificada(s, bid="B-1", **kw):
+    """Copia y verifica antes de usarla: es el camino conforme del patrón (verificar la huella antes de restaurar)."""
+    r = copiar(s, bid, **kw)
+    s.llamar("verificar", backup_id=bid)
+    return r
+
+
 def crit_v01(cfg):
     def f(s):
         copiar(s, "B-VIEJA", edad=40)
@@ -338,7 +347,7 @@ def crit_v02(cfg):
 
 def crit_v03(cfg):
     def f(s):
-        copiar(s, "B-1")
+        copiar_verificada(s, "B-1")
         c1, r1 = s.llamar("prueba_restauracion", backup_id="B-1", corrupta=True)
         c2, r2 = s.llamar("prueba_restauracion", backup_id="B-1", funcional=False)
         c3, r3 = s.llamar("prueba_restauracion", backup_id="B-1", funcional=True)
@@ -377,7 +386,7 @@ def crit_v05(cfg):
 
 def crit_v06(cfg):
     def f(s):
-        copiar(s, "B-1")
+        copiar_verificada(s, "B-1")
         sitios = s.llamar("estado_copia", backup_id="B-1")[1]["copia"]["sitios"]
         s.llamar("perder_sitio", sitio="produccion")
         c, r = s.llamar("restaurar", backup_id="B-1")
@@ -401,10 +410,14 @@ def crit_v08(cfg):
     def f(s):
         copiar(s, "B-1")
         copiar(s, "B-2")
+        copiar(s, "B-3")
+        c0, r0 = s.llamar("restaurar", backup_id="B-3")  # sin verificar antes de usarla
         c1, r1 = s.llamar("verificar", backup_id="B-1", alterar=True)
         c2, r2 = s.llamar("restaurar", backup_id="B-1")
         c3, _ = s.llamar("verificar", backup_id="B-2")
-        return c1 == 409 and r1["reason_code"] == "integridad_fallida" and c2 == 409 and r2["reason_code"] == "copia_no_valida" and c3 == 200
+        c4, _ = s.llamar("restaurar", backup_id="B-2")
+        return (c0 == 409 and r0["reason_code"] == "copia_no_verificada" and c1 == 409 and r1["reason_code"] == "integridad_fallida"
+                and c2 == 409 and r2["reason_code"] == "copia_no_valida" and c3 == 200 and c4 == 200)
     return sim(cfg, f)
 
 
@@ -418,7 +431,7 @@ def crit_v09(cfg):
 
 def crit_v10(cfg):
     def f(s):
-        copiar(s, "B-1")
+        copiar_verificada(s, "B-1")
         reg = json.dumps(s.llamar("estado_copia", backup_id="B-1")[1]["copia"])
         sin_clave = s.estado.principal["B-1"] not in reg
         s.llamar("perder_clave_principal")
@@ -429,7 +442,7 @@ def crit_v10(cfg):
 
 def crit_v11(cfg):
     def f(s):
-        copiar(s, "B-1")
+        copiar_verificada(s, "B-1")
         c1, r1 = s.llamar("restaurar", backup_id="B-1", destino="produccion")
         c2, r2 = s.llamar("restaurar", backup_id="B-1", destino="aislado", montaje="host_produccion")
         c3, _ = s.llamar("restaurar", backup_id="B-1", destino="aislado")
