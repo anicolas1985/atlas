@@ -1,46 +1,82 @@
 {
   "historia": {
     "problema": "Un ataque de cifrado destruye la base de datos de producción y también las copias, porque estaban en el mismo almacenamiento con las mismas credenciales de administración. Al fin se encuentra una copia fuera, pero al restaurar descubre que está corrupta: nadie había probado jamás restaurar.",
-    "idea": "El gestor de copias aislado recibe los datos por un canal autenticado, verifica integridad y retención, y se administra con credenciales separadas de producción. Periódicamente se restaura a un entorno aislado y no solo se verifica el checksum: se prueba el funcionamiento de la aplicación."
+    "idea": "El gestor de copias aislado recibe los datos por un canal autenticado, los cifra, verifica integridad y retención y se administra con credenciales separadas de producción y doble autorización para borrar. Una copia vive en un sitio y un dominio separados, y su clave se custodia aparte con un segundo custodio. Periódicamente se restaura a un entorno aislado y no solo se verifica el checksum: se prueba el funcionamiento de la aplicación y se escanea la copia."
   },
   "etapas": [
     {
       "nombre": "1 · Segregar",
-      "pregunta": "¿Quién administra las copias?",
-      "si_falla": "copias comprometidas con producción.",
+      "pregunta": "¿Quién puede borrar o cifrar las copias?",
+      "si_falla": "las copias caen con producción.",
       "controles": [
         {
-          "nombre": "Inmutabilidad según el contexto",
-          "enlace": "Validacion.md#v02"
+          "nombre": "Administración de la copia separada de producción",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Copia en un dominio y un sitio separados",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Doble autorización para borrar copias",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Copias cifradas",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Clave de las copias custodiada aparte y recuperable",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
     {
       "nombre": "2 · Retener",
-      "pregunta": "¿Cuánto tiempo?",
-      "si_falla": "sin punto al cual volver.",
+      "pregunta": "¿Cuánto se conserva y qué se puede borrar?",
+      "si_falla": "se pierde el punto necesario o se acumula riesgo.",
       "controles": [
         {
           "nombre": "Retención aprobada",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Inmutabilidad según el contexto",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Integridad verificada de cada copia",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Copia escaneada y catalogada",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
     {
       "nombre": "3 · Probar",
-      "pregunta": "¿Se restaura de verdad?",
-      "si_falla": "copias inservibles.",
+      "pregunta": "¿La copia se restaura y funciona?",
+      "si_falla": "copias inservibles descubiertas en el desastre.",
       "controles": [
         {
           "nombre": "Prueba de restauración obligatoria",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Restauración en un entorno aislado",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Falla de la copia alertada",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
     {
       "nombre": "4 · Registrar",
-      "pregunta": "¿Qué se probó?",
-      "si_falla": "sin evidencia.",
+      "pregunta": "¿Quedó evidencia sin secretos?",
+      "si_falla": "no se puede demostrar ni investigar.",
       "controles": [
         {
           "nombre": "Datos excluidos del registro",
@@ -55,11 +91,55 @@
       "items": [
         {
           "nombre": "Las copias se cifran o borran junto con producción",
-          "enlace": "Validacion.md#v01"
+          "enlace": "Validacion.md#v05"
         },
         {
           "nombre": "La copia se altera",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Quien roba una copia lee los datos",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Una copia crítica se borra durante su bloqueo",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Una copia se conserva fuera de la retención aprobada o se elimina antes de tiempo",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Un siniestro o un ataque en producción alcanza también a las copias",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Una copia corrupta o alterada se acepta como válida",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Una copia envenenada con malware se da por válida y se restaura",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Una cuenta de administración de producción borra o cambia la retención de las copias",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Una sola persona borra o acorta la retención de una copia",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "La clave se guarda junto a la copia y quien roba la copia la descifra",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Se pierde la clave y ninguna copia se puede leer",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "La clave queda en el registro",
+          "enlace": "Validacion.md#v04"
         },
         {
           "nombre": "La copia no se puede restaurar cuando se necesita",
@@ -68,18 +148,42 @@
         {
           "nombre": "El checksum es correcto pero la aplicación no funciona",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "La restauración sobrescribe producción o monta la copia en un host de producción",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "La respuesta revela por qué falló la validación",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "No se puede demostrar qué decisión se tomó y por qué",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Una copia falla en silencio y no se descubre hasta restaurar",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; SP 800-209, SP 800-34 Rev.1, CSF 2.0 e IR 8374r1 con su texto)",
       "items": [
         {
-          "nombre": "NIST SP 800-53 Rev.5 · CP-9",
+          "nombre": "NIST SP 800-53 Rev.5 · CP-4",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 Rev.5 · CP-9(8)",
+          "nombre": "NIST SP 800-53 Rev.5 · CP-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CP-9",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
@@ -87,7 +191,43 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 Rev.5 · CP-4",
+          "nombre": "NIST SP 800-53 Rev.5 · CP-9(2)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CP-9(3)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CP-9(7)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CP-9(8)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-28",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-9",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

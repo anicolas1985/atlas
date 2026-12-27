@@ -4,12 +4,8 @@
       "nombre": "Orquestador DR",
       "artefactos": [
         {
-          "nombre": "Orden, copias y criterio de recuperado",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
-        },
-        {
-          "nombre": "Contrato de flujos",
-          "enlace": "contrato.json"
         }
       ],
       "pruebas": [
@@ -18,16 +14,36 @@
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "Copia verificada",
+          "nombre": "Verificación de copia previa a restaurar",
           "enlace": "Validacion.md#v02"
         },
         {
-          "nombre": "Criterio de recuperado",
+          "nombre": "Criterio de servicio recuperado",
           "enlace": "Validacion.md#v03"
         },
         {
-          "nombre": "Medición de RTO y RPO",
+          "nombre": "Objetivos RTO y RPO",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Frecuencia de ejercicios",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Aprobador del regreso distinto de quien ejecuta",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Claves de las copias fuera del ciclo de restauración",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Tope de tiempo por capa y escalamiento",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Copia del plan fuera del sitio afectado",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
@@ -35,7 +51,7 @@
       "nombre": "Entorno alternativo",
       "artefactos": [
         {
-          "nombre": "Aislamiento y credenciales",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
@@ -45,8 +61,12 @@
           "enlace": "Validacion.md#v04"
         },
         {
-          "nombre": "Regreso controlado",
+          "nombre": "Regreso a producción controlado",
           "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Credencial de recuperación acotada y efímera",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
@@ -54,13 +74,13 @@
       "nombre": "Registro protegido",
       "artefactos": [
         {
-          "nombre": "Campos y exclusiones",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "Registro sin datos sensibles",
+          "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v06"
         }
       ]
@@ -74,8 +94,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CP-2: prioridades de restauración",
+          "clausula": "CP-2: el plan de contingencia identifica las funciones esenciales, da objetivos de recuperación, prioridades de restauración y métricas, cubre la restauración plena sin deterioro de los controles, se protege de la divulgación y la modificación y se actualiza con las lecciones de las pruebas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-34 Rev.1",
+          "clausula": "§4.3.1: los procedimientos de recuperación deberían reflejar (el texto dice «should», una recomendación) las prioridades del análisis de impacto, escribirse en pasos secuenciales y, para recuperar un servidor de aplicaciones, tratar primero la restauración y verificación del sistema operativo antes de recuperar la aplicación y sus datos (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-184",
+          "clausula": "§2.2: con frecuencia hay que recuperar un servidor de identidad o de autenticación antes que los archivos, la mensajería y los datos de los servidores; también existen dependencias poco evidentes, y todas se consideran al fijar los objetivos y la secuencia (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/184/final"
         }
       ],
       "caracter": "advisory",
@@ -83,7 +113,7 @@
       "prueba": "V01",
       "recomendado": "grafo explícito y versionado, sin ciclos; identidad y red antes que datos, datos antes que aplicación",
       "riesgo_laxo": "Un orden implícito restaura la base sin identidad y el servicio no funciona.",
-      "riesgo_estricto": "Un grafo demasiado fino impide restaurar parcialmente cuando solo una pieza falló."
+      "riesgo_estricto": "Un grafo demasiado fino impide restaurar parcialmente cuando solo una pieza falló. Las fuentes piden respetar prioridades y dependencias; el versionado del grafo y la ausencia de ciclos son del patrón."
     },
     {
       "nombre": "Verificación de copia previa a restaurar",
@@ -92,8 +122,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CP-9(1): pruebas de fiabilidad e integridad de la copia",
+          "clausula": "CP-9(1): probar la información de las copias para verificar la fiabilidad del medio y la integridad de la información; la guía sugiere descifrar y llevar una muestra de archivos al sitio primario para compararla (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "RC.RP-03: verificar la integridad de las copias y de otros activos de restauración antes de usarlos para restaurar (contrastada con el texto del documento (CSWP 29, 26 de febrero de 2024), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final"
         }
       ],
       "caracter": "advisory",
@@ -101,19 +136,30 @@
       "prueba": "V02",
       "recomendado": "verificar la huella de integridad de cada copia antes de usarla y caer a la anterior verificada si falla",
       "riesgo_laxo": "Se restaura una copia corrupta o manipulada y se propaga el daño.",
-      "riesgo_estricto": "Verificar copias grandes alarga el RTO; se compensa verificando de forma periódica antes del desastre."
+      "riesgo_estricto": "Verificar copias grandes alarga el RTO; se compensa verificando de forma periódica antes del desastre. Ninguna fuente dice qué hacer si la copia falla: caer a la anterior verificada es del patrón."
     },
     {
       "nombre": "Entorno aislado",
       "valor": "aislado, sin credenciales de producción",
       "componente": "Entorno alternativo",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-209",
+          "clausula": "IS-SS-R7(a): las copias de recuperación ante un ciberataque se restauran (se empujan) a un entorno aislado de preparación, no directamente sobre los equipos o aplicaciones de destino; una opción menos segura es darles acceso de solo lectura durante la restauración y quitarlo al terminar (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/209/final"
+        },
+        {
+          "marco": "NIST SP 800-184",
+          "clausula": "§2.3: entre la infraestructura de la recuperación están una red de recuperación y un sistema de preparación que valida la integridad de los datos de las copias y restaura el sistema para instaurar confianza en la infraestructura (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/184/final"
+        }
+      ],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V04",
       "recomendado": "restaurar en una red aislada, con identidades propias y sin credenciales de producción",
       "riesgo_laxo": "Un entorno de recuperación con acceso a producción puede sobrescribirla o filtrar datos.",
-      "riesgo_estricto": "Un aislamiento total complica pruebas de integración y retrasa la apertura al tráfico real."
+      "riesgo_estricto": "Un aislamiento total complica pruebas de integración y retrasa la apertura al tráfico real. Las fuentes piden restaurar en un entorno aislado; que no tenga credenciales de producción es del patrón."
     },
     {
       "nombre": "Criterio de servicio recuperado",
@@ -122,8 +168,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CP-10: recuperación a un estado conocido",
+          "clausula": "CP-10: recuperar y reconstituir el sistema a un estado conocido dentro de un plazo definido tras una interrupción, compromiso o falla; la guía dice que la reconstitución incluye desactivar las capacidades provisionales usadas durante la recuperación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-34 Rev.1",
+          "clausula": "§4.4: la validación de la recuperación incluye procesamiento concurrente, prueba de los datos recuperados y prueba de funcionalidad, y al terminar se declara en un registro que la reconstitución terminó y que el sistema opera con normalidad (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+        },
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "RC.RP-05: verificar la integridad de los activos restaurados, restaurar sistemas y servicios y confirmar el estado operativo normal; RC.RP-06: declarar el fin de la recuperación según criterios (contrastada con el texto del documento (CSWP 29, 26 de febrero de 2024), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final"
         }
       ],
       "caracter": "advisory",
@@ -131,7 +187,7 @@
       "prueba": "V03",
       "recomendado": "recuperado solo si pasa la verificación funcional de punta a punta, identidad incluida",
       "riesgo_laxo": "Se declara éxito con la base arriba y sin acceso de usuarios.",
-      "riesgo_estricto": "Un criterio demasiado exigente retrasa el aviso de recuperación y la reapertura parcial del servicio."
+      "riesgo_estricto": "Un criterio demasiado exigente retrasa el aviso de recuperación y la reapertura parcial del servicio. Las fuentes piden validar y declarar según criterios; exigir la identidad operativa como parte del criterio es del patrón."
     },
     {
       "nombre": "Objetivos RTO y RPO",
@@ -140,8 +196,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CP-2: objetivos de recuperación y métricas",
+          "clausula": "CP-2: el plan de contingencia identifica las funciones esenciales, da objetivos de recuperación, prioridades de restauración y métricas, cubre la restauración plena sin deterioro de los controles, se protege de la divulgación y la modificación y se actualiza con las lecciones de las pruebas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-34 Rev.1",
+          "clausula": "§3.2.1: el RTO es el tiempo máximo que un recurso puede estar no disponible antes de un impacto inaceptable en otros recursos, en los procesos y en el MTD, y el RPO es el punto en el tiempo al que se pueden recuperar los datos; el RTO debe ser normalmente menor que el MTD y se determina con el análisis de impacto (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
         }
       ],
       "caracter": "advisory",
@@ -149,19 +210,30 @@
       "prueba": "V05",
       "recomendado": "valores aprobados por el dueño del servicio según un análisis de impacto, medidos en cada ejercicio",
       "riesgo_laxo": "Objetivos sin base: se prometen tiempos que la arquitectura no puede cumplir.",
-      "riesgo_estricto": "Objetivos muy agresivos exigen replicación continua y capacidad en espera, con costo alto."
+      "riesgo_estricto": "Objetivos muy agresivos exigen replicación continua y capacidad en espera, con costo alto. Los 120 y 60 minutos del laboratorio no vienen de ninguna fuente."
     },
     {
       "nombre": "Regreso a producción controlado",
       "valor": "aprobado y con verificación de divergencia",
       "componente": "Entorno alternativo",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-10: recuperar y reconstituir el sistema a un estado conocido dentro de un plazo definido tras una interrupción, compromiso o falla; la guía dice que la reconstitución incluye desactivar las capacidades provisionales usadas durante la recuperación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-34 Rev.1",
+          "clausula": "§4.4: el procesamiento concurrente corre el sistema en dos sitios hasta tener seguridad de que el sistema recuperado opera de forma correcta y segura, y la desactivación del plan incluye el regreso a las operaciones normales (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+        }
+      ],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V07",
       "recomendado": "el regreso requiere aprobación, comprobar que los datos no divergieron y un plan de reversión",
       "riesgo_laxo": "Un regreso automático puede pisar datos escritos durante la contingencia.",
-      "riesgo_estricto": "Un regreso demasiado lento prolonga la operación en un entorno de menor capacidad."
+      "riesgo_estricto": "Un regreso demasiado lento prolonga la operación en un entorno de menor capacidad. Las fuentes piden desactivar lo provisional y validar antes de volver; la aprobación y la verificación de divergencia son del patrón."
     },
     {
       "nombre": "Frecuencia de ejercicios",
@@ -170,28 +242,179 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CP-4: pruebas del plan de contingencia",
+          "clausula": "CP-4: probar el plan de contingencia con una frecuencia y unas pruebas definidas por la organización, revisar los resultados e iniciar acciones correctivas; la guía menciona listas de verificación, ejercicios de mesa, simulaciones (paralelas o de interrupción total) y ejercicios integrales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-34 Rev.1",
+          "clausula": "§3.5: los ejercicios y pruebas se hacen periódicamente, tras cambios de la organización o del sistema o cuando haga falta, y sus resultados se documentan en un informe posterior con las lecciones aprendidas para actualizar el plan (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-209",
+          "clausula": "RA-SS-R5: hacer una restauración de prueba periódica para comprobar que termina con éxito y dentro del plazo requerido (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/209/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V08",
       "recomendado": "al menos un ejercicio de restauración completo al año y uno parcial por trimestre; hipótesis a ajustar por criticidad",
       "riesgo_laxo": "Un plan sin ejercicio se pudre: el grafo deja de reflejar la realidad.",
-      "riesgo_estricto": "Ejercicios muy frecuentes consumen capacidad y producen fatiga en el equipo."
+      "riesgo_estricto": "Ejercicios muy frecuentes consumen capacidad y producen fatiga en el equipo. CP-4 deja la frecuencia a la organización; un año y un trimestre son del laboratorio."
     },
     {
       "nombre": "Datos excluidos del registro",
       "valor": "credenciales, contenido de copias y datos personales",
       "componente": "Registro protegido",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro contra el acceso, la modificación y el borrado no autorizados, y alertar si se detectan (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.AN-06 (R1 y N2): proteger la confidencialidad y la integridad de los registros de la respuesta y dejar el acceso solo a personal autorizado, porque pueden contener información sensible (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V06",
       "recomendado": "el registro lleva identificadores, decisión y tiempos; nunca contenido de copias ni credenciales",
       "riesgo_laxo": "El registro se convierte en otra copia de datos sensibles.",
-      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia. Ninguna fuente enumera las exclusiones."
+    },
+    {
+      "nombre": "Credencial de recuperación acotada y efímera",
+      "valor": "solo el entorno alterno, de corta vida",
+      "componente": "Entorno alternativo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: aplicar el mínimo privilegio, con solo los accesos autorizados que sean necesarios para las tareas asignadas, también a procesos que actúan en nombre de usuarios (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5: gestionar los autenticadores: verificar la identidad de quien los recibe, proteger su contenido contra la divulgación y la modificación, cambiarlos o renovarlos y revocarlos cuando corresponda (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-184",
+          "clausula": "§2.2: un adversario puede usar cualquier dependencia de seguridad para persistir, como una cuenta de servicio con privilegios administrativos o una cuenta administrativa olvidada o no documentada (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/184/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "la credencial que usa el orquestador para restaurar solo vale en el entorno alterno, vence pronto y no se guarda en el registro",
+      "riesgo_laxo": "Una credencial con alcance sobre producción permite que una restauración o un atacante modifique producción.",
+      "riesgo_estricto": "Una vida corta exige un emisor disponible durante el desastre; si cae, la restauración se detiene. Quién emite y guarda esa credencial es del dominio 04; el valor de 60 minutos es del laboratorio."
+    },
+    {
+      "nombre": "Aprobador del regreso distinto de quien ejecuta",
+      "valor": "otra persona autenticada",
+      "componente": "Orquestador DR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: dividir funciones entre personas o roles distintos para reducir el riesgo de abuso de privilegios sin colusión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2: identificar y autenticar de forma única a los usuarios de la organización y asociar esa identificación con los procesos que actúan en su nombre (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "quien aprueba el regreso a producción es una persona autenticada y distinta de quien opera la recuperación",
+      "riesgo_laxo": "El mismo operador decide y ejecuta el regreso y nadie contrasta la divergencia de datos.",
+      "riesgo_estricto": "En una guardia de una persona no hay otro aprobador; se compensa con un aprobador de respaldo. Ninguna fuente trata de aprobar un regreso."
+    },
+    {
+      "nombre": "Claves de las copias fuera del ciclo de restauración",
+      "valor": "fuera de las capas que se restauran",
+      "componente": "Orquestador DR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-34 Rev.1",
+          "clausula": "§5.1.2: hace falta un proceso sólido de gestión de claves para que los datos cifrados estén disponibles cuando se necesiten, y las claves se guardan separadas de los datos cifrados de la copia primaria, pero accesibles (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-209",
+          "clausula": "RA-SS-R2: proteger los componentes dependientes, como el directorio, los nombres y los sistemas externos de gestión de claves, para permitir la recuperación completa (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/209/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "las claves que descifran las copias no dependen de una capa que todavía no se restauró, en particular la de identidad",
+      "riesgo_laxo": "La copia de la capa de identidad no se puede descifrar porque su clave vive en esa misma capa: la recuperación queda en círculo.",
+      "riesgo_estricto": "Guardar las claves fuera exige otro almacén protegido y su propia recuperación. Que no dependan de una capa por restaurar es la forma del patrón."
+    },
+    {
+      "nombre": "Tope de tiempo por capa y escalamiento",
+      "valor": "45 minutos y escalar",
+      "componente": "Orquestador DR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-34 Rev.1",
+          "clausula": "§4.3.1: los procedimientos incluyen pasos de escalamiento y de coordinación con otros equipos cuando una acción no se completa en el plazo esperado, cuando se completa un paso clave, cuando hay que adquirir elementos u otras situaciones del sistema (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-2: el plan de contingencia identifica las funciones esenciales, da objetivos de recuperación, prioridades de restauración y métricas, cubre la restauración plena sin deterioro de los controles, se protege de la divulgación y la modificación y se actualiza con las lecciones de las pruebas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "cada capa tiene un tope de tiempo derivado del RTO; si se excede, el orquestador escala a una persona y no avanza solo",
+      "riesgo_laxo": "Una capa colgada consume el RTO y nadie decide cambiar de copia o de estrategia.",
+      "riesgo_estricto": "Un tope muy corto escala por demoras normales de copias grandes. El valor de 45 minutos es del laboratorio; SP 800-34 pide escalar sin fijar tiempos."
+    },
+    {
+      "nombre": "Copia del plan fuera del sitio afectado",
+      "valor": "copia fuera del sitio y legible sin la red principal",
+      "componente": "Orquestador DR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-2: el plan de contingencia identifica las funciones esenciales, da objetivos de recuperación, prioridades de restauración y métricas, cubre la restauración plena sin deterioro de los controles, se protege de la divulgación y la modificación y se actualiza con las lecciones de las pruebas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-209",
+          "clausula": "RA-SS-R10: el plan de recuperación ante desastres, con sus recursos, el mapeo a producción, los flujos y los procedimientos de prueba, se escribe y también se respalda (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/209/final"
+        },
+        {
+          "marco": "NIST IR 8374 (retirado)",
+          "clausula": "PR.IP-9: incluir los eventos de ransomware en los planes de respuesta y recuperación y guardar una copia del plan de respuesta fuera de línea por si el incidente elimina el acceso a las copias digitales de la red afectada (contrastada con el texto del documento retirado el 11 de junio de 2026 y reemplazado por IR 8374r1, leído el 2026-12-27; el pasaje equivalente de r1 no se encontró)",
+          "enlace": "https://csrc.nist.gov/pubs/ir/8374/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "el plan y el grafo tienen una copia fuera del sitio y fuera de línea que se puede leer sin la red ni el orquestador principales",
+      "riesgo_laxo": "El sitio que se perdió guardaba el plan: nadie sabe el orden de restauración.",
+      "riesgo_estricto": "Cada copia fuera del sitio debe mantenerse al día; una copia vieja induce un orden equivocado. Se compensa con revisarla en cada ejercicio."
     }
   ]
 }

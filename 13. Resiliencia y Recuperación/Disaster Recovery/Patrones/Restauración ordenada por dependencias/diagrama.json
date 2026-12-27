@@ -1,7 +1,7 @@
 {
   "historia": {
     "problema": "Se pierde el centro de datos principal. El equipo restaura primero la base de datos porque es lo más urgente. La base queda «sana», pero la aplicación no arranca: el servicio de identidad todavía no existe en el sitio alterno y nadie puede iniciar sesión. Se declara el servicio recuperado a las dos horas; los usuarios siguen sin acceso seis horas más. El objetivo de recuperación se incumplió sin que ningún indicador lo mostrara.",
-    "idea": "El plan de recuperación declara un grafo de dependencias versionado. El orquestador restaura por capas (identidad y red primero, datos después, aplicación al final), verifica cada copia antes de usarla y restaura en un entorno aislado. «Recuperado» significa que el servicio completo pasó su verificación funcional, medida contra el RTO y el RPO aprobados; el regreso a producción es una decisión controlada, no automática."
+    "idea": "El plan de recuperación declara un grafo de dependencias versionado, con una copia fuera del sitio. El orquestador restaura por capas (identidad y red primero, datos después, aplicación al final), verifica cada copia antes de usarla, restaura en un entorno aislado con una credencial propia y escala si una capa excede su tope. «Recuperado» significa que el servicio completo pasó su verificación funcional, medida contra el RTO y el RPO aprobados; el regreso a producción lo aprueba otra persona y no es automático."
   },
   "etapas": [
     {
@@ -12,6 +12,10 @@
         {
           "nombre": "Orden de dependencias",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Copia del plan fuera del sitio afectado",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
@@ -23,6 +27,10 @@
         {
           "nombre": "Verificación de copia previa a restaurar",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Claves de las copias fuera del ciclo de restauración",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -34,6 +42,14 @@
         {
           "nombre": "Entorno aislado",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Credencial de recuperación acotada y efímera",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Tope de tiempo por capa y escalamiento",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
@@ -64,6 +80,14 @@
         {
           "nombre": "Regreso a producción controlado",
           "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Aprobador del regreso distinto de quien ejecuta",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Frecuencia de ejercicios",
+          "enlace": "Validacion.md#v08"
         }
       ]
     }
@@ -73,32 +97,116 @@
       "titulo": "Riesgos cubiertos",
       "items": [
         {
-          "nombre": "Restaurar en orden equivocado",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "Copia corrupta o alterada",
+          "nombre": "Copia alterada o corrupta que se restaura como válida",
           "enlace": "Validacion.md#v02"
         },
         {
-          "nombre": "Éxito declarado sin identidad",
+          "nombre": "Plan modificado sin control (orden o destino distintos)",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "La copia de la capa de identidad no se puede descifrar porque su clave está en esa misma capa",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "El plan estaba solo en el sitio que se perdió",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "La credencial de recuperación tiene alcance sobre producción o no vence",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "La credencial queda en el registro",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "El entorno alterno usa credenciales de producción o toca producción",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Restauración fuera de orden: la aplicación sube sin su identidad",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Una capa se queda colgada y nadie decide qué hacer",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Declarar recuperado un servicio cuya identidad no funciona",
           "enlace": "Validacion.md#v03"
         },
         {
-          "nombre": "Contaminar producción",
-          "enlace": "Validacion.md#v04"
+          "nombre": "El estado filtra datos de la copia",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "El regreso lo aprueba quien no está autenticado o quien opera la recuperación",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "El regreso pisa datos escritos durante la contingencia o se hace sin aprobación",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "No se puede demostrar RTO ni RPO por falta de mediciones",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "El registro guarda contenido de copias o credenciales",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "El plan nunca se ejercita y el registro no muestra ejercicios",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (contrastados con el catálogo OSCAL 5.2.0)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; SP 800-34 Rev.1, SP 800-184, SP 800-209 y CSF 2.0 con su texto)",
       "items": [
         {
-          "nombre": "NIST SP 800-53 · CP-2 prioridades de restauración",
+          "nombre": "NIST SP 800-53 Rev.5 · CP-2",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 · CP-10 recuperación a un estado conocido",
+          "nombre": "NIST SP 800-53 Rev.5 · CP-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CP-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CP-9(1)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CP-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-9",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

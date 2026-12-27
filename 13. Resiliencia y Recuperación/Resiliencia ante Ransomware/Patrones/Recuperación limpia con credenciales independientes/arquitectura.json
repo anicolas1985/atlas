@@ -33,6 +33,18 @@
       ]
     },
     {
+      "id": "ALM",
+      "nombre": "Copias fuera del dominio comprometido",
+      "tipo": "datos",
+      "nodos": [
+        {
+          "id": "BK",
+          "nombre": "💾 Copias y manifiesto de integridad",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
       "id": "SER",
       "nombre": "Servicio restaurado",
       "tipo": "aplicacion",
@@ -41,6 +53,33 @@
           "id": "C",
           "nombre": "⚙️ Servicio restaurado<br/>reconexión aprobada",
           "forma": "datos"
+        },
+        {
+          "id": "V",
+          "nombre": "🔍 Pruebas funcionales y de seguridad",
+          "forma": "decision"
+        }
+      ]
+    },
+    {
+      "id": "GOB",
+      "nombre": "Aprobación de la reconexión",
+      "tipo": "gobierno",
+      "nodos": [
+        {
+          "id": "D",
+          "nombre": "🧑💼 Dueño del servicio<br/>aprueba la reconexión"
+        }
+      ]
+    },
+    {
+      "id": "PRD",
+      "nombre": "Producción",
+      "tipo": "borde",
+      "nodos": [
+        {
+          "id": "P",
+          "nombre": "🏭 Red de producción"
         }
       ]
     },
@@ -52,6 +91,11 @@
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        },
+        {
+          "id": "M",
+          "nombre": "📡 Monitoreo reforzado",
           "forma": "datos"
         }
       ]
@@ -86,6 +130,15 @@
             "Restauración verificada"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Autoriza la recuperación quien no es del equipo de crisis designado",
+          "mitigacion": "Solo el equipo de crisis designado inicia la recuperación",
+          "parametros": [
+            "Autoridad que inicia la recuperación"
+          ],
+          "caso": "V05"
         }
       ],
       "confidencial": true
@@ -100,7 +153,18 @@
       "campos": "cuentas nuevas",
       "clasificacion": "🔒 interno",
       "validacion": "No se reutiliza nada del entorno comprometido",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "La credencial de recuperación se emite desde el dominio comprometido, se reutiliza una anterior o vale en producción o no vence",
+          "mitigacion": "Credenciales nuevas, acotadas al entorno de recuperación y con vencimiento",
+          "parametros": [
+            "Credenciales nuevas, acotadas y de vida corta"
+          ],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -112,7 +176,50 @@
       "campos": "copia, fecha, análisis",
       "clasificacion": "🔒 interno",
       "validacion": "La copia debe preceder al compromiso",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se da por limpia una copia posterior al compromiso o sin fecha de compromiso conocida",
+          "mitigacion": "La copia debe ser anterior a la fecha estimada del compromiso; sin fecha no se restaura",
+          "parametros": [
+            "Copia anterior al compromiso"
+          ],
+          "caso": "V07"
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "de": "BK",
+      "a": "B",
+      "etiqueta": "leer copia y manifiesto",
+      "vista": "pre",
+      "interfaz": "Lectura de copias",
+      "campos": "backup_ref, fecha, huella, manifiesto",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "La copia solo se lee con la identidad de recuperación y se compara con el manifiesto guardado fuera del dominio comprometido.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "La copia se altera en el almacén y se restaura como íntegra",
+          "mitigacion": "Comparar la huella con un manifiesto guardado fuera del dominio comprometido",
+          "parametros": [
+            "Integridad de la copia contra un manifiesto independiente"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "El atacante alcanza las copias con las credenciales de producción",
+          "mitigacion": "Las copias solo se leen con la identidad de recuperación",
+          "parametros": [
+            "Copias fuera del alcance del entorno comprometido"
+          ],
+          "caso": "V12"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -145,6 +252,74 @@
         }
       ],
       "confidencial": true
+    },
+    {
+      "id": "F08",
+      "de": "C",
+      "a": "V",
+      "etiqueta": "pruebas funcionales y de seguridad",
+      "vista": "rec",
+      "interfaz": "Pruebas del servicio restaurado",
+      "campos": "service_id, functional_test, scan_ref",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "Las pruebas corren dentro del entorno aislado y su resultado lo registra el orquestador.",
+      "sin_stride": "Lectura del estado del servicio dentro del entorno aislado: no sale de él, no lleva secretos y no cambia estado. La amenaza de presentar resultados incompletos o alterados para obtener la aprobación está en F09 (V03). Riesgo residual: pruebas demasiado superficiales, que acota el criterio de restauración verificada (V03)."
+    },
+    {
+      "id": "F09",
+      "de": "V",
+      "a": "D",
+      "etiqueta": "resultados para la aprobación",
+      "vista": "rec",
+      "interfaz": "Solicitud de aprobación con resultados",
+      "campos": "service_id, functional_test, scan_ref, solicitante",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "La aprobación solo se pide con el resultado que registró el orquestador, no con uno declarado a mano.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se presentan resultados incompletos o alterados para obtener la aprobación",
+          "mitigacion": "La aprobación exige el resultado de las pruebas registrado por el orquestador",
+          "parametros": [
+            "Restauración verificada"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "de": "D",
+      "a": "B",
+      "etiqueta": "aprobación de la reconexión",
+      "vista": "rec",
+      "interfaz": "Respuesta de aprobación autenticada",
+      "campos": "approval_ref, approver_ref, service_id",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "El orquestador comprueba que el aprobador esté autenticado, sea el dueño y no sea quien opera la recuperación.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "La reconexión la aprueba quien no está autenticado, quien no es el dueño o quien opera la recuperación",
+          "mitigacion": "Aprobador autenticado, dueño del servicio y distinto de quien ejecuta",
+          "parametros": [
+            "Aprobación de la reconexión atada y de un solo uso"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Se reutiliza una aprobación ya usada o la de otro servicio",
+          "mitigacion": "La aprobación se ata al servicio y se consume con la reconexión",
+          "parametros": [
+            "Aprobación de la reconexión atada y de un solo uso"
+          ],
+          "caso": "V09"
+        }
+      ]
     },
     {
       "id": "F03",
@@ -201,6 +376,53 @@
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F11",
+      "de": "B",
+      "a": "P",
+      "etiqueta": "reconexión a producción",
+      "vista": "vig",
+      "interfaz": "Reconexión controlada",
+      "campos": "service_id, approval_ref, rotation_ref",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "Solo se reconecta con aprobación vigente, servicio verificado y credenciales y claves rotadas.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Se reconecta con credenciales o claves de producción que el atacante aún conoce",
+          "mitigacion": "Rotar las credenciales y las claves antes de reconectar",
+          "parametros": [
+            "Rotación de credenciales y claves antes de reconectar"
+          ],
+          "caso": "V11"
+        }
+      ]
+    },
+    {
+      "id": "F12",
+      "de": "C",
+      "a": "M",
+      "etiqueta": "señales tras la reconexión",
+      "vista": "vig",
+      "tipo": "telemetria",
+      "interfaz": "Eventos del monitoreo reforzado",
+      "campos": "service_id, señal, timestamp",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "Una señal de reaparición dentro del período reforzado vuelve a aislar el servicio.",
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "La reaparición del ataque no se detecta o no revierte la reconexión",
+          "mitigacion": "Monitoreo reforzado con reaislamiento ante una señal",
+          "parametros": [
+            "Monitoreo reforzado tras la reconexión"
+          ],
+          "caso": "V10"
+        }
+      ]
     }
   ],
   "vistas": [
@@ -212,12 +434,17 @@
     {
       "id": "pre",
       "titulo": "2. Se prepara con identidad independiente",
-      "texto": "Credenciales nuevas y una copia verificada como limpia."
+      "texto": "Credenciales nuevas, copias fuera del dominio comprometido y una copia verificada como limpia."
     },
     {
       "id": "rec",
       "titulo": "3. Se restaura y se reconecta con aprobación",
       "texto": "El servicio vuelve solo con reconexión aprobada y monitoreo reforzado."
+    },
+    {
+      "id": "vig",
+      "titulo": "4. Se reconecta y se vigila la reaparición",
+      "texto": "La reconexión exige credenciales y claves rotadas y el servicio se vigila con más intensidad; una señal lo vuelve a aislar."
     }
   ]
 }

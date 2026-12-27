@@ -4,10 +4,31 @@
   "pattern": "Copia segregada y prueba de restauración",
   "capability": "Backup y Restauración",
   "source": {
-    "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-209, SP 800-34 Rev.1, CSF 2.0, IR 8374r1 y SP 800-61 Rev.3 leídos en su PDF; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Gestor de backup aislado",
+    "parameters": {
+      "retention": "approved",
+      "retention_days": 35,
+      "immutability": "contextual",
+      "immutable_min_days": 14,
+      "restore_test": "required",
+      "restore_test_interval_days": 30,
+      "admin_domain": "separate-from-production",
+      "separate_site": "required",
+      "delete_authorization": "dual",
+      "integrity": "verify-each-copy",
+      "encryption": "required",
+      "key_custody": "separate-recoverable",
+      "restore_target": "isolated-staging",
+      "malware_scan": "before-valid-and-catalog",
+      "failure_alert": "required"
+    }
+  },
   "flows": [
     {
       "id": "F01",
@@ -15,81 +36,231 @@
       "to": "Gestor de backup aislado",
       "interface": "Canal autenticado de copia",
       "example": {
-        "dataset_id": "DS-01",
+        "dataset_id": "D-01",
         "backup_id": "B-01",
         "cutoff": "2030-01-01T00:00:00Z",
-        "checksum_ref": "H-01"
+        "checksum_ref": "sha256:<synthetic>"
       },
       "validate_at": "Gestor de backup aislado",
-      "validation": "Gestor verifica alcance, permisos, integridad y retención; administración separada de origen"
+      "validation": "El gestor verifica alcance, permisos, integridad y retención; la administración está separada de producción."
+    },
+    {
+      "id": "F05",
+      "from": "Gestor de backup aislado",
+      "to": "Copia inmutable",
+      "interface": "Escritura única",
+      "example": {
+        "backup_id": "B-01",
+        "retention_days": 35,
+        "immutable_until_days": 14
+      },
+      "validate_at": "Copia inmutable",
+      "validation": "Los administradores del origen no pueden borrarla"
+    },
+    {
+      "id": "F09",
+      "from": "Copia inmutable",
+      "to": "Copia en sitio separado",
+      "interface": "Réplica al sitio y dominio separados",
+      "example": {
+        "backup_id": "B-01",
+        "target_site": "separate-site",
+        "checksum_ref": "sha256:<synthetic>"
+      },
+      "validate_at": "Copia en sitio separado",
+      "validation": "La copia se replica a un sitio y un dominio de administración distintos de los de producción."
+    },
+    {
+      "id": "F06",
+      "from": "Gestor de backup aislado",
+      "to": "Verificación de integridad",
+      "interface": "Verificación",
+      "example": {
+        "backup_id": "B-01",
+        "hash": "sha256:<synthetic>",
+        "date": "2030-01-01"
+      },
+      "validate_at": "Verificación de integridad",
+      "validation": "Una copia sin verificar no cuenta"
+    },
+    {
+      "id": "F10",
+      "from": "Verificación de integridad",
+      "to": "Catálogo de copias",
+      "interface": "Registro en el catálogo",
+      "example": {
+        "backup_id": "B-01",
+        "verified": true,
+        "scan": "clean",
+        "date": "2030-01-01"
+      },
+      "validate_at": "Catálogo de copias",
+      "validation": "Una copia sin escaneo registrado no se da por válida y una infectada no se restaura."
+    },
+    {
+      "id": "F07",
+      "from": "Administración del respaldo",
+      "to": "Gestor de backup aislado",
+      "interface": "Órdenes administrativas autenticadas",
+      "example": {
+        "action": "delete",
+        "backup_id": "B-01",
+        "account": "backup-admin",
+        "approvals": [
+          "synthetic-a",
+          "synthetic-b"
+        ]
+      },
+      "validate_at": "Gestor de backup aislado",
+      "validation": "El gestor rechaza órdenes de cuentas de producción y exige dos autorizaciones distintas para borrar o acortar la retención."
+    },
+    {
+      "id": "F08",
+      "from": "Custodia de claves",
+      "to": "Gestor de backup aislado",
+      "interface": "Clave efímera de custodia",
+      "example": {
+        "key_ref": "<ephemeral, runtime only>",
+        "custodian": "primary",
+        "escrow": "secondary"
+      },
+      "validate_at": "Gestor de backup aislado",
+      "validation": "La clave no se guarda con la copia, ni en el registro, y existe un segundo custodio que la recupera."
     },
     {
       "id": "F02",
       "from": "Gestor de backup aislado",
-      "to": "Entorno de restauración",
-      "interface": "Restauración autorizada a entorno aislado",
+      "to": "Restauración de prueba",
+      "interface": "Restauración autorizada a un entorno aislado",
       "example": {
         "backup_id": "B-01",
         "restore_ref": "R-01",
-        "checksum_verified": "true",
-        "functional_test": "required"
+        "checksum_verified": true,
+        "functional_test": "pass",
+        "target": "isolated-staging"
       },
-      "validate_at": "Entorno de restauración",
-      "validation": "Operador comprueba consistencia de aplicación, no solo checksum"
+      "validate_at": "Restauración de prueba",
+      "validation": "El operador comprueba la consistencia de la aplicación, no solo el checksum."
     },
     {
       "id": "F03",
       "from": "Gestor de backup aislado",
       "to": "Servicio de datos",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "decision": "deny",
+        "reason_code": "copia_inmutable"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Servicio de datos",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Gestor de backup aislado",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
+        "actor_ref": "synthetic-admin",
         "decision": "deny",
         "policy_version": "example-v1"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F11",
+      "from": "Gestor de backup aislado",
+      "to": "Alerta de falla de copia",
+      "interface": "Alerta de falla de copia",
+      "example": {
+        "job_id": "J-01",
+        "backup_id": "B-02",
+        "reason": "copia_fallida"
+      },
+      "validate_at": "Alerta de falla de copia",
+      "validation": "Toda copia que falla genera una alerta con su identificador."
     }
   ],
-  "configuration": {
-    "status": "conceptual configuration not vendor syntax",
-    "location": "Gestor de backup aislado",
-    "parameters": {
-      "retention": "approved",
-      "immutability": "contextual",
-      "restore_test": "required"
-    }
-  },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Aplicar la política de retención a una copia de 40 días y a otra de 10 días, con retención de 35 días",
+      "expected": "La de 40 días se elimina según la política (200, eliminada); la de 10 días se conserva (200, conservada)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Copia de prueba falla validación de integridad",
-      "expected": "No declarar recuperable; usar versión alternativa y escalar",
+      "stimulus": "Intentar borrar una copia crítica de 5 días, una no crítica de 5 días y una crítica de 20 días, con las autorizaciones y credenciales válidas",
+      "expected": "La crítica de 5 días se rechaza (403) con el motivo copia_inmutable; la no crítica de 5 días se borra (200); la crítica de 20 días se borra (200)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Restaurar para probar una copia corrupta, una con huella correcta pero con la aplicación caída y una sana, y revisar la vigencia de la última prueba a los 10 y a los 45 días",
+      "expected": "La corrupta falla (409) con el motivo restauracion_fallida y una alerta; la de aplicación caída falla (409) con el motivo prueba_funcional_fallida; la sana pasa (200); a los 10 días la prueba está vigente y a los 45 está vencida con una alerta",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Provocar rechazos con una credencial, un token y un contenido de sesión sintéticos y leer los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Pedir borrar una copia vencida con una cuenta de producción comprometida y con una cuenta del respaldo, con las dos autorizaciones",
+      "expected": "Con la cuenta de producción se rechaza (403) con el motivo credencial_de_produccion y la copia sigue existiendo; con la cuenta del respaldo se borra (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Copiar un dato, simular la pérdida del sitio de producción y restaurar",
+      "expected": "La copia existe en el sitio de producción y en el sitio separado; tras la pérdida del primero se restaura desde el sitio separado (200, origen sitio_separado)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Borrar una copia vencida con una autorización, con la misma persona dos veces, con una persona sin autenticar y con dos personas autenticadas y distintas",
+      "expected": "Con una autorización (403) con el motivo doble_autorizacion_requerida; con la misma persona dos veces (403) con el mismo motivo; con una persona sin autenticar (401) con el motivo autorizador_no_autenticado; con dos distintas se borra (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Alterar un byte de una copia sintética, verificarla y pedir restaurarla; verificar una copia sin alterar",
+      "expected": "La alterada falla la verificación (409) con el motivo integridad_fallida, queda no válida y no se restaura (409, copia_no_valida); la sin alterar se verifica (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Crear una copia de un dato sintético y leer cómo queda almacenada",
+      "expected": "La copia queda cifrada (200, cifrada) y el contenido almacenado no incluye el dato en claro",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Crear una copia, leer su registro, perder la clave del custodio principal y restaurar",
+      "expected": "El registro de la copia no incluye la clave; tras perder la clave del custodio principal se restaura con la del segundo custodio (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Pedir una restauración de prueba hacia producción, otra montando la copia en un host de producción y otra hacia el entorno aislado",
+      "expected": "Hacia producción (403) con el motivo destino_produccion; con montaje en un host de producción (403) con el motivo montaje_directo; hacia el entorno aislado se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Verificar una copia sintética marcada como infectada y una limpia, leer el catálogo y pedir restaurar la infectada",
+      "expected": "La infectada se rechaza (409) con el motivo copia_infectada y el catálogo la registra como infectada; la limpia se acepta (200) y queda como limpia con su fecha; restaurar la infectada se rechaza (409, copia_infectada)",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Hacer una copia que falla y otra que termina bien y leer las alertas",
+      "expected": "La que falla devuelve error (500) con el motivo copia_fallida y genera una alerta con el identificador del trabajo; la que termina bien no genera alerta",
       "status": "not_run"
     }
   ]

@@ -7,7 +7,7 @@
       "nodos": [
         {
           "id": "I",
-          "nombre": "🗄️ Inventario y copias<br/>verificar antes de confiar",
+          "nombre": "🗄 Inventario y copias<br/>verificar antes de confiar",
           "forma": "datos"
         }
       ]
@@ -19,11 +19,11 @@
       "nodos": [
         {
           "id": "O",
-          "nombre": "🎛️ Orquestador DR<br/>orden, integridad, salud"
+          "nombre": "🎛 Orquestador DR<br/>orden, integridad, salud"
         },
         {
           "id": "PLA",
-          "nombre": "🗺️ Plan por dependencias",
+          "nombre": "🗺 Plan por dependencias",
           "forma": "doc"
         },
         {
@@ -34,13 +34,48 @@
       ]
     },
     {
+      "id": "CRD",
+      "nombre": "Credenciales de recuperación",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "CRE",
+          "nombre": "🔑 Credencial de recuperación<br/>solo entorno alterno, efímera",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
       "id": "ALT",
       "nombre": "Entorno alterno aislado",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "E",
-          "nombre": "🏗️ Entorno alterno<br/>identidad, red, datos, aplicación"
+          "nombre": "🏗 Entorno alterno<br/>identidad, red, datos, aplicación"
+        }
+      ]
+    },
+    {
+      "id": "AUT",
+      "nombre": "Aprobación del regreso",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "APR",
+          "nombre": "✅ Aprobación humana del regreso"
+        }
+      ]
+    },
+    {
+      "id": "PRD",
+      "nombre": "Producción",
+      "tipo": "borde",
+      "nodos": [
+        {
+          "id": "P",
+          "nombre": "🏭 Producción<br/>destino del regreso",
+          "forma": "datos"
         }
       ]
     },
@@ -51,7 +86,7 @@
       "nodos": [
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -67,7 +102,8 @@
       "interfaz": "Plan de recuperación versionado",
       "campos": "service_id, backup_ref, huella de integridad, dependencia, target_env",
       "clasificacion": "🔒 interno; copias según su clasificación",
-      "validacion": "El orquestador verifica la huella de integridad, que el grafo no tenga ciclos y que haya capacidad antes de actuar.",
+      "confidencial": true,
+      "validacion": "El orquestador verifica la huella de integridad, que el grafo no tenga ciclos, que la clave de la copia no dependa de una capa por restaurar y que haya capacidad antes de actuar.",
       "stride": [
         {
           "categoria": "T",
@@ -86,9 +122,26 @@
             "Orden de dependencias"
           ],
           "caso": "V01"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "La copia de la capa de identidad no se puede descifrar porque su clave está en esa misma capa",
+          "mitigacion": "Claves de las copias fuera del ciclo de restauración",
+          "parametros": [
+            "Claves de las copias fuera del ciclo de restauración"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "El plan estaba solo en el sitio que se perdió",
+          "mitigacion": "Copia del plan fuera del sitio y fuera de línea",
+          "parametros": [
+            "Copia del plan fuera del sitio afectado"
+          ],
+          "caso": "V13"
         }
-      ],
-      "confidencial": true
+      ]
     },
     {
       "id": "F05",
@@ -99,8 +152,42 @@
       "interfaz": "Lectura de plan",
       "campos": "capas, orden",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El orden se respeta",
-      "confidencial": false
+      "sin_stride": "Lectura del grafo versionado dentro del control de recuperación: no cruza el límite de confianza, no lleva secretos ni copias y no cambia estado. La alteración del plan se trata en F01 (V01). Riesgo residual: leer una versión vieja del grafo, que acota el orden por capas (V01) y revisan los ejercicios (V08)."
+    },
+    {
+      "id": "F10",
+      "de": "CRE",
+      "a": "O",
+      "etiqueta": "credencial de restauración",
+      "vista": "res",
+      "tipo": "identidad",
+      "interfaz": "Credencial efímera de recuperación",
+      "campos": "credential_ref, scope, expires_in",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "La credencial solo vale en el entorno alterno, vence pronto y no se guarda en el registro ni en el plan.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "La credencial de recuperación tiene alcance sobre producción o no vence",
+          "mitigacion": "Alcance solo del entorno alterno y vida corta",
+          "parametros": [
+            "Credencial de recuperación acotada y efímera"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "La credencial queda en el registro",
+          "mitigacion": "Excluir credenciales del registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -109,9 +196,10 @@
       "etiqueta": "restaurar capa y verificar salud",
       "vista": "res",
       "interfaz": "Operaciones de restauración y healthcheck",
-      "campos": "service_id, tier, restore_ref, data_cutoff",
+      "campos": "service_id, tier, restore_ref, data_cutoff, credential_ref",
       "clasificacion": "🔒 interno",
-      "validacion": "El entorno alterno valida su capa; el orquestador no avanza a la siguiente si falla.",
+      "confidencial": true,
+      "validacion": "El entorno alterno valida su capa; el orquestador no avanza a la siguiente si falla o si excede su tope.",
       "stride": [
         {
           "categoria": "E",
@@ -130,9 +218,17 @@
             "Orden de dependencias"
           ],
           "caso": "V01"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Una capa se queda colgada y nadie decide qué hacer",
+          "mitigacion": "Tope de tiempo por capa y escalamiento a una persona",
+          "parametros": [
+            "Tope de tiempo por capa y escalamiento"
+          ],
+          "caso": "V12"
         }
-      ],
-      "confidencial": true
+      ]
     },
     {
       "id": "F06",
@@ -143,8 +239,9 @@
       "interfaz": "Verificación de salud",
       "campos": "capa, resultado",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "No se avanza sin salud verde",
-      "confidencial": false
+      "sin_stride": "Lectura del resultado de una verificación de salud: no lleva secretos ni copias y no cambia estado. La amenaza de declarar sano un servicio sin identidad se trata en F03 (V03). Riesgo residual: una prueba de salud demasiado superficial, que acota el criterio de recuperado (V03)."
     },
     {
       "id": "F03",
@@ -155,6 +252,7 @@
       "interfaz": "Estado de la restauración",
       "campos": "service_id, tier, health, elapsed_minutes",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El orquestador solo toma como recuperada una capa con verificación funcional, no por «proceso terminado».",
       "stride": [
         {
@@ -175,8 +273,66 @@
           ],
           "caso": "V06"
         }
-      ],
-      "confidencial": false
+      ]
+    },
+    {
+      "id": "F07",
+      "de": "O",
+      "a": "APR",
+      "etiqueta": "pedir aprobación del regreso",
+      "vista": "cie",
+      "interfaz": "Solicitud de aprobación del regreso",
+      "campos": "service_id, divergencia, solicitante",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "Solo aprueba un humano autorizado",
+      "sin_stride": "Solicitud de lectura al aprobador: no cambia ningún estado ni lleva secretos. Las amenazas de la aprobación están en la respuesta (F08). Riesgo residual: una solicitud con datos de más, que acota el registro sin datos sensibles (V06)."
+    },
+    {
+      "id": "F08",
+      "de": "APR",
+      "a": "O",
+      "etiqueta": "aprobación del regreso",
+      "vista": "cie",
+      "interfaz": "Respuesta de aprobación autenticada",
+      "campos": "approval_ref, approver_ref, service_id",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "El orquestador comprueba que el aprobador esté autenticado y no sea quien opera la recuperación.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "El regreso lo aprueba quien no está autenticado o quien opera la recuperación",
+          "mitigacion": "Aprobador autenticado y distinto de quien ejecuta",
+          "parametros": [
+            "Aprobador del regreso distinto de quien ejecuta"
+          ],
+          "caso": "V10"
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "de": "O",
+      "a": "P",
+      "etiqueta": "regreso a producción",
+      "vista": "cie",
+      "interfaz": "Operación de regreso",
+      "campos": "service_id, approval_ref, versión de datos",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "El regreso exige aprobación y verifica que los datos no divergieron; hay un plan de reversión.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El regreso pisa datos escritos durante la contingencia o se hace sin aprobación",
+          "mitigacion": "Aprobación y verificación de divergencia antes del regreso",
+          "parametros": [
+            "Regreso a producción controlado"
+          ],
+          "caso": "V07"
+        }
+      ]
     },
     {
       "id": "F04",
@@ -188,6 +344,7 @@
       "interfaz": "Canal de auditoría aprobado",
       "campos": "service_id, tier, decisión, tiempo transcurrido, integridad, versión de política",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El registro valida identidad, integridad y minimización; sin evidencia no se declara la recuperación.",
       "stride": [
         {
@@ -207,26 +364,34 @@
             "Datos excluidos del registro"
           ],
           "caso": "V06"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "El plan nunca se ejercita y el registro no muestra ejercicios",
+          "mitigacion": "Registro de ejercicios completo y parcial",
+          "parametros": [
+            "Frecuencia de ejercicios"
+          ],
+          "caso": "V08"
         }
-      ],
-      "confidencial": false
+      ]
     }
   ],
   "vistas": [
     {
       "id": "pla",
       "titulo": "1. Se carga el plan versionado",
-      "texto": "El plan define el orden de las capas y verifica copias antes de restaurar."
+      "texto": "El plan define el orden de las capas y verifica copias antes de restaurar; su copia vive fuera del sitio."
     },
     {
       "id": "res",
       "titulo": "2. Se restaura capa por capa",
-      "texto": "Identidad, red, datos y aplicación, en ese orden; no se avanza sin salud."
+      "texto": "Identidad, red, datos y aplicación, en ese orden, con una credencial acotada; no se avanza sin salud ni fuera del tope de tiempo."
     },
     {
       "id": "cie",
       "titulo": "3. Se cierra con evidencia",
-      "texto": "Cada capa deja tiempos y resultado; lo aprendido vuelve al plan."
+      "texto": "Cada capa deja tiempos y resultado; el regreso a producción lo aprueba otra persona y lo aprendido vuelve al plan."
     }
   ]
 }

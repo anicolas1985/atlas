@@ -4,7 +4,8 @@
       "descripcion": "El orden de dependencias es explícito",
       "ruta": "dependency_order.mode",
       "operador": "eq",
-      "valor": "explicit"
+      "valor": "explicit",
+      "fuente": "NIST SP 800-53 CP-2"
     },
     {
       "descripcion": "El grafo está versionado",
@@ -26,7 +27,8 @@
         "network",
         "data",
         "application"
-      ]
+      ],
+      "fuente": "NIST SP 800-184 §2.2"
     },
     {
       "descripcion": "Se verifica la integridad antes de restaurar",
@@ -40,15 +42,37 @@
       "operador": "es_verdadero"
     },
     {
+      "descripcion": "Las claves de las copias están fuera del ciclo de restauración",
+      "ruta": "backup.keys_location",
+      "operador": "eq",
+      "valor": "outside-restore-cycle",
+      "fuente": "NIST SP 800-34 Rev.1 §5.1.2"
+    },
+    {
       "descripcion": "El entorno alterno está aislado",
-      "ruta": "environment.isolated",
-      "operador": "es_verdadero"
+      "ruta": "recovery_env.isolated",
+      "operador": "es_verdadero",
+      "fuente": "NIST SP 800-209 IS-SS-R7"
     },
     {
       "descripcion": "Sin credenciales de producción en el entorno alterno",
-      "ruta": "environment.production_credentials_allowed",
+      "ruta": "recovery_env.production_credentials_allowed",
       "operador": "eq",
       "valor": false
+    },
+    {
+      "descripcion": "La credencial de recuperación vale solo en el entorno alterno",
+      "ruta": "credentials.scope",
+      "operador": "eq",
+      "valor": "alternate-env-only",
+      "fuente": "NIST SP 800-53 AC-6"
+    },
+    {
+      "descripcion": "La credencial de recuperación vence en 60 minutos o menos",
+      "ruta": "credentials.ttl_minutes",
+      "operador": "le",
+      "valor": 60,
+      "fuente": "NIST SP 800-53 IA-5"
     },
     {
       "descripcion": "Recuperado exige verificación de salud",
@@ -70,7 +94,27 @@
       "descripcion": "Los objetivos vienen del análisis de impacto",
       "ruta": "objectives.source",
       "operador": "eq",
-      "valor": "BIA-approved"
+      "valor": "BIA-approved",
+      "fuente": "NIST SP 800-34 Rev.1 §3.2.1"
+    },
+    {
+      "descripcion": "El tope por capa no excede el RTO",
+      "ruta": "escalation.layer_limit_minutes",
+      "operador": "le",
+      "valor": 120
+    },
+    {
+      "descripcion": "Al exceder el tope se escala a una persona",
+      "ruta": "escalation.on_exceed",
+      "operador": "eq",
+      "valor": "escalate",
+      "fuente": "NIST SP 800-34 Rev.1 §4.3.1"
+    },
+    {
+      "descripcion": "El regreso a producción es controlado",
+      "ruta": "failback.mode",
+      "operador": "eq",
+      "valor": "controlled"
     },
     {
       "descripcion": "El regreso a producción requiere aprobación",
@@ -78,9 +122,22 @@
       "operador": "es_verdadero"
     },
     {
+      "descripcion": "El aprobador del regreso es distinto y autenticado",
+      "ruta": "failback.approver",
+      "operador": "eq",
+      "valor": "distinct-authenticated",
+      "fuente": "NIST SP 800-53 AC-5"
+    },
+    {
       "descripcion": "El regreso verifica divergencia de datos",
       "ruta": "failback.divergence_check",
       "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "El plan tiene una copia fuera del sitio",
+      "ruta": "plan.offsite_copy",
+      "operador": "es_verdadero",
+      "fuente": "NIST SP 800-209 RA-SS-R10"
     },
     {
       "descripcion": "Al menos un ejercicio completo al año",
@@ -103,7 +160,8 @@
         "credentials",
         "backup_contents",
         "personal_data_contents"
-      ]
+      ],
+      "fuente": "NIST SP 800-53 AU-3"
     },
     {
       "descripcion": "El registro no guarda credenciales",

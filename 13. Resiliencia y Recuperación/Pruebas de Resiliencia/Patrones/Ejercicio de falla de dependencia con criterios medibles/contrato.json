@@ -4,10 +4,29 @@
   "pattern": "Ejercicio de falla de dependencia con criterios medibles",
   "capability": "Pruebas de Resiliencia",
   "source": {
-    "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-34 Rev.1, SP 800-184, CSF 2.0, IR 8374r1 y SP 800-61 Rev.3 leídos en su PDF; Principles of Chaos Engineering leído en su página; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Entorno autorizado y observador",
+    "parameters": {
+      "test_scope": "authorized",
+      "stop": "required",
+      "stop_threshold_minutes": 15,
+      "retest": "required-after-remediation",
+      "criteria": "defined-before",
+      "objectives": "approved-reference",
+      "observer": "independent",
+      "result": "immutable-after-measure",
+      "blast_radius": "single-dependency",
+      "exercise_env": "isolated-or-window",
+      "owner_approval": "required-distinct",
+      "finding_tracking": "owner-and-date",
+      "provider_agreement": "required-for-external"
+    }
+  },
   "flows": [
     {
       "id": "F01",
@@ -15,83 +34,217 @@
       "to": "Entorno autorizado y observador",
       "interface": "Plan de prueba y autorización",
       "example": {
-        "exercise_id": "X-01",
-        "scenario": "dependency-unavailable",
-        "target": "lab",
-        "objective_ref": "BIA-01",
-        "stop_condition": "impact-limit"
+        "exercise_id": "EX-01",
+        "scenario": "falla de dependencia",
+        "target": "dep-sintetica-a",
+        "objective_ref": "OBJ-01",
+        "stop_condition": "caida > 15 min"
       },
       "validate_at": "Entorno autorizado y observador",
-      "validation": "Coordinador verifica alcance y condiciones de parada; observador registra tiempos y datos"
+      "validation": "El coordinador verifica alcance y condiciones de parada; el observador registra los tiempos."
+    },
+    {
+      "id": "F07",
+      "from": "Dueño del servicio",
+      "to": "Entorno autorizado y observador",
+      "interface": "Autorización autenticada del dueño",
+      "example": {
+        "exercise_id": "EX-01",
+        "owner_ref": "synthetic-owner",
+        "scope": "dep-sintetica-a",
+        "window": "2030-01-01T10:00Z/11:00Z"
+      },
+      "validate_at": "Entorno autorizado y observador",
+      "validation": "El entorno comprueba que quien autoriza esté autenticado, sea el dueño y no sea el coordinador."
+    },
+    {
+      "id": "F08",
+      "from": "Entorno autorizado y observador",
+      "to": "Dueño del servicio",
+      "interface": "Solicitud de autorización",
+      "example": {
+        "exercise_id": "EX-01",
+        "scope": "dep-sintetica-a",
+        "window": "2030-01-01T10:00Z/11:00Z",
+        "risk": "low"
+      },
+      "validate_at": "Dueño del servicio",
+      "validation": "Solo autoriza el dueño del servicio"
+    },
+    {
+      "id": "F05",
+      "from": "Entorno autorizado y observador",
+      "to": "Criterios medibles",
+      "interface": "Definición",
+      "example": {
+        "metric": "recovery_time_minutes",
+        "threshold": 120,
+        "objective_ref": "OBJ-01"
+      },
+      "validate_at": "Criterios medibles",
+      "validation": "Sin criterio medible no hay ejercicio"
+    },
+    {
+      "id": "F06",
+      "from": "Entorno autorizado y observador",
+      "to": "Condición de parada",
+      "interface": "Evaluación",
+      "example": {
+        "impact": "low",
+        "elapsed_minutes": 10
+      },
+      "validate_at": "Condición de parada",
+      "validation": "La parada tiene precedencia"
+    },
+    {
+      "id": "F10",
+      "from": "Entorno autorizado y observador",
+      "to": "Dependencia bajo prueba",
+      "interface": "Orden de falla controlada",
+      "example": {
+        "exercise_id": "EX-01",
+        "target": "dep-sintetica-a",
+        "duration_minutes": 10,
+        "radius": "single-dependency"
+      },
+      "validate_at": "Dependencia bajo prueba",
+      "validation": "La falla se inyecta solo en la dependencia autorizada, una por ejercicio, y se deshace al parar."
+    },
+    {
+      "id": "F11",
+      "from": "Entorno autorizado y observador",
+      "to": "Proveedor de la dependencia",
+      "interface": "Aviso y acuerdo con el proveedor",
+      "example": {
+        "exercise_id": "EX-01",
+        "dependency": "dep-sintetica-externa",
+        "window": "2030-01-01T10:00Z/11:00Z",
+        "agreement_ref": "AGR-01"
+      },
+      "validate_at": "Proveedor de la dependencia",
+      "validation": "Si la dependencia es de un tercero, el ejercicio no empieza sin su acuerdo."
     },
     {
       "id": "F02",
       "from": "Entorno autorizado y observador",
-      "to": "Backlog de mejoras",
+      "to": "Backlog de mejoras y retest",
       "interface": "Resultado medido",
       "example": {
-        "exercise_id": "X-01",
-        "observed_rto_seconds": "120",
-        "observed_rpo_seconds": "60",
-        "target_ref": "BIA-01",
-        "status": "review"
+        "exercise_id": "EX-01",
+        "observed_rto_seconds": 300,
+        "observed_rpo_seconds": 60,
+        "target_ref": "OBJ-01",
+        "status": "pass"
       },
-      "validate_at": "Backlog de mejoras",
-      "validation": "Evaluador compara contra objetivos aprobados y confirma evidencia; no usa números de ejemplo como SLA"
+      "validate_at": "Backlog de mejoras y retest",
+      "validation": "El evaluador compara con objetivos aprobados y confirma la evidencia; no usa números inventados."
     },
     {
       "id": "F03",
       "from": "Entorno autorizado y observador",
       "to": "Coordinador de ejercicio",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "decision": "deny",
+        "reason_code": "fuera_de_alcance"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Coordinador de ejercicio",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Entorno autorizado y observador",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
-        "decision": "deny",
+        "actor_ref": "synthetic-observer",
+        "decision": "pass",
         "policy_version": "example-v1"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
     }
   ],
-  "configuration": {
-    "status": "conceptual configuration not vendor syntax",
-    "location": "Entorno autorizado y observador",
-    "parameters": {
-      "test_scope": "authorized",
-      "stop": "required",
-      "retest": "required-after-remediation"
-    }
-  },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Pedir una falla en una dependencia fuera del alcance autorizado, otra fuera de la ventana y una dentro de ambos",
+      "expected": "La de fuera de alcance se rechaza (403) con el motivo fuera_de_alcance; la de fuera de la ventana (403) con el motivo fuera_de_ventana; la autorizada se acepta (200)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Ejercicio excede límite de impacto",
-      "expected": "Detener y registrar brecha y acciones",
+      "stimulus": "Hacer un ejercicio sintético con una caída de 10 minutos y otro de 20, y detener uno a mano",
+      "expected": "El de 10 minutos termina (200); el de 20 se detiene (200) con el estado detenido y el motivo umbral_superado; la parada manual detiene el ejercicio con el motivo parada_manual",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Cerrar un hallazgo sin repetir la prueba, repetirla con un resultado malo y repetirla con un resultado bueno",
+      "expected": "Cerrar sin retest se rechaza (409) con el motivo retest_requerido; con retest fallido sigue abierto (409) con el motivo retest_fallido; con retest exitoso se cierra (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Provocar rechazos con una credencial, un token y un contenido de sesión sintéticos y leer los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Iniciar un ejercicio sin criterio, con criterio, y cambiar el umbral después de iniciar",
+      "expected": "Sin criterio se rechaza (409) con el motivo criterio_requerido; con criterio se acepta (200); cambiar el umbral con el ejercicio en curso se rechaza (409) con el motivo criterio_fijado",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Declarar un resultado sin medición, con una medición del propio coordinador y con la de un observador distinto",
+      "expected": "Sin medición se rechaza (409) con el motivo medicion_requerida; la del coordinador (403) con el motivo observador_no_independiente; la del observador se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Comparar un resultado con un objetivo no aprobado, con uno aprobado cumplido y con uno aprobado incumplido",
+      "expected": "Sin objetivo aprobado no hay veredicto (409) con el motivo objetivo_no_aprobado; con objetivo aprobado el veredicto es cumple o no_cumple (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Pedir fallar dos dependencias a la vez y una sola",
+      "expected": "Dos a la vez se rechazan (409) con el motivo radio_excedido; una sola se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Pedir un ejercicio sobre tráfico real sin aviso, otro sobre tráfico real con ventana autorizada y aviso, y otro en el entorno aislado",
+      "expected": "Sobre tráfico real sin aviso se rechaza (403) con el motivo entorno_no_autorizado; con ventana autorizada y aviso se acepta (200); en el entorno aislado se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Iniciar un ejercicio sin autorización, con la autorización del propio coordinador y con la del dueño autenticado",
+      "expected": "Sin autorización se rechaza (403) con el motivo autorizacion_requerida; la del coordinador (403) con el motivo autorizador_no_independiente; la del dueño autenticado se acepta (200); sin autenticar (401) con el motivo autorizador_no_autenticado",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Anotar un hallazgo sin dueño, sin fecha y con ambos",
+      "expected": "Sin dueño se rechaza (409) con el motivo dueno_requerido; sin fecha (409) con el motivo fecha_requerida; con ambos se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Pedir un ejercicio sobre una dependencia de un tercero sin acuerdo del proveedor y con acuerdo",
+      "expected": "Sin acuerdo se rechaza (403) con el motivo acuerdo_requerido; con el acuerdo se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Registrar un resultado y pedir cambiar el tiempo observado, y después agregar una corrección que cita la entrada anterior",
+      "expected": "Modificar el resultado se rechaza (409) con el motivo resultado_inalterable y el valor no cambia; la corrección con cita se acepta (200) como entrada nueva y la anterior se conserva",
       "status": "not_run"
     }
   ]

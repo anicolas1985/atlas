@@ -12,6 +12,26 @@
         {
           "nombre": "Objetivos aprobados por el análisis de impacto",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Autoridad de activación designada",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Criterio de activación derivado del BIA",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "BIA vigente y revisado",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Procedimiento íntegro y versionado",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Declarante autorizado de la interrupción",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -31,6 +51,18 @@
         {
           "nombre": "Registro del modo degradado",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Operación mínima y control alternativo",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Tope del modo degradado y escalamiento",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Cierre con conciliación y aprobación del dueño",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
@@ -58,21 +90,26 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CP-2: Contingency Plan",
+          "clausula": "CP-2: el plan de contingencia identifica las funciones esenciales, da objetivos de recuperación, prioridades de restauración y métricas, y cubre cómo mantener las funciones esenciales pese a una interrupción, un compromiso o una falla (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "RA-9: Criticality Analysis",
+          "clausula": "RA-9: el análisis de criticidad identifica componentes y funciones críticos y sus dependencias, y mide la criticidad por el efecto de su falla en las misiones (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-34 Rev.1",
+          "clausula": "§3.2.1: el análisis de impacto identifica los procesos y su criticidad y, con sus dueños, fija el tiempo de inactividad tolerable (MTD); el RTO debe normalmente ser menor que el MTD (el texto dice must normally) (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "RTO y RPO aprobados por el dueño del proceso con base en un análisis de impacto",
-      "riesgo_laxo": "Objetivos sin fundamento que no se pueden cumplir.",
-      "riesgo_estricto": "Objetivos muy ajustados exigen inversión alta."
+      "recomendado": "RTO y MTD aprobados por el dueño del proceso con base en el análisis de impacto; un análisis sin aprobar, o una dependencia que no figura en él, no activa el modo degradado",
+      "riesgo_laxo": "Objetivos sin fundamento que no se pueden cumplir, o una dependencia crítica fuera del análisis que nadie cubre.",
+      "riesgo_estricto": "Objetivos muy ajustados exigen inversión alta. Las fuentes piden que los objetivos salgan del análisis; los valores concretos de cada proceso son de cada organización."
     },
     {
       "nombre": "Procedimiento alternativo ejercitado",
@@ -81,16 +118,26 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CP-4: Contingency Plan Testing",
+          "clausula": "CP-4: probar el plan de contingencia para determinar su eficacia y la preparación para ejecutarlo, revisar los resultados e iniciar acciones correctivas; la guía menciona listas de verificación, recorridos, simulaciones y ejercicios completos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-34 Rev.1",
+          "clausula": "§3.5.1: las pruebas validan la operabilidad del plan; conviene que el plan de prueba tenga objetivos y criterios de éxito (el texto dice should); §3.5: los eventos de prueba, capacitación y ejercicio deberían hacerse periódicamente y tras cambios de la organización o del sistema (should) (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+        },
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "ID.IM-02: las mejoras se identifican a partir de pruebas y ejercicios de seguridad (contrastada con el texto del documento (CSWP 29, 26 de febrero de 2024), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "el procedimiento alternativo se prueba en ejercicios periódicos",
-      "riesgo_laxo": "Un plan que nunca se usó falla al necesitarlo.",
-      "riesgo_estricto": "Los ejercicios consumen tiempo y capacidad."
+      "recomendado": "el procedimiento alternativo se ejercita de forma periódica y después de cada cambio, con criterios de éxito; el laboratorio fija 12 meses como edad máxima del último ejercicio",
+      "riesgo_laxo": "Un plan que nunca se usó, o que cambió desde su último ejercicio, falla al necesitarlo.",
+      "riesgo_estricto": "Los ejercicios consumen tiempo y capacidad. Ninguna fuente fija una frecuencia numérica: los 12 meses son del laboratorio."
     },
     {
       "nombre": "Registro del modo degradado",
@@ -99,21 +146,26 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CP-2: Contingency Plan",
+          "clausula": "CP-2: el plan se actualiza con los problemas encontrados y se incorporan las lecciones de las actividades de contingencia reales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CP-10: System Recovery and Reconstitution",
+          "clausula": "CP-10: la reconstitución incluye desactivar las capacidades provisionales usadas durante la recuperación y evaluar las capacidades plenamente restauradas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-34 Rev.1",
+          "clausula": "§4.4: todos los eventos de recuperación y reconstitución deberían documentarse, con las acciones tomadas y los problemas encontrados, y un informe posterior con lecciones aprendidas actualiza el plan (el texto dice should) (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "durante el modo degradado se registra el inicio, el impacto y lo realizado, para conciliar",
+      "recomendado": "durante el modo degradado se registra el inicio, el impacto y cada transacción, con número consecutivo, para conciliar",
       "riesgo_laxo": "Imposible conciliar después de la crisis.",
-      "riesgo_estricto": "Registrar en plena crisis añade carga; se simplifica el formato."
+      "riesgo_estricto": "Registrar en plena crisis añade carga; se simplifica el formato. Ninguna fuente enumera los campos de una transacción: son del patrón."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -122,16 +174,215 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: el registro de auditoría establece qué ocurrió, cuándo, dónde, su origen, su resultado y la identidad asociada; la guía advierte que el registro puede revelar datos personales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro del acceso, la modificación y el borrado no autorizados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible; la respuesta al origen no explica por qué falló",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
-      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia. Ninguna fuente enumera las exclusiones: son del patrón."
+    },
+    {
+      "nombre": "Autoridad de activación designada",
+      "valor": "una persona designada, con sucesor",
+      "componente": "Coordinador de continuidad",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-34 Rev.1",
+          "clausula": "§4.2.1: el plan se activa si se cumple un criterio de activación y la autoridad designada lo activa; en una nota, el texto dice que solo una persona debería tener esa autoridad y que un sucesor debería identificarse con claridad (should) (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-184",
+          "clausula": "§2.3.3: la organización debería definir y documentar quién tiene autoridad para invocar el plan de recuperación (el texto dice should) (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/184/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "la activación la autoriza la autoridad designada o su sucesor, y la autorización se ata al proceso",
+      "riesgo_laxo": "Cualquiera activa el modo degradado, o nadie se atreve a hacerlo.",
+      "riesgo_estricto": "Una sola persona designada es un cuello de botella si no está; por eso el sucesor es parte del valor."
+    },
+    {
+      "nombre": "Criterio de activación derivado del BIA",
+      "valor": "duración esperada mayor que el RTO",
+      "componente": "Coordinador de continuidad",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-34 Rev.1",
+          "clausula": "§4.2.1: los criterios de activación son propios de cada organización, deberían estar en la política de planeación y pueden basarse en la extensión del daño, la criticidad del sistema y una duración esperada de la interrupción mayor que el RTO (el texto dice should) (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+        },
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "RS.MA-05: se aplican los criterios para iniciar la recuperación tras un incidente (contrastada con el texto del documento (CSWP 29, 26 de febrero de 2024), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "el modo degradado se activa cuando la duración esperada de la interrupción supera el RTO aprobado en el BIA",
+      "riesgo_laxo": "Se activa el modo degradado por cualquier falla breve y se pierde eficiencia, o se tarda en activarlo.",
+      "riesgo_estricto": "Un criterio demasiado estricto retrasa la activación. El texto da la duración mayor que el RTO como un criterio posible; que sea el del patrón es una elección."
+    },
+    {
+      "nombre": "Operación mínima y control alternativo",
+      "valor": "solo la operación mínima, con control alternativo",
+      "componente": "Equipo de operación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-2: la guía incluye entre las acciones del plan la degradación ordenada, el modo manual y la operación en modos reservados para cuando el sistema está bajo ataque, y el plan cubre la restauración plena sin deterioro de los controles (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-12: el modo seguro restringe las operaciones a funciones seleccionadas cuando se detectan ciertas condiciones (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-13: cuando el medio principal de una función de seguridad no está disponible o está comprometido, se emplean mecanismos alternativos, que pueden ser menos eficaces pero evitan frenar la operación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "en modo degradado solo se hacen las funciones de la operación mínima del BIA, y cada control que no esté disponible se reemplaza por uno alternativo declarado",
+      "riesgo_laxo": "Se opera con funciones fuera de lo previsto y sin controles, y el modo degradado se vuelve un atajo.",
+      "riesgo_estricto": "Una operación mínima demasiado corta frena al negocio. Ninguna fuente dice que la lista de funciones salga del BIA ni que cada control omitido exija un reemplazo: es del patrón."
+    },
+    {
+      "nombre": "Tope del modo degradado y escalamiento",
+      "valor": "escalar al superar el MTD",
+      "componente": "Equipo de operación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-34 Rev.1",
+          "clausula": "§3.2.1: el MTD es el tiempo total que el dueño está dispuesto a aceptar; si no es posible cumplir el RTO y el MTD es inflexible, debería iniciarse un plan de acción y de hitos (el texto dice should) (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-34 Rev.1",
+          "clausula": "§4.3.3: los procedimientos de escalamiento deberían definir los eventos, umbrales u otros disparadores que exigen una acción adicional, como notificar a más personal, informar a la dirección o pedir recursos (el texto dice should) (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "si el modo degradado supera el MTD aprobado, se escala a una persona que decide; no continúa por inercia",
+      "riesgo_laxo": "El modo degradado se prolonga sin que nadie decida si es tolerable.",
+      "riesgo_estricto": "Escalar en cada demora genera ruido. El texto pide definir umbrales de escalamiento; que el umbral sea el MTD del BIA es del patrón."
+    },
+    {
+      "nombre": "BIA vigente y revisado",
+      "valor": "revisado cada 12 meses y tras cambios",
+      "componente": "Coordinador de continuidad",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-34 Rev.1",
+          "clausula": "§3.2: el análisis de impacto debería hacerse en la fase de inicio y puede repetirse cuando el diseño del sistema evoluciona y sus componentes cambian (el texto dice should) (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-2: el plan se revisa con una frecuencia definida y se actualiza ante cambios en la organización, el sistema o el entorno y ante problemas encontrados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-9: el análisis de criticidad se hace cuando se desarrolla, modifica o actualiza una arquitectura o un diseño (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "el BIA se revisa en un plazo definido y tras cambios del proceso o del sistema; uno vencido no se usa para decidir",
+      "riesgo_laxo": "Se decide con tolerancias que ya no describen el proceso.",
+      "riesgo_estricto": "Revisar a menudo consume tiempo del dueño. Las fuentes piden revisar tras cambios; el plazo de 12 meses es del laboratorio."
+    },
+    {
+      "nombre": "Procedimiento íntegro y versionado",
+      "valor": "versión aprobada y su huella",
+      "componente": "Coordinador de continuidad",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-2: el plan se aprueba, se distribuye a quienes corresponde y se protege de la divulgación y la modificación no autorizadas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "el procedimiento alternativo que se selecciona es la versión aprobada y su huella coincide con la aprobada",
+      "riesgo_laxo": "Se ejecuta un procedimiento alterado o distinto del ensayado.",
+      "riesgo_estricto": "Cada cambio exige aprobar y volver a ejercitar. Ninguna fuente pide una huella: comprobar la versión aprobada con una huella es del patrón."
+    },
+    {
+      "nombre": "Declarante autorizado de la interrupción",
+      "valor": "solo el dueño del proceso, autenticado",
+      "componente": "Coordinador de continuidad",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2: identificar y autenticar de forma única a los usuarios de la organización (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-34 Rev.1",
+          "clausula": "§3.2.1: el coordinador, con los dueños del proceso, determina el tiempo de inactividad aceptable de cada proceso (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "declara la interrupción el dueño registrado del proceso, autenticado; una declaración sin proceso, dependencia o declarante se rechaza",
+      "riesgo_laxo": "Una declaración falsa o hecha por quien no conoce el impacto activa el modo degradado sin motivo.",
+      "riesgo_estricto": "Si el dueño no está disponible, la declaración se retrasa. Ninguna fuente dice quién puede declarar la interrupción: es del patrón."
+    },
+    {
+      "nombre": "Cierre con conciliación y aprobación del dueño",
+      "valor": "conciliado, con aprobación del dueño",
+      "componente": "Equipo de operación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-34 Rev.1",
+          "clausula": "§4.4: la validación de la recuperación normalmente incluye pruebas de datos y de funcionalidad (el texto dice typically); la declaración de que la reconstitución terminó puede hacerse en un registro de reconstitución u otra documentación (el texto dice may); la desactivación del plan incluye notificaciones y limpieza (contrastada con el texto del documento, leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-10: la reconstitución incluye desactivar las capacidades provisionales y evaluar las capacidades plenamente restauradas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: dividir las funciones entre personas o roles distintos reduce el riesgo de abuso de privilegios sin colusión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "se concilia lo anotado contra el sistema principal, y el dueño del proceso, distinto de quien operó, aprueba el cierre con una aprobación de ese proceso y de un solo uso",
+      "riesgo_laxo": "Se vuelve a lo normal con transacciones perdidas o duplicadas, y sin que nadie lo apruebe.",
+      "riesgo_estricto": "Una aprobación por cierre añade un paso al final de una crisis. Ninguna fuente pide la aprobación del dueño ni que sea de un solo uso: es del patrón."
     }
   ]
 }

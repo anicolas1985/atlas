@@ -8,11 +8,32 @@
       "fuente": "CP-2"
     },
     {
+      "descripcion": "Las dependencias salen del análisis de impacto",
+      "ruta": "continuity.dependencies",
+      "operador": "eq",
+      "valor": "identified-in-BIA",
+      "fuente": "RA-9"
+    },
+    {
       "descripcion": "Procedimiento alternativo ejercitado",
       "ruta": "continuity.fallback",
       "operador": "eq",
       "valor": "exercised",
       "fuente": "CP-4"
+    },
+    {
+      "descripcion": "El último ejercicio no pasa de 12 meses",
+      "ruta": "continuity.exercise_max_age_months",
+      "operador": "le",
+      "valor": 12,
+      "fuente": "CP-4"
+    },
+    {
+      "descripcion": "El análisis de impacto se revisa en 12 meses o menos",
+      "ruta": "continuity.bia_review_months",
+      "operador": "le",
+      "valor": 12,
+      "fuente": "CP-2"
     },
     {
       "descripcion": "Registro del modo degradado",
@@ -22,19 +43,90 @@
       "fuente": "CP-2"
     },
     {
+      "descripcion": "Declara la interrupción el dueño del proceso",
+      "ruta": "activation.declarant",
+      "operador": "eq",
+      "valor": "process-owner",
+      "fuente": "IA-2"
+    },
+    {
+      "descripcion": "La autoridad de activación es una persona designada con sucesor",
+      "ruta": "activation.authority",
+      "operador": "eq",
+      "valor": "designated-with-successor",
+      "fuente": "CP-2"
+    },
+    {
+      "descripcion": "La activación se deriva de la duración esperada frente al RTO",
+      "ruta": "activation.criterion",
+      "operador": "eq",
+      "valor": "expected-outage-exceeds-rto",
+      "fuente": "CP-2"
+    },
+    {
+      "descripcion": "El modo degradado se limita a la operación mínima",
+      "ruta": "degraded_mode.scope",
+      "operador": "eq",
+      "valor": "minimum-operations",
+      "fuente": "CP-12"
+    },
+    {
+      "descripcion": "Cada control faltante tiene un control alternativo",
+      "ruta": "degraded_mode.alternative_controls",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "CP-13"
+    },
+    {
+      "descripcion": "Al superar el tope se escala",
+      "ruta": "degraded_mode.on_exceed",
+      "operador": "eq",
+      "valor": "escalate",
+      "fuente": "CP-2"
+    },
+    {
+      "descripcion": "El procedimiento activo es la versión aprobada",
+      "ruta": "procedure.integrity",
+      "operador": "eq",
+      "valor": "approved-version",
+      "fuente": "CP-2"
+    },
+    {
+      "descripcion": "El cierre exige conciliación",
+      "ruta": "close.reconciliation",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "CP-10"
+    },
+    {
+      "descripcion": "El cierre lo aprueba el dueño, distinto de quien operó",
+      "ruta": "close.approval",
+      "operador": "eq",
+      "valor": "process-owner-distinct",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "La aprobación del cierre es de un solo uso",
+      "ruta": "close.approval_single_use",
+      "operador": "es_verdadero",
+      "fuente": "AC-5"
+    },
+    {
       "descripcion": "El registro excluye credenciales y tokens",
       "ruta": "audit.exclude",
       "operador": "contiene_todos",
       "valor": [
         "credentials",
         "tokens"
-      ]
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro no guarda credenciales",
       "ruta": "audit.fields",
       "operador": "no_contiene",
-      "valor": "credentials"
+      "valor": "credentials",
+      "fuente": "AU-9"
     }
   ]
 }

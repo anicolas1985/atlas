@@ -5,7 +5,7 @@
       "ruta": "ransomware.recovery_identity",
       "operador": "eq",
       "valor": "independent",
-      "fuente": "CP-9"
+      "fuente": "IA-5"
     },
     {
       "descripcion": "Red aislada hasta aprobar",
@@ -22,19 +22,111 @@
       "fuente": "CP-10"
     },
     {
+      "descripcion": "Inicia la recuperación el equipo de crisis designado",
+      "ruta": "recovery_authority.authority",
+      "operador": "eq",
+      "valor": "designated-crisis-team",
+      "fuente": "IR-4"
+    },
+    {
+      "descripcion": "Las credenciales se emiten de cero",
+      "ruta": "credentials.fresh",
+      "operador": "eq",
+      "valor": "issued-from-scratch",
+      "fuente": "IA-5"
+    },
+    {
+      "descripcion": "Las credenciales valen solo en el entorno de recuperación",
+      "ruta": "credentials.scope",
+      "operador": "eq",
+      "valor": "recovery-env-only",
+      "fuente": "AC-2"
+    },
+    {
+      "descripcion": "Las credenciales vencen en 12 horas o menos",
+      "ruta": "credentials.ttl_hours",
+      "operador": "le",
+      "valor": 12,
+      "fuente": "AC-2"
+    },
+    {
+      "descripcion": "Las copias solo se leen con la identidad de recuperación",
+      "ruta": "backups.access",
+      "operador": "eq",
+      "valor": "recovery-identity-only",
+      "fuente": "CP-9"
+    },
+    {
+      "descripcion": "La integridad se compara con un manifiesto independiente",
+      "ruta": "backups.integrity",
+      "operador": "eq",
+      "valor": "independent-manifest",
+      "fuente": "CP-9"
+    },
+    {
+      "descripcion": "La copia es anterior al compromiso",
+      "ruta": "backups.predates_compromise",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "CP-9"
+    },
+    {
+      "descripcion": "La reconexión la aprueba el dueño, distinto de quien opera",
+      "ruta": "reconnect.approval",
+      "operador": "eq",
+      "valor": "owner-distinct",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "La aprobación de la reconexión es de un solo uso",
+      "ruta": "reconnect.approval_single_use",
+      "operador": "es_verdadero",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Se rotan credenciales y claves antes de reconectar",
+      "ruta": "reconnect.rotate_credentials",
+      "operador": "eq",
+      "valor": "before-reconnect",
+      "fuente": "IA-5"
+    },
+    {
+      "descripcion": "Monitoreo reforzado tras la reconexión",
+      "ruta": "monitoring.after_reconnect",
+      "operador": "eq",
+      "valor": "reinforced",
+      "fuente": "SI-4"
+    },
+    {
+      "descripcion": "El monitoreo reforzado dura 14 días o más",
+      "ruta": "monitoring.days",
+      "operador": "ge",
+      "valor": 14,
+      "fuente": "SI-4"
+    },
+    {
+      "descripcion": "Una señal de reaparición vuelve a aislar",
+      "ruta": "monitoring.on_reappearance",
+      "operador": "eq",
+      "valor": "reisolate",
+      "fuente": "SI-4"
+    },
+    {
       "descripcion": "El registro excluye credenciales y tokens",
       "ruta": "audit.exclude",
       "operador": "contiene_todos",
       "valor": [
         "credentials",
         "tokens"
-      ]
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro no guarda credenciales",
       "ruta": "audit.fields",
       "operador": "no_contiene",
-      "valor": "credentials"
+      "valor": "credentials",
+      "fuente": "AU-9"
     }
   ]
 }

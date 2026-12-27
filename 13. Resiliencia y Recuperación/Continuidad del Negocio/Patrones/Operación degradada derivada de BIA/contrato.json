@@ -4,56 +4,132 @@
   "pattern": "Operación degradada derivada de BIA",
   "capability": "Continuidad del Negocio",
   "source": {
-    "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-34 Rev.1, SP 800-184 y CSF 2.0 leídos en su PDF; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Coordinador de continuidad",
+    "parameters": {
+      "rto": "approved-by-BIA",
+      "dependencies": "identified-in-BIA",
+      "fallback": "exercised",
+      "exercise_max_age_months": 12,
+      "bia_review_months": 12,
+      "log": "required",
+      "declarant": "process-owner",
+      "authority": "designated-with-successor",
+      "criterion": "expected-outage-exceeds-rto",
+      "scope": "minimum-operations",
+      "alternative_controls": "required",
+      "on_exceed": "escalate",
+      "integrity": "approved-version",
+      "reconciliation": "required",
+      "approval": "process-owner-distinct",
+      "approval_single_use": true
+    }
+  },
   "flows": [
     {
       "id": "F01",
       "from": "Dueño de proceso",
       "to": "Coordinador de continuidad",
-      "interface": "BIA y declaración de interrupción",
+      "interface": "Análisis de impacto y declaración",
       "example": {
         "process_id": "P-01",
-        "dependency": "app-a",
-        "impact": "critical",
-        "outage_ref": "I-01"
+        "dependency": "sistema-cobro",
+        "expected_outage_hours": 6,
+        "declarant_ref": "synthetic-owner"
       },
       "validate_at": "Coordinador de continuidad",
-      "validation": "Coordinador verifica tolerancia, dependencia y procedimiento alternativo autorizado"
+      "validation": "El coordinador verifica la tolerancia, la dependencia y el procedimiento alternativo autorizado."
+    },
+    {
+      "id": "F05",
+      "from": "Coordinador de continuidad",
+      "to": "BIA: tolerancia y dependencias",
+      "interface": "Consulta de BIA",
+      "example": {
+        "process_id": "P-01",
+        "rto_hours": 4,
+        "mtd_hours": 24,
+        "bia_reviewed": "2030-01-01"
+      },
+      "validate_at": "BIA: tolerancia y dependencias",
+      "validation": "La decisión usa el BIA vigente"
+    },
+    {
+      "id": "F06",
+      "from": "Coordinador de continuidad",
+      "to": "Procedimiento degradado",
+      "interface": "Selección",
+      "example": {
+        "plan_ref": "PL-01",
+        "version": 3,
+        "digest": "sha256:<synthetic>"
+      },
+      "validate_at": "Procedimiento degradado",
+      "validation": "Se ensaya antes de necesitarlo"
+    },
+    {
+      "id": "F07",
+      "from": "Coordinador de continuidad",
+      "to": "Autoridad de activación",
+      "interface": "Solicitud de activación",
+      "example": {
+        "process_id": "P-01",
+        "criterion": "expected-outage-exceeds-rto",
+        "expected_outage_hours": 6
+      },
+      "validate_at": "Autoridad de activación",
+      "validation": "Solo se pide la activación si el criterio del BIA se cumple"
+    },
+    {
+      "id": "F08",
+      "from": "Autoridad de activación",
+      "to": "Coordinador de continuidad",
+      "interface": "Autorización de la autoridad designada",
+      "example": {
+        "process_id": "P-01",
+        "authority_ref": "synthetic-authority",
+        "activation_ref": "AC-01"
+      },
+      "validate_at": "Coordinador de continuidad",
+      "validation": "El coordinador comprueba que la autoridad sea la designada o su sucesor y que la autorización sea de ese proceso."
     },
     {
       "id": "F02",
       "from": "Coordinador de continuidad",
-      "to": "Equipo de operación",
-      "interface": "Activación de modo degradado",
+      "to": "Equipo en modo degradado",
+      "interface": "Activación del modo degradado",
       "example": {
         "process_id": "P-01",
-        "plan_ref": "BCP-01",
+        "plan_ref": "PL-01",
         "mode": "degraded",
         "start_at": "2030-01-01T00:00:00Z"
       },
-      "validate_at": "Equipo de operación",
-      "validation": "Equipo valida operación mínima y límites; registra tiempo e impacto"
+      "validate_at": "Equipo en modo degradado",
+      "validation": "El equipo valida la operación mínima y sus límites; registra el tiempo y el impacto."
     },
     {
       "id": "F03",
       "from": "Coordinador de continuidad",
       "to": "Dueño de proceso",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
         "decision": "allow-or-deny",
         "reason_code": "policy-result"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Dueño de proceso",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Coordinador de continuidad",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
@@ -61,35 +137,124 @@
         "decision": "deny",
         "policy_version": "example-v1"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F09",
+      "from": "Equipo en modo degradado",
+      "to": "Registro manual de transacciones",
+      "interface": "Registro manual de transacciones",
+      "example": {
+        "process_id": "P-01",
+        "transaction_ref": "T-01",
+        "timestamp": "2030-01-01T00:05:00Z",
+        "operator_ref": "synthetic-operator"
+      },
+      "validate_at": "Registro manual de transacciones",
+      "validation": "Cada transacción se anota con número consecutivo, hora y operador; no se anotan credenciales ni tokens."
+    },
+    {
+      "id": "F10",
+      "from": "Registro manual de transacciones",
+      "to": "Conciliación y cierre",
+      "interface": "Conciliación",
+      "example": {
+        "process_id": "P-01",
+        "transactions": [
+          "T-01",
+          "T-02"
+        ],
+        "differences": 0
+      },
+      "validate_at": "Conciliación y cierre",
+      "validation": "Se compara lo anotado con el sistema principal; las diferencias se resuelven antes de cerrar."
+    },
+    {
+      "id": "F11",
+      "from": "Conciliación y cierre",
+      "to": "Sistema principal restaurado",
+      "interface": "Cierre del modo degradado",
+      "example": {
+        "process_id": "P-01",
+        "approval_ref": "AP-01",
+        "reconciliation_ref": "RC-01"
+      },
+      "validate_at": "Sistema principal restaurado",
+      "validation": "El cierre exige la aprobación del dueño, distinta de quien operó, de ese proceso y de un solo uso."
     }
   ],
-  "configuration": {
-    "status": "conceptual configuration not vendor syntax",
-    "location": "Coordinador de continuidad",
-    "parameters": {
-      "rto": "approved-by-BIA",
-      "rpo": "approved-by-BIA",
-      "fallback": "exercised"
-    }
-  },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Simular la caída de una dependencia crítica y declarar la interrupción con un análisis aprobado, con uno sin aprobar y con una dependencia que no figura en el análisis",
+      "expected": "Con el análisis aprobado y la dependencia identificada se acepta la declaración (200); con el análisis sin aprobar se rechaza (409) con el motivo bia_sin_aprobar; con una dependencia que no figura se rechaza (409) con el motivo dependencia_no_identificada",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Dependencia crítica no disponible durante ejercicio",
-      "expected": "Activar operación mínima y medir contra objetivos",
+      "stimulus": "Activar el modo degradado con un procedimiento cuya versión nunca se ejercitó, con uno ejercitado hace poco y con uno cuyo último ejercicio es más viejo que el máximo",
+      "expected": "Un procedimiento sin ejercicio de su versión vigente o con el último ejercicio fuera de plazo no se activa (409) con el motivo procedimiento_no_ejercitado; uno ejercitado dentro de plazo se activa (200)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Operar en modo degradado, anotar tres transacciones y conciliar contra el sistema principal con una transacción más que nunca se anotó",
+      "expected": "El registro conserva las tres transacciones con número consecutivo; la conciliación detecta la que falta (diferencias 1) y, con las tres, no hay diferencias",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Enviar pedidos con una credencial y un token sintéticos y revisar los eventos y las respuestas de rechazo",
+      "expected": "Los eventos solo traen los campos de config.yaml, con identificadores, decisión y motivo, sin credenciales ni tokens; la respuesta de un rechazo solo trae decision y reason_code",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Pedir la autorización de una declaración con una persona sin designar, con la autoridad designada, con su sucesor y sin indicar quién autoriza",
+      "expected": "La persona sin designar se rechaza (403) con el motivo autoridad_no_designada; la autoridad y su sucesor se aceptan (200); omitir quién autoriza se rechaza (400) con el motivo campo_requerido",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Declarar una interrupción con una duración esperada menor que el RTO y otra mayor, y pedir la autorización de cada una",
+      "expected": "Con la duración esperada igual o menor que el RTO la autorización se rechaza (409) con el motivo criterio_no_cumplido; con una mayor se acepta (200); omitir la duración se rechaza (400)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Activar el modo degradado y pedir una función fuera de la operación mínima, una función de la operación mínima sin control alternativo y la misma con control alternativo",
+      "expected": "La función fuera de la operación mínima se rechaza (403) con el motivo funcion_fuera_de_la_operacion_minima; sin control alternativo se rechaza (409) con el motivo control_alterno_requerido; con control alternativo se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Mantener el modo degradado dentro del MTD y más allá",
+      "expected": "Dentro del MTD el modo continúa (200); al superarlo se escala (202) con el motivo tope_excedido",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Declarar una interrupción con el análisis revisado dentro del plazo y con otro cuya última revisión es más vieja que el plazo",
+      "expected": "Con la revisión dentro del plazo se acepta (200); con el análisis vencido se rechaza (409) con el motivo bia_vencido",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Alterar el procedimiento sin aprobación y pedir la activación, y volver a la versión aprobada",
+      "expected": "Con la huella distinta de la aprobada se rechaza (409) con el motivo procedimiento_no_aprobado; con la versión aprobada se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Declarar una interrupción como alguien que no es el dueño del proceso, sin autenticarse, sin indicar quién declara y como el dueño",
+      "expected": "Quien no es el dueño se rechaza (403) con el motivo declarante_no_autorizado; sin autenticar se rechaza (401) con el motivo declarante_no_autenticado; omitir el declarante se rechaza (400); el dueño se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Cerrar el modo degradado con diferencias sin resolver, con una aprobación de otro proceso, con la de quien operó o de alguien que no es el dueño, con la del dueño sin diferencias, y reutilizar esa aprobación",
+      "expected": "Con diferencias sin resolver se rechaza (409) con el motivo diferencias_sin_resolver; la aprobación de otro proceso se rechaza (403) con el motivo aprobacion_requerida; la de quien operó (403) con el motivo aprobador_no_independiente y la de quien no es el dueño (403) con el motivo aprobador_no_autorizado; omitir el proceso se rechaza (400); con la del dueño y sin diferencias se cierra (200); la aprobación ya usada se rechaza (403) con el motivo aprobacion_ya_usada",
       "status": "not_run"
     }
   ]

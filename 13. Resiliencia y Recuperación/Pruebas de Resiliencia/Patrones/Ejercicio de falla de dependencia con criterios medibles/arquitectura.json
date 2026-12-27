@@ -12,13 +12,24 @@
       ]
     },
     {
+      "id": "AUT",
+      "nombre": "Autorización del dueño",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "OWN",
+          "nombre": "✅ Dueño del servicio<br/>autoriza alcance y ventana"
+        }
+      ]
+    },
+    {
       "id": "ENT",
       "nombre": "Entorno y observador",
       "tipo": "identidad",
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Entorno autorizado y observador"
+          "nombre": "🛡 Entorno autorizado y observador"
         },
         {
           "id": "CRI",
@@ -29,6 +40,28 @@
           "id": "PAR",
           "nombre": "🛑 Condición de parada",
           "forma": "decision"
+        }
+      ]
+    },
+    {
+      "id": "DEP",
+      "nombre": "Dependencia bajo prueba",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "D",
+          "nombre": "🔌 Dependencia bajo prueba<br/>falla inyectada, sintética"
+        }
+      ]
+    },
+    {
+      "id": "TER",
+      "nombre": "Proveedor externo",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "PRV",
+          "nombre": "🏢 Proveedor de la dependencia<br/>acuerdo previo"
         }
       ]
     },
@@ -50,7 +83,7 @@
       "nodos": [
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -66,6 +99,7 @@
       "interfaz": "Plan de prueba y autorización",
       "campos": "exercise_id, scenario, target, objective_ref, stop_condition",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El coordinador verifica alcance y condiciones de parada; el observador registra los tiempos.",
       "stride": [
         {
@@ -85,9 +119,53 @@
             "Condición de parada obligatoria"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "El ejercicio corre sobre tráfico real sin ventana ni aviso",
+          "mitigacion": "Entorno aislado o ventana autorizada",
+          "parametros": [
+            "Entorno del ejercicio acotado"
+          ],
+          "caso": "V09"
         }
-      ],
-      "confidencial": false
+      ]
+    },
+    {
+      "id": "F07",
+      "de": "OWN",
+      "a": "B",
+      "etiqueta": "autorización del ejercicio",
+      "vista": "dis",
+      "interfaz": "Autorización autenticada del dueño",
+      "campos": "exercise_id, owner_ref, alcance, ventana",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "El entorno comprueba que quien autoriza esté autenticado, sea el dueño y no sea el coordinador.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Autoriza el ejercicio quien no es el dueño, no está autenticado o es el propio coordinador",
+          "mitigacion": "Autorización autenticada de una persona distinta del coordinador",
+          "parametros": [
+            "Autorización del dueño del servicio"
+          ],
+          "caso": "V10"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "de": "B",
+      "a": "OWN",
+      "etiqueta": "pedir autorización",
+      "vista": "dis",
+      "interfaz": "Solicitud de autorización",
+      "campos": "exercise_id, alcance, ventana, riesgo",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "Solo autoriza el dueño del servicio",
+      "sin_stride": "Solicitud de lectura al dueño: no cambia ningún estado ni lleva secretos. Las amenazas de la autorización están en la respuesta, F07. Riesgo residual: una solicitud con un riesgo subestimado, que acota el criterio fijado antes (V05)."
     },
     {
       "id": "F05",
@@ -98,8 +176,28 @@
       "interfaz": "Definición",
       "campos": "métrica, umbral",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "Sin criterio medible no hay ejercicio",
-      "confidencial": false
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El criterio o el umbral se cambia después de ver el resultado",
+          "mitigacion": "Criterio fijado antes de inyectar la falla",
+          "parametros": [
+            "Criterios medibles fijados antes del ejercicio"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El umbral es un valor de ejemplo y no un objetivo aprobado",
+          "mitigacion": "Referencia a los objetivos aprobados",
+          "parametros": [
+            "Objetivos aprobados como referencia"
+          ],
+          "caso": "V07"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -110,8 +208,64 @@
       "interfaz": "Evaluación",
       "campos": "impacto, tiempo",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "La parada tiene precedencia",
-      "confidencial": false
+      "sin_stride": "Evaluación interna del observador sobre el impacto y el tiempo: no cruza el límite de confianza, no lleva secretos y no cambia estado por sí misma. Que el ejercicio no se detenga está en F01 (V02). Riesgo residual: un tiempo mal medido, que acota la medición independiente (V06)."
+    },
+    {
+      "id": "F10",
+      "de": "B",
+      "a": "D",
+      "etiqueta": "inyectar la falla",
+      "vista": "eje",
+      "interfaz": "Orden de falla controlada",
+      "campos": "exercise_id, target, duración, radio",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "La falla se inyecta solo en la dependencia autorizada, una por ejercicio, y se deshace al parar.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "La falla se inyecta en una dependencia fuera del alcance o fuera de la ventana",
+          "mitigacion": "Alcance autorizado y ventana",
+          "parametros": [
+            "Alcance de prueba autorizado"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Varias dependencias fallan a la vez y el daño se amplía",
+          "mitigacion": "Una dependencia por ejercicio",
+          "parametros": [
+            "Radio de impacto acotado"
+          ],
+          "caso": "V08"
+        }
+      ]
+    },
+    {
+      "id": "F11",
+      "de": "B",
+      "a": "PRV",
+      "etiqueta": "aviso al proveedor",
+      "vista": "eje",
+      "interfaz": "Aviso y acuerdo con el proveedor",
+      "campos": "exercise_id, dependencia, ventana, acuerdo",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "Si la dependencia es de un tercero, el ejercicio no empieza sin su acuerdo.",
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "El ejercicio provoca una falla en un servicio de un tercero que no lo aceptó",
+          "mitigacion": "Acuerdo previo del proveedor o simulación sin tocar su servicio",
+          "parametros": [
+            "Acuerdo del proveedor en dependencias externas"
+          ],
+          "caso": "V12"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -122,16 +276,17 @@
       "interfaz": "Resultado medido",
       "campos": "exercise_id, observed_rto_seconds, observed_rpo_seconds, target_ref, status",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El evaluador compara con objetivos aprobados y confirma la evidencia; no usa números inventados.",
       "stride": [
         {
-          "categoria": "R",
+          "categoria": "T",
           "amenaza": "Un resultado sin medición real",
-          "mitigacion": "Medición por observador",
+          "mitigacion": "Medición por un observador independiente",
           "parametros": [
-            "Alcance de prueba autorizado"
+            "Medición por un observador independiente"
           ],
-          "caso": "V01"
+          "caso": "V06"
         },
         {
           "categoria": "D",
@@ -141,19 +296,28 @@
             "Retest tras la corrección"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Un hallazgo queda anotado sin dueño ni fecha",
+          "mitigacion": "Dueño y fecha por hallazgo",
+          "parametros": [
+            "Hallazgo con dueño y fecha"
+          ],
+          "caso": "V11"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "dis",
+      "vista": "mej",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
       "stride": [
         {
@@ -165,19 +329,19 @@
           ],
           "caso": "V04"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "eje",
+      "vista": "mej",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
@@ -197,26 +361,34 @@
             "Datos excluidos del registro"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un resultado registrado se modifica para que el ejercicio pase",
+          "mitigacion": "Resultado inalterable; la corrección es una entrada nueva que cita la anterior",
+          "parametros": [
+            "Resultado inalterable tras la medición"
+          ],
+          "caso": "V13"
         }
-      ],
-      "confidencial": false
+      ]
     }
   ],
   "vistas": [
     {
       "id": "dis",
       "titulo": "1. Se diseña con criterios medibles",
-      "texto": "El ejercicio define la dependencia, el criterio de éxito y la condición de parada."
+      "texto": "El ejercicio define la dependencia, el criterio de éxito, la condición de parada y la autorización del dueño."
     },
     {
       "id": "eje",
       "titulo": "2. Se ejecuta en entorno autorizado",
-      "texto": "Un observador mide tiempos y resultados; ante la condición de parada se detiene."
+      "texto": "Un observador mide tiempos y resultados; una sola dependencia falla y, ante la condición de parada, se detiene."
     },
     {
       "id": "mej",
       "titulo": "3. Se registran mejoras y retest",
-      "texto": "Los hallazgos van a un backlog con dueño y fecha de nueva prueba."
+      "texto": "Los hallazgos van a un backlog con dueño y fecha de nueva prueba, y el resultado queda registrado sin cambios."
     }
   ]
 }

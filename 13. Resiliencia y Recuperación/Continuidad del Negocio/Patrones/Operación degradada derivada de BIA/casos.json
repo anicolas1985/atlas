@@ -6,65 +6,205 @@
     {
       "id": "V01",
       "titulo": "Dependencia no disponible",
-      "preparacion": "Simular la caída de una dependencia crítica",
-      "criterio": "Se activa el modo degradado",
+      "preparacion": "Simular la caída de una dependencia crítica y declarar la interrupción con un análisis aprobado, con uno sin aprobar y con una dependencia que no figura en el análisis",
+      "criterio": "Con el análisis aprobado y la dependencia identificada se acepta la declaración (200); con el análisis sin aprobar se rechaza (409) con el motivo bia_sin_aprobar; con una dependencia que no figura se rechaza (409) con el motivo dependencia_no_identificada",
       "evidencia": "Registro del ejercicio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Objetivos aprobados por el análisis de impacto"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Simular en el ejercicio la caída de una dependencia crítica.",
-        "Esperado: se activa el modo degradado dentro de la tolerancia."
+        "Simular en el ejercicio de laboratorio la caída de una dependencia crítica y declarar la interrupción.",
+        "Esperado: con el análisis aprobado se activa el modo degradado dentro de la tolerancia; con una dependencia fuera del análisis se rechaza.",
+        "Parte simulada: el análisis como datos sintéticos; queda manual: que el análisis real refleje el proceso real."
       ]
     },
     {
       "id": "V02",
       "titulo": "Ejercicio",
-      "preparacion": "Ejecutar el procedimiento alternativo en laboratorio",
-      "criterio": "Se completa dentro de los límites",
+      "preparacion": "Activar el modo degradado con un procedimiento cuya versión nunca se ejercitó, con uno ejercitado hace poco y con uno cuyo último ejercicio es más viejo que el máximo",
+      "criterio": "Un procedimiento sin ejercicio de su versión vigente o con el último ejercicio fuera de plazo no se activa (409) con el motivo procedimiento_no_ejercitado; uno ejercitado dentro de plazo se activa (200)",
       "evidencia": "Registro del ejercicio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Procedimiento alternativo ejercitado"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Ejecutar el procedimiento alternativo en el ejercicio de laboratorio.",
-        "Esperado: se completa y se miden tiempo e impacto."
+        "Ejecutar el procedimiento alternativo en el ejercicio de laboratorio y registrar fecha, versión y resultado.",
+        "Esperado: se completa dentro de los límites y se miden tiempo e impacto; el registro del ejercicio coincide con la versión vigente.",
+        "Parte simulada: la edad y la versión del último ejercicio; queda manual: que el ejercicio real se haya hecho y haya salido bien."
       ]
     },
     {
       "id": "V03",
       "titulo": "Conciliación",
-      "preparacion": "Revisar el registro de un ejercicio",
-      "criterio": "Permite conciliar",
+      "preparacion": "Operar en modo degradado, anotar tres transacciones y conciliar contra el sistema principal con una transacción más que nunca se anotó, con una anotada que el sistema principal no tiene y con una anotada dos veces",
+      "criterio": "El registro conserva las tres transacciones con número consecutivo; la conciliación detecta la que falta (diferencias 1), la sobrante (diferencias 1), la duplicada (diferencias 1) y, con las tres sin repetir, no hay diferencias",
       "evidencia": "Registro del ejercicio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Registro del modo degradado"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Revisar el registro del ejercicio de laboratorio.",
-        "Esperado: permite conciliar lo realizado."
+        "Revisar el registro del ejercicio de laboratorio y compararlo con el sistema principal.",
+        "Esperado: permite conciliar lo realizado y señala lo que falta.",
+        "Parte simulada: el registro y la comparación; queda manual: el formato real de la anotación y su legibilidad bajo presión."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Enviar pedidos con una credencial y un token sintéticos y revisar los eventos y las respuestas de rechazo",
+      "criterio": "Los eventos solo traen los campos de config.yaml, con identificadores, decisión y motivo, sin credenciales ni tokens; la respuesta de un rechazo solo trae decision y reason_code",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: el contenido del evento; queda manual: el registro real y su protección."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Autoridad de activación",
+      "preparacion": "Pedir la autorización de una declaración con una persona sin designar, con la autoridad designada, con su sucesor sin indicar quién autoriza y para otro proceso; y activar con la autorización de otro proceso y reutilizando una ya usada",
+      "criterio": "La persona sin designar se rechaza (403) con el motivo autoridad_no_designada; la autoridad y su sucesor se aceptan (200); omitir quién autoriza se rechaza (400) con el motivo campo_requerido; la autorización pedida para otro proceso se rechaza (403) con el motivo autorizacion_no_aplica; activar con la autorización de otro proceso se rechaza (403) con el mismo motivo; la autorización ya usada se rechaza (409) con el motivo activacion_ya_usada",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Autoridad de activación designada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir en el laboratorio la activación a alguien que no es la autoridad designada.",
+        "Esperado: se rechaza; la autoridad designada y su sucesor sí pueden.",
+        "Parte simulada: la lista de autoridades; queda manual: que la designación real esté vigente y sea conocida."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Criterio de activación",
+      "preparacion": "Declarar una interrupción con una duración esperada menor que el RTO y otra mayor, y pedir la autorización de cada una",
+      "criterio": "Con la duración esperada igual o menor que el RTO la autorización se rechaza (409) con el motivo criterio_no_cumplido; con una mayor se acepta (200); omitir la duración se rechaza (400)",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Criterio de activación derivado del BIA"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Declarar en el laboratorio una interrupción breve y otra larga.",
+        "Esperado: solo la que supera el RTO activa el modo degradado.",
+        "Parte simulada: la duración como un número; queda manual: la estimación real de la duración."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Operación mínima y control alternativo",
+      "preparacion": "Activar el modo degradado y pedir una función fuera de la operación mínima, una función de la operación mínima sin control alternativo y la misma con control alternativo",
+      "criterio": "La función fuera de la operación mínima se rechaza (403) con el motivo funcion_fuera_de_la_operacion_minima; sin control alternativo se rechaza (409) con el motivo control_alterno_requerido; con control alternativo se acepta (200)",
+      "evidencia": "Registro del ejercicio",
+      "modo": "parcial",
+      "parametros": [
+        "Operación mínima y control alternativo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir en el ejercicio una función que el BIA no incluye en la operación mínima.",
+        "Esperado: se rechaza; las funciones mínimas se hacen con su control alternativo.",
+        "Parte simulada: la lista de funciones y el control como un texto; queda manual: que el control alternativo real compense el que falta."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Tope del modo degradado",
+      "preparacion": "Mantener el modo degradado dentro del MTD, en el tope exacto y más allá",
+      "criterio": "Dentro del MTD, incluido el tope exacto, el modo continúa (200); al superarlo se escala (202) con el motivo tope_excedido",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Tope del modo degradado y escalamiento"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Simular en el ejercicio un modo degradado que pasa del MTD.",
+        "Esperado: se escala a una persona que decide.",
+        "Parte simulada: las horas como un número; queda manual: quién recibe el escalamiento y qué decide."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "BIA vigente",
+      "preparacion": "Declarar una interrupción con el análisis revisado dentro del plazo y con otro cuya última revisión es más vieja que el plazo",
+      "criterio": "Con la revisión dentro del plazo se acepta (200); con el análisis vencido se rechaza (409) con el motivo bia_vencido",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "BIA vigente y revisado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar la fecha de la última revisión del análisis de impacto de laboratorio.",
+        "Esperado: está dentro del plazo y refleja los cambios del proceso.",
+        "Parte simulada: la antigüedad como un número de meses; queda manual: que el análisis real incorpore los cambios."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Procedimiento íntegro",
+      "preparacion": "Alterar el procedimiento sin aprobación y pedir la activación, y volver a la versión aprobada",
+      "criterio": "Con la huella distinta de la aprobada se rechaza (409) con el motivo procedimiento_no_aprobado; con la versión aprobada se acepta (200)",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Procedimiento íntegro y versionado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Comparar el procedimiento de laboratorio con la versión aprobada.",
+        "Esperado: coinciden; un cambio sin aprobar se detecta.",
+        "Parte simulada: la huella; queda manual: el control de cambios real del procedimiento."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Declarante autorizado",
+      "preparacion": "Declarar una interrupción como alguien que no es el dueño del proceso, sin autenticarse, sin indicar quién declara y como el dueño",
+      "criterio": "Quien no es el dueño se rechaza (403) con el motivo declarante_no_autorizado; sin autenticar se rechaza (401) con el motivo declarante_no_autenticado; omitir el declarante se rechaza (400); el dueño se acepta (200)",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Declarante autorizado de la interrupción"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Declarar en el laboratorio una interrupción sin ser el dueño del proceso.",
+        "Esperado: se rechaza; el dueño sí puede.",
+        "Parte simulada: la identidad como un texto; queda manual: la autenticación real y el reemplazo del dueño."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Cierre con conciliación y aprobación",
+      "preparacion": "Cerrar el modo degradado con diferencias sin resolver, con una aprobación de otro proceso, con la de quien operó o de alguien que no es el dueño, con la del dueño sin autenticar, con la del dueño autenticado y sin diferencias, reutilizar esa aprobación y pedir una función después del cierre",
+      "criterio": "Con diferencias sin resolver se rechaza (409) con el motivo diferencias_sin_resolver; la aprobación de otro proceso se rechaza (403) con el motivo aprobacion_requerida; la de quien operó (403) con el motivo aprobador_no_independiente y la de quien no es el dueño (403) con el motivo aprobador_no_autorizado; omitir el proceso se rechaza (400); la aprobación del cierre sin autenticar se rechaza (401) con el motivo aprobador_no_autenticado; con la del dueño autenticado y sin diferencias se cierra (200); la aprobación ya usada se rechaza (403) con el motivo aprobacion_ya_usada; tras el cierre el modo no está activo y una función se rechaza (409) con el motivo modo_no_activo",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Cierre con conciliación y aprobación del dueño"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar en el laboratorio cerrar el modo degradado con diferencias y sin aprobación.",
+        "Esperado: se rechaza; con la conciliación limpia y la aprobación del dueño se cierra.",
+        "Parte simulada: la conciliación y la aprobación como datos; queda manual: la resolución real de diferencias y el vencimiento de la aprobación, que no se modela."
       ]
     }
   ]

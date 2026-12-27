@@ -1,50 +1,86 @@
 {
   "historia": {
     "problema": "El equipo asegura que el servicio sobrevive a la caída de la base de datos secundaria. Nunca lo probaron. Cuando ocurre, tarda cuarenta minutos en recuperar y un cliente pierde datos de media hora: el objetivo era cinco minutos.",
-    "idea": "El coordinador define un escenario, un alcance autorizado y condiciones de parada. Un observador mide los tiempos reales de recuperación y de pérdida de datos. El evaluador los compara con los objetivos aprobados y confirma la evidencia; las mejoras entran al backlog y se repite la prueba tras corregir."
+    "idea": "El dueño del servicio autoriza un ejercicio con un escenario, un alcance y condiciones de parada. Los criterios y el umbral, tomados de los objetivos aprobados, se fijan antes de inyectar la falla en una sola dependencia. Un observador distinto del coordinador mide los tiempos reales de recuperación y de pérdida de datos y el resultado no se cambia después. Las mejoras entran al backlog con dueño y fecha y se repite la prueba tras corregir."
   },
   "etapas": [
     {
       "nombre": "1 · Autorizar",
-      "pregunta": "¿Qué se prueba?",
-      "si_falla": "pruebas con daño real.",
+      "pregunta": "¿Quién autoriza el ejercicio y qué alcance tiene?",
+      "si_falla": "el ejercicio no tiene dueño ni alcance.",
       "controles": [
         {
           "nombre": "Alcance de prueba autorizado",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Autorización del dueño del servicio",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Acuerdo del proveedor en dependencias externas",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
     {
       "nombre": "2 · Acotar",
-      "pregunta": "¿Cuándo se detiene?",
-      "si_falla": "impacto excesivo.",
+      "pregunta": "¿Cuánto daño puede causar y cuándo se detiene?",
+      "si_falla": "el ejercicio causa un incidente real.",
       "controles": [
         {
           "nombre": "Condición de parada obligatoria",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Radio de impacto acotado",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Entorno del ejercicio acotado",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
     {
       "nombre": "3 · Medir",
-      "pregunta": "¿Cuánto tardó?",
-      "si_falla": "afirmaciones sin datos.",
+      "pregunta": "¿Qué se mide y contra qué objetivo?",
+      "si_falla": "el resultado no demuestra nada.",
       "controles": [
         {
-          "nombre": "Retest tras la corrección",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Criterios medibles fijados antes del ejercicio",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Objetivos aprobados como referencia",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Medición por un observador independiente",
+          "enlace": "Validacion.md#v06"
         }
       ]
     },
     {
       "nombre": "4 · Registrar",
-      "pregunta": "¿Qué se encontró?",
-      "si_falla": "sin evidencia.",
+      "pregunta": "¿Quedó evidencia y se corrige lo que falló?",
+      "si_falla": "los hallazgos no se corrigen ni se demuestran.",
       "controles": [
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Resultado inalterable tras la medición",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Hallazgo con dueño y fecha",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Retest tras la corrección",
+          "enlace": "Validacion.md#v03"
         }
       ]
     }
@@ -62,20 +98,80 @@
           "enlace": "Validacion.md#v02"
         },
         {
-          "nombre": "Un resultado sin medición real",
+          "nombre": "El ejercicio corre sobre tráfico real sin ventana ni aviso",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Autoriza el ejercicio quien no es el dueño, no está autenticado o es el propio coordinador",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "El criterio o el umbral se cambia después de ver el resultado",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "El umbral es un valor de ejemplo y no un objetivo aprobado",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "La falla se inyecta en una dependencia fuera del alcance o fuera de la ventana",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Varias dependencias fallan a la vez y el daño se amplía",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "El ejercicio provoca una falla en un servicio de un tercero que no lo aceptó",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Un resultado sin medición real",
+          "enlace": "Validacion.md#v06"
         },
         {
           "nombre": "Las correcciones no se verifican",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Un hallazgo queda anotado sin dueño ni fecha",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "La respuesta revela por qué falló la validación",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "No se puede demostrar qué decisión se tomó y por qué",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Un resultado registrado se modifica para que el ejercicio pase",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; SP 800-34 Rev.1, SP 800-184, CSF 2.0, IR 8374r1 y Principles of Chaos Engineering con su texto)",
       "items": [
         {
+          "nombre": "NIST SP 800-53 Rev.5 · CP-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
           "nombre": "NIST SP 800-53 Rev.5 · CP-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CP-4(1)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-5",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
@@ -83,7 +179,23 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 Rev.5 · CA-5",
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IR-3",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]
