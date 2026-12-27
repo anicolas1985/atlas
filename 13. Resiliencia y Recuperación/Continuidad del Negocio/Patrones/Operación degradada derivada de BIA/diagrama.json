@@ -1,7 +1,7 @@
 {
   "historia": {
     "problema": "Falla el sistema de cobro y el área de ventas no sabe cuánto puede esperar el negocio ni qué hacer mientras tanto. Improvisan cobros manuales sin registro. Al restaurar el sistema, hay miles de transacciones imposibles de conciliar.",
-    "idea": "El dueño del proceso documenta, con un análisis de impacto, cuánto tolera una interrupción, de qué depende y cuál es el procedimiento alternativo. Al declarar la interrupción, el coordinador activa el modo degradado con límites y registra el tiempo y el impacto. El procedimiento se ejercita antes de necesitarlo."
+    "idea": "El dueño del proceso documenta, con un análisis de impacto vigente, cuánto tolera una interrupción, de qué depende y cuál es el procedimiento alternativo. Al declarar la interrupción, una autoridad designada activa el modo degradado solo si la duración esperada supera el RTO, con la operación mínima, un control alternativo por cada control que falte y un tope que escala. Cada transacción se anota, el procedimiento se ejercita antes de necesitarlo y el cierre exige conciliar y la aprobación del dueño."
   },
   "etapas": [
     {
@@ -12,6 +12,10 @@
         {
           "nombre": "Objetivos aprobados por el análisis de impacto",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "BIA vigente y revisado",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
@@ -23,6 +27,10 @@
         {
           "nombre": "Procedimiento alternativo ejercitado",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Procedimiento íntegro y versionado",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
@@ -31,6 +39,26 @@
       "pregunta": "¿Qué se hace?",
       "si_falla": "improvisación.",
       "controles": [
+        {
+          "nombre": "Declarante autorizado de la interrupción",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Autoridad de activación designada",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Criterio de activación derivado del BIA",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Operación mínima y control alternativo",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Tope del modo degradado y escalamiento",
+          "enlace": "Validacion.md#v08"
+        },
         {
           "nombre": "Registro del modo degradado",
           "enlace": "Validacion.md#v03"
@@ -45,6 +73,17 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Volver a lo normal",
+      "pregunta": "¿Lo hecho a mano cuadra y el dueño aprueba el cierre?",
+      "si_falla": "transacciones perdidas o un cierre que nadie aprobó.",
+      "controles": [
+        {
+          "nombre": "Cierre con conciliación y aprobación del dueño",
+          "enlace": "Validacion.md#v12"
         }
       ]
     }
@@ -68,11 +107,47 @@
         {
           "nombre": "No se puede conciliar lo hecho en modo degradado",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "La respuesta o el registro revelan por qué falló una validación o guardan credenciales",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Activa el modo degradado quien no es la autoridad designada",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Se activa sin que se cumpla el criterio derivado del BIA",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "El equipo opera funciones fuera de la operación mínima o sin control alternativo",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "El modo degradado se prolonga más allá de lo tolerable",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Se decide con un BIA alterado, sin aprobar o vencido",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Se selecciona un procedimiento modificado sin aprobación",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Declara la interrupción quien no es el dueño del proceso",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Se vuelve a lo normal con diferencias sin resolver o sin aprobación del dueño",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; SP 800-34 Rev.1, SP 800-184 y CSF 2.0 con su texto)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · CP-2",
@@ -88,6 +163,30 @@
         },
         {
           "nombre": "NIST SP 800-53 Rev.5 · CP-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CP-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CP-13",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-2",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

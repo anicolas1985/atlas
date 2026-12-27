@@ -33,6 +33,17 @@
       ]
     },
     {
+      "id": "ACT",
+      "nombre": "Autoridad de activación",
+      "tipo": "gobierno",
+      "nodos": [
+        {
+          "id": "D",
+          "nombre": "🛂 Autoridad de activación<br/>designada, con sucesor"
+        }
+      ]
+    },
+    {
       "id": "EQU",
       "nombre": "Operación",
       "tipo": "aplicacion",
@@ -40,6 +51,28 @@
         {
           "id": "C",
           "nombre": "🧑‍🔧 Equipo en modo degradado"
+        },
+        {
+          "id": "MAN",
+          "nombre": "📒 Registro manual de transacciones",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "RET",
+      "nombre": "Retorno a lo normal",
+      "tipo": "recuperacion",
+      "nodos": [
+        {
+          "id": "CON",
+          "nombre": "🧾 Conciliación y cierre",
+          "forma": "decision"
+        },
+        {
+          "id": "PRI",
+          "nombre": "⚙ Sistema principal restaurado",
+          "forma": "datos"
         }
       ]
     },
@@ -85,6 +118,15 @@
             "Objetivos aprobados por el análisis de impacto"
           ],
           "caso": "V01"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Declara la interrupción quien no es el dueño del proceso, o sin haberse autenticado",
+          "mitigacion": "Solo declara el dueño registrado en el BIA, autenticado",
+          "parametros": [
+            "Declarante autorizado de la interrupción"
+          ],
+          "caso": "V11"
         }
       ],
       "confidencial": false
@@ -99,7 +141,18 @@
       "campos": "proceso, RTO",
       "clasificacion": "🔒 interno",
       "validacion": "La decisión usa el BIA vigente",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se decide con un BIA alterado, sin aprobar o sin revisar desde hace tiempo",
+          "mitigacion": "Solo se consulta el BIA aprobado y revisado dentro del plazo",
+          "parametros": [
+            "BIA vigente y revisado"
+          ],
+          "caso": "V09"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -111,7 +164,63 @@
       "campos": "procedimiento",
       "clasificacion": "🔒 interno",
       "validacion": "Se ensaya antes de necesitarlo",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se selecciona un procedimiento modificado sin aprobación",
+          "mitigacion": "El procedimiento se activa solo si su huella coincide con la versión aprobada",
+          "parametros": [
+            "Procedimiento íntegro y versionado"
+          ],
+          "caso": "V10"
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "D",
+      "etiqueta": "pedir la activación",
+      "vista": "act",
+      "interfaz": "Solicitud de activación",
+      "campos": "process_id, criterio, duración esperada",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "Solo se pide la activación si el criterio del BIA se cumple",
+      "sin_stride": "Solicitud de lectura a la autoridad: no cambia ningún estado ni lleva secretos. Las amenazas de la autorización están en la respuesta (F08). Riesgo residual: una solicitud con datos de más, que acota el registro sin datos sensibles (V04)."
+    },
+    {
+      "id": "F08",
+      "de": "D",
+      "a": "B",
+      "etiqueta": "autorización de activación",
+      "vista": "act",
+      "interfaz": "Autorización de la autoridad designada",
+      "campos": "process_id, authority_ref, activation_ref",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "El coordinador comprueba que la autoridad sea la designada o su sucesor y que la autorización sea de ese proceso.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Activa el modo degradado quien no es la autoridad designada ni su sucesor",
+          "mitigacion": "Solo la autoridad designada o su sucesor autoriza, y la autorización se ata al proceso",
+          "parametros": [
+            "Autoridad de activación designada"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Se activa sin que se cumpla el criterio derivado del BIA",
+          "mitigacion": "La activación exige que la duración esperada supere el RTO del BIA",
+          "parametros": [
+            "Criterio de activación derivado del BIA"
+          ],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -141,6 +250,24 @@
             "Registro del modo degradado"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "El equipo opera funciones fuera de la operación mínima o sin un control alternativo cuando falta el principal",
+          "mitigacion": "Solo las funciones de la operación mínima del BIA, cada una con su control alternativo",
+          "parametros": [
+            "Operación mínima y control alternativo"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "El modo degradado se prolonga más allá de lo tolerable sin que nadie decida",
+          "mitigacion": "Al superar el MTD aprobado se escala a una persona",
+          "parametros": [
+            "Tope del modo degradado y escalamiento"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": false
@@ -200,6 +327,84 @@
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "C",
+      "a": "MAN",
+      "etiqueta": "anotar transacciones",
+      "vista": "ope",
+      "interfaz": "Registro manual de transacciones",
+      "campos": "process_id, transaction_ref, timestamp, operator_ref",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "Cada transacción se anota con número consecutivo, hora y operador; no se anotan credenciales ni tokens.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una transacción hecha en modo degradado no se anota o se altera",
+          "mitigacion": "Registro consecutivo de cada transacción con hora y operador",
+          "parametros": [
+            "Registro del modo degradado"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro manual guarda credenciales, tokens o datos de más",
+          "mitigacion": "Excluir credenciales y tokens del registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "de": "MAN",
+      "a": "CON",
+      "etiqueta": "entregar para conciliar",
+      "vista": "ret",
+      "interfaz": "Conciliación",
+      "campos": "process_id, transacciones, diferencias",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "Se compara lo anotado con el sistema principal; las diferencias se resuelven antes de cerrar.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se cierra el modo degradado con diferencias sin resolver, como huecos o duplicados",
+          "mitigacion": "Conciliación contra el sistema principal antes de cerrar",
+          "parametros": [
+            "Cierre con conciliación y aprobación del dueño"
+          ],
+          "caso": "V12"
+        }
+      ]
+    },
+    {
+      "id": "F11",
+      "de": "CON",
+      "a": "PRI",
+      "etiqueta": "retorno a lo normal",
+      "vista": "ret",
+      "interfaz": "Cierre del modo degradado",
+      "campos": "process_id, approval_ref, reconciliation_ref",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "El cierre exige la aprobación del dueño, distinta de quien operó, de ese proceso y de un solo uso.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Se vuelve a lo normal sin aprobación del dueño, con la de otro proceso, con la de quien operó o con una ya usada",
+          "mitigacion": "Aprobación del dueño, distinta de quien operó, atada al proceso y de un solo uso",
+          "parametros": [
+            "Cierre con conciliación y aprobación del dueño"
+          ],
+          "caso": "V12"
+        }
+      ]
     }
   ],
   "vistas": [
@@ -216,7 +421,12 @@
     {
       "id": "ope",
       "titulo": "3. Se opera y se retorna",
-      "texto": "El equipo opera con funciones reducidas y el retorno a normal se registra."
+      "texto": "El equipo opera con funciones reducidas y cada transacción queda anotada."
+    },
+    {
+      "id": "ret",
+      "titulo": "4. Se concilia y se vuelve a lo normal",
+      "texto": "Lo anotado a mano se concilia contra el sistema principal y el dueño aprueba el cierre."
     }
   ]
 }
