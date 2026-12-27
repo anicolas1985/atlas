@@ -272,17 +272,7 @@
       "clasificacion": "🔒 interno",
       "confidencial": false,
       "validacion": "Toda medida que pasa su fecha de revisión genera una alerta una sola vez.",
-      "stride": [
-        {
-          "categoria": "D",
-          "amenaza": "Una medida de emergencia queda aplicada más allá de su plazo y degrada el servicio",
-          "mitigacion": "Fecha de revisión por medida y alerta al vencer",
-          "parametros": [
-            "Duración y vencimiento de la medida"
-          ],
-          "caso": "V09"
-        }
-      ]
+      "sin_stride": "Alerta interna con identificadores y fecha de vencimiento, sin secretos ni datos sensibles; la zona de destino es de observabilidad de la misma organización y no es una operación administrativa. Que una medida quede aplicada más allá de su plazo es una falla del proceso y no una amenaza al flujo; se cubre con el parámetro «Duración y vencimiento de la medida» y el caso V09. Riesgo residual: una alerta que no se emite no la detecta este flujo; quién la atiende es del dominio 11."
     },
     {
       "id": "F06",
@@ -341,17 +331,7 @@
       "clasificacion": "🔒 interno",
       "confidencial": false,
       "validacion": "El incidente se declara erradicado solo si cada activo afectado se verificó limpio y no queda persistencia conocida.",
-      "stride": [
-        {
-          "categoria": "T",
-          "amenaza": "Se declara erradicado un incidente que persiste en un activo afectado que no se revisó",
-          "mitigacion": "Verificar cada activo afectado y la persistencia antes de cerrar",
-          "parametros": [
-            "Erradicación verificada en todos los activos afectados"
-          ],
-          "caso": "V11"
-        }
-      ]
+      "sin_stride": "Verificación dentro de la zona «Operador de contención»: no cruza un límite de confianza, no lleva secretos ni datos sensibles (identificador del incidente, activos y persistencia) y no es una operación administrativa. Que se declare erradicado un incidente sin revisar cada activo es una falla del proceso y no una amenaza al flujo; se cubre con el parámetro «Erradicación verificada en todos los activos afectados» y el caso V11. Riesgo residual: una persistencia que nadie conoce no la detecta ningún control de este flujo."
     },
     {
       "id": "F03",
