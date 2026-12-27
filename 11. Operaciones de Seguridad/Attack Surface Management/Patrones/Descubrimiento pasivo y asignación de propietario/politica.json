@@ -31,10 +31,95 @@
       ]
     },
     {
+      "descripcion": "El registro excluye contenido de sesión y contacto del dueño",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "session_contents",
+        "owner_contact"
+      ]
+    },
+    {
       "descripcion": "El registro no guarda credenciales",
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Fuentes pasivas de una lista cerrada",
+      "ruta": "asm.passive_sources",
+      "operador": "eq",
+      "valor": "allowlist"
+    },
+    {
+      "descripcion": "Propietario obligatorio por activo",
+      "ruta": "asm.owner_assignment",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "CM-8"
+    },
+    {
+      "descripcion": "Identificador único de activo",
+      "ruta": "asm.asset_identity",
+      "operador": "eq",
+      "valor": "unique-id",
+      "fuente": "CM-8"
+    },
+    {
+      "descripcion": "Observación de 30 días como máximo",
+      "ruta": "asm.max_observation_age_days",
+      "operador": "le",
+      "valor": 30
+    },
+    {
+      "descripcion": "Solo el dueño asignado confirma",
+      "ruta": "asm.owner_confirmation",
+      "operador": "eq",
+      "valor": "assigned-owner",
+      "fuente": "AC-3"
+    },
+    {
+      "descripcion": "Cierre con cambio autorizado",
+      "ruta": "asm.closure",
+      "operador": "eq",
+      "valor": "authorized-change",
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "Plazo de confirmación de 10 días como máximo",
+      "ruta": "asm.confirmation_deadline_days",
+      "operador": "le",
+      "valor": 10
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "El evento lleva los ocho campos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "exposure_id",
+        "asset_ref"
+      ],
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "Registro de solo anexar",
+      "ruta": "audit.mode",
+      "operador": "eq",
+      "valor": "append-only",
+      "fuente": "AU-9"
     }
   ]
 }
