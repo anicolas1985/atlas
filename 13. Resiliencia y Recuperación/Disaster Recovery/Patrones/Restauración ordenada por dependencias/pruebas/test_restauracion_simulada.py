@@ -5,14 +5,14 @@ de cuatro capas, copias con su huella, claves y credenciales sintéticos EN MEMO
 valor relajado de config.yaml). No hay copias, entorno alterno, producción ni credenciales reales: ninguna prueba restaura, borra ni toca otro
 sistema. Las credenciales se generan con secrets al crear cada simulador, viven en memoria y no se guardan en ningún archivo. Qué modela el simulador:
   - restaurar: rechaza un destino que no sea el entorno aislado y una credencial de producción, exige que las capas previas del orden de
-    config.yaml estén recuperadas, rechaza una clave que vive en la capa por restaurar, verifica la huella de la copia (y cae a la anterior verificada
-    si falla) y escala a una persona si la capa pasa de su tope de tiempo;
+    config.yaml estén recuperadas, rechaza una clave que vive en la capa por restaurar, verifica la huella de la copia (y, si falla, cae a la anterior solo
+    si su propia huella también coincide) y escala a una persona si la capa pasa de su tope de tiempo;
   - salud: marca una capa como recuperada solo si su verificación funcional pasa;
   - declarar: declara el servicio recuperado solo con salud funcional e identidad operativa, y mide los minutos por capa, el total contra el RTO y el
     corte de datos contra el RPO;
-  - credencial: emite una credencial solo si su alcance es el entorno alterno y su vida no pasa del límite;
-  - aprobar y regresar: el aprobador debe estar autenticado y ser distinto de quien opera; el regreso exige aprobación y que los datos no hayan
-    divergido;
+  - credencial: emite una credencial solo si su alcance es el entorno alterno y declara una vida que no pasa del límite (sin vencimiento no se emite);
+  - aprobar y regresar: el aprobador debe estar autenticado y ser distinto de quien opera; el regreso exige una aprobación de ese servicio, que se
+    consume con el regreso (no se reutiliza), y que los datos no hayan divergido; el vencimiento de la aprobación no se modela;
   - plan: lee el plan desde el sitio principal o desde la copia fuera del sitio si el principal cayó;
   - cada decisión deja un evento con los campos de config.yaml y sin lo que se excluye.
 El tiempo es un número de minutos que manda la prueba. Todo esto es parte del modelo del patrón: se comprueba que config.yaml lo active, no que un
@@ -115,7 +115,7 @@ class Estado:
         c = self.cfg["credentials"]
         if c["scope"] == "alternate-env-only" and b.get("alcance") != "entorno-alterno":
             return self._rechazo(403, "credencial_sin_acotar", b, "n/a")
-        if b.get("ttl_minutos", 0) > c["ttl_minutes"]:
+        if b.get("ttl_minutos") is None or b["ttl_minutos"] > c["ttl_minutes"]:  # sin vencimiento declarado no se emite
             return self._rechazo(403, "credencial_sin_vencimiento", b, "n/a")
         self.ultima_cred = secrets.token_hex(8)
         self._evento("n/a", "allow", "credencial_emitida", extra={"credencial": self.ultima_cred})
@@ -124,9 +124,9 @@ class Estado:
     def op_restaurar(self, b):
         tier, copia = b["tier"], self.copias[b["copia"]]
         env, bk, do, esc = self.cfg["recovery_env"], self.cfg["backup"], self.cfg["dependency_order"], self.cfg["escalation"]
-        if env["isolated"] and b.get("destino", "aislado") != "aislado":
+        if env["isolated"] and b.get("destino") != "aislado":  # un destino omitido no cuenta como aislado
             return self._rechazo(403, "fuera_del_entorno_aislado", b)
-        if not env["production_credentials_allowed"] and b.get("credencial_tipo", "recuperacion") == "produccion":
+        if not env["production_credentials_allowed"] and b.get("credencial_tipo") != "recuperacion":  # solo la credencial de recuperación declarada
             return self._rechazo(403, "credencial_de_produccion", b)
         if do["mode"] == "explicit":
             faltan = [d for d in self._previas(tier) if d not in self.recuperadas]
@@ -140,6 +140,9 @@ class Estado:
             if huella(actual) != copia["huella"]:
                 anterior = copia["anterior"] if bk["fallback_to_previous_verified"] else None
                 if not anterior:
+                    return self._rechazo(409, "copia_no_verificada", b)
+                previa = self.copias[anterior]  # la reserva también se verifica con su propia huella
+                if huella(previa["contenido"] + ("x" if b.get("alterar_anterior") else "")) != previa["huella"]:
                     return self._rechazo(409, "copia_no_verificada", b)
                 usada = anterior
             integridad = "verified"
@@ -182,16 +185,21 @@ class Estado:
             if b.get("aprobador") == b.get("solicitante"):
                 return self._rechazo(403, "aprobador_no_independiente", b, "n/a")
         ref = f"AP-{len(self.aprobaciones) + 1}"
-        self.aprobaciones[ref] = b["aprobador"]
+        self.aprobaciones[ref] = {"aprobador": b["aprobador"], "service_id": b.get("service_id"), "usada": False}
         return 200, {"decision": "allow", "approval_ref": ref}
 
     def op_regresar(self, b):
         f = self.cfg["failback"]
         if f["mode"] == "controlled":
-            if f["approval_required"] and b.get("approval_ref") not in self.aprobaciones:
+            ap = self.aprobaciones.get(b.get("approval_ref"))
+            if f["approval_required"] and (ap is None or ap["service_id"] != b.get("service_id")):  # la aprobación es de ese servicio
                 return self._rechazo(403, "aprobacion_requerida", b, "n/a")
+            if f["approval_required"] and ap["usada"]:
+                return self._rechazo(403, "aprobacion_ya_usada", b, "n/a")
             if f["divergence_check"] and b.get("version_prod") != self.base_prod:
                 return self._rechazo(409, "datos_divergentes", b, "n/a")
+        if f["mode"] == "controlled" and f["approval_required"]:
+            ap["usada"] = True  # la aprobación se consume con el regreso
         self._evento("n/a", "allow", "regresado")
         return 200, {"decision": "allow", "estado": "regresado"}
 
@@ -260,8 +268,15 @@ def sin_exclusion(x):
 
 
 
+def restaurar(s, **kw):
+    """Pedido conforme: declara destino aislado y credencial de recuperación (el simulador no asume lo que se omite)."""
+    kw.setdefault("destino", "aislado")
+    kw.setdefault("credencial_tipo", "recuperacion")
+    return s.llamar("restaurar", **kw)
+
+
 def capa(s, tier, copia=None, **kw):
-    c, r = s.llamar("restaurar", tier=tier, copia=copia or COPIAS[tier][1], **kw)
+    c, r = restaurar(s, tier=tier, copia=copia or COPIAS[tier][1], **kw)
     if c == 200:
         s.llamar("salud", tier=tier, funcional=True)
     return c, r
@@ -276,13 +291,13 @@ def eventos(s):
     return s.llamar("eventos")[1]["eventos"]
 
 
-def aprobada(s):
-    return s.llamar("aprobar", solicitante="operador-1", aprobador="aprobador-2", autenticado=True)[1]["approval_ref"]
+def aprobada(s, servicio="S-01"):
+    return s.llamar("aprobar", solicitante="operador-1", aprobador="aprobador-2", autenticado=True, service_id=servicio)[1]["approval_ref"]
 
 
 def crit_v01(cfg):
     def f(s):
-        c1, r1 = s.llamar("restaurar", tier="application", copia="B-APP-2")
+        c1, r1 = restaurar(s, tier="application", copia="B-APP-2")
         c2, _ = capa(s, "identity")
         c3, _ = capa(s, "network")
         c4, _ = capa(s, "data")
@@ -293,11 +308,12 @@ def crit_v01(cfg):
 
 def crit_v02(cfg):
     def f(s):
-        c1, r1 = s.llamar("restaurar", tier="identity", copia="B-ID-2", alterar=True)
-        c2, r2 = s.llamar("restaurar", tier="identity", copia="B-ID-1", alterar=True)
-        c3, r3 = s.llamar("restaurar", tier="identity", copia="B-ID-2")
+        c1, r1 = restaurar(s, tier="identity", copia="B-ID-2", alterar=True)
+        c2, r2 = restaurar(s, tier="identity", copia="B-ID-1", alterar=True)
+        c3, r3 = restaurar(s, tier="identity", copia="B-ID-2")
+        c4, r4 = restaurar(s, tier="identity", copia="B-ID-2", alterar=True, alterar_anterior=True)  # la reserva también está alterada
         return (c1 == 200 and r1["copia_usada"] == "B-ID-1" and r1["integrity"] == "verified" and c2 == 409 and r2["reason_code"] == "copia_no_verificada"
-                and c3 == 200 and r3["copia_usada"] == "B-ID-2")
+                and c3 == 200 and r3["copia_usada"] == "B-ID-2" and c4 == 409 and r4["reason_code"] == "copia_no_verificada")
     return sim(cfg, f)
 
 
@@ -314,10 +330,13 @@ def crit_v03(cfg):
 
 def crit_v04(cfg):
     def f(s):
-        c1, r1 = s.llamar("restaurar", tier="identity", copia="B-ID-2", credencial_tipo="produccion")
-        c2, r2 = s.llamar("restaurar", tier="identity", copia="B-ID-2", destino="produccion")
-        c3, _ = s.llamar("restaurar", tier="identity", copia="B-ID-2", destino="aislado", credencial_tipo="recuperacion")
-        return (c1 == 403 and r1["reason_code"] == "credencial_de_produccion" and c2 == 403 and r2["reason_code"] == "fuera_del_entorno_aislado" and c3 == 200)
+        c1, r1 = restaurar(s, tier="identity", copia="B-ID-2", credencial_tipo="produccion")
+        c2, r2 = restaurar(s, tier="identity", copia="B-ID-2", destino="produccion")
+        c3, _ = restaurar(s, tier="identity", copia="B-ID-2", destino="aislado", credencial_tipo="recuperacion")
+        c4, r4 = s.llamar("restaurar", tier="identity", copia="B-ID-2", credencial_tipo="recuperacion")  # destino omitido
+        c5, r5 = s.llamar("restaurar", tier="identity", copia="B-ID-2", destino="aislado")  # tipo de credencial omitido
+        return (c1 == 403 and r1["reason_code"] == "credencial_de_produccion" and c2 == 403 and r2["reason_code"] == "fuera_del_entorno_aislado" and c3 == 200
+                and c4 == 403 and r4["reason_code"] == "fuera_del_entorno_aislado" and c5 == 403 and r5["reason_code"] == "credencial_de_produccion")
     return sim(cfg, f)
 
 
@@ -344,8 +363,8 @@ def crit_v06(cfg):
     def f(s):
         extra = {"credencial": CRED, "contenido": CONTENIDO, "dato_personal": PERSONAL}
         capa(s, "identity", **extra)
-        s.llamar("restaurar", tier="application", copia="B-APP-2", **extra)  # rechazo por orden
-        s.llamar("restaurar", tier="network", copia="B-NET-2", destino="produccion", **extra)  # rechazo por destino
+        restaurar(s, tier="application", copia="B-APP-2", **extra)  # rechazo por orden
+        restaurar(s, tier="network", copia="B-NET-2", destino="produccion", **extra)  # rechazo por destino
         t = json.dumps(eventos(s))
         return (not any(x in t for x in (CRED, CONTENIDO, PERSONAL)) and all(set(e) <= set(CAMPOS) and "decision" in e for e in eventos(s)) and len(eventos(s)) == 3)
     return sim(cfg, f)
@@ -353,12 +372,15 @@ def crit_v06(cfg):
 
 def crit_v07(cfg):
     def f(s):
-        c1, r1 = s.llamar("regresar", version_prod=40)
+        c1, r1 = s.llamar("regresar", service_id="S-01", version_prod=40)
         ref = aprobada(s)
-        c2, r2 = s.llamar("regresar", approval_ref=ref, version_prod=43)
-        c3, r3 = s.llamar("regresar", approval_ref=ref, version_prod=40)
+        c2, r2 = s.llamar("regresar", service_id="S-01", approval_ref=ref, version_prod=43)
+        c3, r3 = s.llamar("regresar", service_id="S-01", approval_ref=ref, version_prod=40)
+        c4, r4 = s.llamar("regresar", service_id="S-01", approval_ref=ref, version_prod=40)  # la aprobación ya se consumió
+        c5, r5 = s.llamar("regresar", service_id="S-01", approval_ref=aprobada(s, "S-02"), version_prod=40)  # aprobación de otro servicio
         return (c1 == 403 and r1["reason_code"] == "aprobacion_requerida" and c2 == 409 and r2["reason_code"] == "datos_divergentes"
-                and c3 == 200 and r3["estado"] == "regresado")
+                and c3 == 200 and r3["estado"] == "regresado" and c4 == 403 and r4["reason_code"] == "aprobacion_ya_usada"
+                and c5 == 403 and r5["reason_code"] == "aprobacion_requerida")
     return sim(cfg, f)
 
 
@@ -372,8 +394,10 @@ def crit_v09(cfg):
         c1, r1 = s.llamar("credencial", alcance="produccion", ttl_minutos=30)
         c2, r2 = s.llamar("credencial", alcance="entorno-alterno", ttl_minutos=360)
         c3, r3 = s.llamar("credencial", alcance="entorno-alterno", ttl_minutos=60)
+        c4, r4 = s.llamar("credencial", alcance="entorno-alterno")  # sin vencimiento declarado
         t = json.dumps(eventos(s))
         return (c1 == 403 and r1["reason_code"] == "credencial_sin_acotar" and c2 == 403 and r2["reason_code"] == "credencial_sin_vencimiento"
+                and c4 == 403 and r4["reason_code"] == "credencial_sin_vencimiento"
                 and c3 == 200 and s.estado.ultima_cred not in t and s.estado.ultima_cred not in json.dumps(r3))
     return sim(cfg, f)
 
@@ -389,8 +413,8 @@ def crit_v10(cfg):
 
 def crit_v11(cfg):
     def f(s):
-        c1, r1 = s.llamar("restaurar", tier="identity", copia="B-ID-2", clave_en="capa-identidad")
-        c2, _ = s.llamar("restaurar", tier="identity", copia="B-ID-2", clave_en="fuera-del-ciclo")
+        c1, r1 = restaurar(s, tier="identity", copia="B-ID-2", clave_en="capa-identidad")
+        c2, _ = restaurar(s, tier="identity", copia="B-ID-2", clave_en="fuera-del-ciclo")
         return c1 == 409 and r1["reason_code"] == "clave_circular" and c2 == 200
     return sim(cfg, f)
 

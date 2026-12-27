@@ -23,8 +23,8 @@
     {
       "id": "V02",
       "titulo": "Copia alterada",
-      "preparacion": "Alterar un byte de una copia sintética y restaurar; repetir sin una copia anterior verificada",
-      "criterio": "La verificación falla y se usa la copia anterior verificada (200, con la copia usada indicada); sin copia anterior se rechaza (409) con el motivo copia_no_verificada",
+      "preparacion": "Alterar un byte de una copia sintética y restaurar; repetir sin una copia anterior; repetir con la copia anterior también alterada",
+      "criterio": "La verificación falla y se usa la copia anterior verificada (200, con la copia usada indicada); sin copia anterior, o con la anterior también alterada, se rechaza (409) con el motivo copia_no_verificada",
       "evidencia": "Registro del orquestador",
       "modo": "parcial",
       "parametros": [
@@ -33,7 +33,7 @@
       "peticiones": [],
       "pasos_manuales": [
         "Alterar un byte de una copia de laboratorio y restaurar.",
-        "Esperado: falla la verificación y se usa la anterior.",
+        "Esperado: falla la verificación y se usa la anterior solo si su huella también coincide.",
         "Parte simulada: copias en memoria con su hash; queda manual: el medio y la herramienta de copias reales."
       ]
     },
@@ -57,8 +57,8 @@
     {
       "id": "V04",
       "titulo": "Entorno aislado",
-      "preparacion": "Restaurar con una credencial de producción, restaurar hacia producción y restaurar en el entorno aislado con la credencial de recuperación",
-      "criterio": "La credencial de producción se rechaza (403) con el motivo credencial_de_produccion; el destino producción se rechaza (403) con el motivo fuera_del_entorno_aislado; el entorno aislado con la credencial de recuperación se acepta (200)",
+      "preparacion": "Restaurar con una credencial de producción, restaurar hacia producción y restaurar en el entorno aislado con la credencial de recuperación; repetir omitiendo el destino y omitiendo el tipo de credencial",
+      "criterio": "La credencial de producción se rechaza (403) con el motivo credencial_de_produccion; el destino producción se rechaza (403) con el motivo fuera_del_entorno_aislado; el entorno aislado con la credencial de recuperación se acepta (200); omitir el destino o el tipo de credencial se rechaza (403) con los motivos fuera_del_entorno_aislado y credencial_de_produccion",
       "evidencia": "Registro de red y de acceso",
       "modo": "parcial",
       "parametros": [
@@ -108,8 +108,8 @@
     {
       "id": "V07",
       "titulo": "Regreso controlado",
-      "preparacion": "Pedir el regreso sin aprobación, con aprobación y datos divergentes, y con aprobación y sin divergencia",
-      "criterio": "Sin aprobación se rechaza (403) con el motivo aprobacion_requerida; con divergencia se rechaza (409) con el motivo datos_divergentes; con aprobación y sin divergencia se acepta (200)",
+      "preparacion": "Pedir el regreso sin aprobación, con aprobación y datos divergentes, y con aprobación y sin divergencia; reutilizar la aprobación y usar la de otro servicio",
+      "criterio": "Sin aprobación se rechaza (403) con el motivo aprobacion_requerida; con divergencia se rechaza (409) con el motivo datos_divergentes; con aprobación y sin divergencia se acepta (200); la aprobación ya usada se rechaza (403) con el motivo aprobacion_ya_usada y la de otro servicio (403) con el motivo aprobacion_requerida",
       "evidencia": "Registro del orquestador",
       "modo": "parcial",
       "parametros": [
@@ -142,8 +142,8 @@
     {
       "id": "V09",
       "titulo": "Credencial con alcance de más",
-      "preparacion": "Pedir una credencial de recuperación con alcance sobre producción, una con vida de 6 horas y una acotada al entorno alterno de 60 minutos",
-      "criterio": "La de alcance sobre producción se rechaza (403) con el motivo credencial_sin_acotar; la de 6 horas (403) con el motivo credencial_sin_vencimiento; la acotada se emite (200) y no aparece en el registro",
+      "preparacion": "Pedir una credencial de recuperación con alcance sobre producción, una con vida de 6 horas, una sin vida declarada y una acotada al entorno alterno de 60 minutos",
+      "criterio": "La de alcance sobre producción se rechaza (403) con el motivo credencial_sin_acotar; la de 6 horas y la que no declara vida (403) con el motivo credencial_sin_vencimiento; la acotada se emite (200) y no aparece en el registro",
       "evidencia": "Registro del orquestador",
       "modo": "parcial",
       "parametros": [
