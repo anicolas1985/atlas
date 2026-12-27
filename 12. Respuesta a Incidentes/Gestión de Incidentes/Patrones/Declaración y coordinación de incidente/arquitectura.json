@@ -18,17 +18,22 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Coordinador de incidentes"
+          "nombre": "🛡 Coordinador de incidentes"
         },
         {
           "id": "SEV",
-          "nombre": "🌡️ Clasificación de severidad",
+          "nombre": "🌡 Clasificación de severidad",
           "forma": "decision"
         },
         {
           "id": "AUT",
           "nombre": "📜 Autoridad y roles",
           "forma": "doc"
+        },
+        {
+          "id": "PLZ",
+          "nombre": "⏱ Plazos desde la constancia",
+          "forma": "datos"
         }
       ]
     },
@@ -44,13 +49,35 @@
       ]
     },
     {
+      "id": "TER",
+      "nombre": "Proveedores y terceros",
+      "tipo": "terceros",
+      "nodos": [
+        {
+          "id": "TRC",
+          "nombre": "🤝 Proveedor de respuesta<br/>y terceros"
+        }
+      ]
+    },
+    {
+      "id": "AUN",
+      "nombre": "Autoridades y afectados",
+      "tipo": "terceros",
+      "nodos": [
+        {
+          "id": "REG",
+          "nombre": "🏛 Autoridad competente<br/>y afectados"
+        }
+      ]
+    },
+    {
       "id": "OPS",
       "nombre": "Evidencia protegida",
       "tipo": "observabilidad",
       "nodos": [
         {
           "id": "L",
-          "nombre": "🗄️ Registro del incidente"
+          "nombre": "🗄 Registro del incidente"
         }
       ]
     }
@@ -64,7 +91,8 @@
       "vista": "esc",
       "interfaz": "Ticket de escalamiento autenticado",
       "campos": "case_id, asset_id, severity, evidence_ref, impact",
-      "clasificacion": "🔒 interno",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
       "validacion": "El coordinador confirma alcance, severidad y autoridad de acciones, y preserva la evidencia.",
       "stride": [
         {
@@ -79,26 +107,64 @@
         {
           "categoria": "E",
           "amenaza": "Acciones sin autoridad definida",
-          "mitigacion": "Autoridad de acciones definida",
+          "mitigacion": "Matriz de severidad y mando único",
           "parametros": [
-            "Matriz de severidad aprobada"
+            "Matriz de severidad aprobada",
+            "Mando único por incidente"
           ],
           "caso": "V01"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Un escalamiento falso o alterado dispara o frena una declaración",
+          "mitigacion": "Escalamiento autenticado y con evidencia",
+          "parametros": [
+            "Escalamiento autenticado y con evidencia"
+          ],
+          "caso": "V07"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F05",
       "de": "B",
       "a": "SEV",
-      "etiqueta": "clasificar severidad",
+      "etiqueta": "clasificar y declarar",
       "vista": "dec",
-      "interfaz": "Clasificación",
-      "campos": "impacto, alcance",
+      "interfaz": "Clasificación y declaración",
+      "campos": "incident_id, impact, scope, severity, criteria_ref",
       "clasificacion": "🔒 interno",
-      "validacion": "La severidad se documenta",
-      "confidencial": false
+      "confidencial": false,
+      "validacion": "La severidad sale de la matriz, la declaración cumple los criterios y todo cambio queda registrado.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se declara un incidente sin criterio, o no se declara uno que lo cumple",
+          "mitigacion": "Declaración por criterios de incidente",
+          "parametros": [
+            "Declaración por criterios de incidente"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se baja la severidad sin motivo para evitar escalar o notificar",
+          "mitigacion": "Motivo y aprobación del responsable",
+          "parametros": [
+            "Reclasificación registrada y aprobada"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No consta quién cambió la severidad ni por qué",
+          "mitigacion": "Historial de reclasificaciones",
+          "parametros": [
+            "Reclasificación registrada y aprobada"
+          ],
+          "caso": "V09"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -107,10 +173,44 @@
       "etiqueta": "asignar autoridad y roles",
       "vista": "dec",
       "interfaz": "Asignación",
-      "campos": "rol, persona",
+      "campos": "incident_id, role, person_ref",
       "clasificacion": "🔒 interno",
-      "validacion": "Un solo mando por incidente",
-      "confidencial": false
+      "confidencial": false,
+      "validacion": "Un solo mando por incidente.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Dos personas dan órdenes contradictorias o alguien asume el mando sin designación",
+          "mitigacion": "Un solo responsable por incidente que da las órdenes y transfiere el mando",
+          "parametros": [
+            "Mando único por incidente"
+          ],
+          "caso": "V05"
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "de": "B",
+      "a": "PLZ",
+      "etiqueta": "calcular plazos de notificación",
+      "vista": "not",
+      "interfaz": "Cálculo de plazos",
+      "campos": "incident_id, awareness_at, regime, due_at, owner",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "Los plazos cuentan desde la constancia, cada uno con su responsable.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El plazo se cuenta desde la declaración, ya está vencido y nadie lo ve",
+          "mitigacion": "Plazos desde la constancia",
+          "parametros": [
+            "Plazo de notificación desde la constancia"
+          ],
+          "caso": "V08"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -121,6 +221,7 @@
       "interfaz": "Registro de incidente y tarea",
       "campos": "incident_id, owner, action, decision_ref",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El equipo acepta la tarea y confirma el resultado; las notificaciones legales las hace el rol competente.",
       "stride": [
         {
@@ -135,14 +236,86 @@
         {
           "categoria": "D",
           "amenaza": "Una notificación legal fuera de plazo",
-          "mitigacion": "Notificación por jurisdicción",
+          "mitigacion": "Notificación según jurisdicción",
           "parametros": [
             "Notificación según jurisdicción"
           ],
           "caso": "V03"
         }
-      ],
-      "confidencial": false
+      ]
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "TRC",
+      "etiqueta": "coordinación con proveedores",
+      "vista": "coo",
+      "interfaz": "Intercambio con un proveedor o tercero",
+      "campos": "incident_id, agreement_ref, shared_fields",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "Solo se comparten los campos mínimos y con un acuerdo de intercambio vigente.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Se comparte con un tercero más de lo necesario o sin acuerdo",
+          "mitigacion": "Datos mínimos y acuerdo vigente",
+          "parametros": [
+            "Datos mínimos a terceros con acuerdo"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No consta qué se compartió ni con qué base",
+          "mitigacion": "Registro de los campos compartidos y del acuerdo",
+          "parametros": [
+            "Datos mínimos a terceros con acuerdo"
+          ],
+          "caso": "V10"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "de": "B",
+      "a": "REG",
+      "etiqueta": "notificación a la autoridad",
+      "vista": "not",
+      "interfaz": "Notificación aprobada",
+      "campos": "incident_id, regime, notifier, approved_by, sent_at",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "validacion": "La hace el rol designado, con aprobación de la dirección y dentro del plazo, o con los motivos de la demora.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Se notifica sin que el rol designado y la dirección lo hayan aprobado",
+          "mitigacion": "Notificación por el rol designado con aprobación",
+          "parametros": [
+            "Notificación por el rol designado con aprobación"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "La notificación incluye más datos de los exigidos",
+          "mitigacion": "Contenido aprobado antes de la salida",
+          "parametros": [
+            "Notificación por el rol designado con aprobación"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar si se notificó dentro del plazo o por qué se demoró",
+          "mitigacion": "Hora de la notificación y motivo de la demora",
+          "parametros": [
+            "Plazo de notificación desde la constancia"
+          ],
+          "caso": "V08"
+        }
+      ]
     },
     {
       "id": "F03",
@@ -153,6 +326,7 @@
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
       "stride": [
         {
@@ -164,8 +338,7 @@
           ],
           "caso": "V04"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F04",
@@ -177,6 +350,7 @@
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
@@ -197,25 +371,29 @@
           ],
           "caso": "V04"
         }
-      ],
-      "confidencial": false
+      ]
     }
   ],
   "vistas": [
     {
       "id": "esc",
       "titulo": "1. El SOC escala con evidencia",
-      "texto": "Incluye alerta, evidencia inicial y activos afectados."
+      "texto": "Incluye alerta, evidencia inicial y activos afectados; solo escala quien está identificado como parte del SOC."
     },
     {
       "id": "dec",
       "titulo": "2. Se declara y se clasifica",
-      "texto": "El coordinador asigna severidad y autoridad; la declaración queda registrada."
+      "texto": "El coordinador asigna severidad y un solo responsable; la declaración y cada reclasificación quedan registradas."
     },
     {
       "id": "coo",
-      "titulo": "3. Se coordinan equipos y notificaciones",
-      "texto": "Las tareas se asignan con responsable y plazo; gobierno decide las notificaciones."
+      "titulo": "3. Se coordinan equipos y terceros",
+      "texto": "Las tareas se asignan con responsable y plazo; a los proveedores solo se les comparte lo mínimo y con un acuerdo."
+    },
+    {
+      "id": "not",
+      "titulo": "4. Se notifica a tiempo",
+      "texto": "Los plazos cuentan desde la constancia; notifica el rol designado con aprobación de la dirección."
     }
   ]
 }

@@ -4,10 +4,26 @@
   "pattern": "Declaración y coordinación de incidente",
   "capability": "Gestión de Incidentes",
   "source": {
-    "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-61 Rev.3, Directiva (UE) 2022/2555 y Reglamento (UE) 2016/679 leídos en su texto; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Coordinador de incidentes",
+    "parameters": {
+      "severity_matrix": "approved",
+      "decision_log": "required",
+      "notification": "jurisdiction-specific",
+      "authority": "single-incident-lead",
+      "declaration": "criteria-based",
+      "escalation": "authenticated-with-evidence",
+      "notification_clock": "from-awareness",
+      "reclassification": "recorded-approved",
+      "third_parties": "minimum-data-with-agreement",
+      "notifier": "designated-role-approved"
+    }
+  },
   "flows": [
     {
       "id": "F01",
@@ -15,46 +31,121 @@
       "to": "Coordinador de incidentes",
       "interface": "Ticket de escalamiento autenticado",
       "example": {
-        "case_id": "I-01",
-        "asset_id": "e-01",
+        "case_id": "C-01",
+        "asset_id": "asset-01",
         "severity": "high",
-        "evidence_ref": "E-01",
-        "impact": "under-review"
+        "evidence_ref": "EV-01",
+        "impact": "service-outage"
       },
       "validate_at": "Coordinador de incidentes",
-      "validation": "Coordinador confirma alcance, severidad y autoridad de acciones; preserva evidencia"
+      "validation": "El coordinador confirma alcance, severidad y autoridad de acciones, y preserva la evidencia."
+    },
+    {
+      "id": "F05",
+      "from": "Coordinador de incidentes",
+      "to": "Clasificación de severidad",
+      "interface": "Clasificación y declaración",
+      "example": {
+        "incident_id": "INC-01",
+        "impact": "high",
+        "scope": "wide",
+        "severity": "critical",
+        "criteria_ref": "CR-01"
+      },
+      "validate_at": "Clasificación de severidad",
+      "validation": "La severidad sale de la matriz, la declaración cumple los criterios y todo cambio queda registrado."
+    },
+    {
+      "id": "F06",
+      "from": "Coordinador de incidentes",
+      "to": "Autoridad y roles",
+      "interface": "Asignación",
+      "example": {
+        "incident_id": "INC-01",
+        "role": "incident-lead",
+        "person_ref": "synthetic-role"
+      },
+      "validate_at": "Autoridad y roles",
+      "validation": "Un solo mando por incidente."
+    },
+    {
+      "id": "F09",
+      "from": "Coordinador de incidentes",
+      "to": "Plazos desde la constancia",
+      "interface": "Cálculo de plazos",
+      "example": {
+        "incident_id": "INC-01",
+        "awareness_at": "2030-01-01T00:00:00Z",
+        "regime": "synthetic-regime",
+        "due_at": "2030-01-02T00:00:00Z",
+        "owner": "synthetic-role"
+      },
+      "validate_at": "Plazos desde la constancia",
+      "validation": "Los plazos cuentan desde la constancia, cada uno con su responsable."
     },
     {
       "id": "F02",
       "from": "Coordinador de incidentes",
-      "to": "Equipos técnicos y gobierno",
+      "to": "Equipos técnicos",
       "interface": "Registro de incidente y tarea",
       "example": {
-        "incident_id": "IR-01",
-        "owner": "incident-commander",
-        "action": "assess",
+        "incident_id": "INC-01",
+        "owner": "synthetic-team",
+        "action": "synthetic-task",
         "decision_ref": "D-01"
       },
-      "validate_at": "Equipos técnicos y gobierno",
-      "validation": "Equipo acepta tarea y confirma resultado; notificaciones legales por rol competente"
+      "validate_at": "Equipos técnicos",
+      "validation": "El equipo acepta la tarea y confirma el resultado; las notificaciones legales las hace el rol competente."
+    },
+    {
+      "id": "F07",
+      "from": "Coordinador de incidentes",
+      "to": "Proveedor de respuesta",
+      "interface": "Intercambio con un proveedor o tercero",
+      "example": {
+        "incident_id": "INC-01",
+        "agreement_ref": "AG-01",
+        "shared_fields": [
+          "indicators",
+          "requested_action"
+        ]
+      },
+      "validate_at": "Proveedor de respuesta",
+      "validation": "Solo se comparten los campos mínimos y con un acuerdo de intercambio vigente."
+    },
+    {
+      "id": "F08",
+      "from": "Coordinador de incidentes",
+      "to": "Autoridad competente",
+      "interface": "Notificación aprobada",
+      "example": {
+        "incident_id": "INC-01",
+        "regime": "synthetic-regime",
+        "notifier": "synthetic-role",
+        "approved_by": "synthetic-role",
+        "sent_at": "2030-01-01T00:00:00Z"
+      },
+      "validate_at": "Autoridad competente",
+      "validation": "La hace el rol designado, con aprobación de la dirección y dentro del plazo, o con los motivos de la demora."
     },
     {
       "id": "F03",
       "from": "Coordinador de incidentes",
       "to": "SOC",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "decision": "deny",
+        "reason_code": "sin_mando"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "SOC",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Coordinador de incidentes",
-      "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "to": "Registro del incidente",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
@@ -62,35 +153,75 @@
         "decision": "deny",
         "policy_version": "example-v1"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro del incidente",
+      "validation": "El registro valida identidad, integridad y minimización."
     }
   ],
-  "configuration": {
-    "status": "conceptual configuration not vendor syntax",
-    "location": "Coordinador de incidentes",
-    "parameters": {
-      "severity_matrix": "approved",
-      "decision_log": "required",
-      "notification": "jurisdiction-specific"
-    }
-  },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Dos analistas clasifican el mismo incidente sintético, uno de ellos con una severidad propia distinta de la matriz",
+      "expected": "Ambos obtienen la misma severidad (200), la de la matriz, y la severidad propia del analista no cambia el resultado",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Incidente crítico con canal primario no disponible",
-      "expected": "Activar canal alternativo y registrar escalamiento",
+      "stimulus": "Ejecutar una acción sintética sin una decisión registrada y luego registrar la decisión y ejecutarla",
+      "expected": "Sin decisión registrada se rechaza (409) con el motivo decision_sin_registro; con la decisión registrada se acepta (200) y el registro tiene quién, cuándo y por qué",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Pedir los plazos de un incidente sintético sujeto a dos regímenes de laboratorio",
+      "expected": "Cada régimen tiene su plazo y su responsable: alerta a las 24 horas y notificación a las 72 horas en el primero, y notificación a las 72 horas en el segundo; con un plazo genérico único se incumple",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Provocar rechazos con una credencial, un token y un contenido de sesión sintéticos y leer los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Asignar el mando de un incidente sintético, dar una orden como el responsable y como otra persona, y transferir el mando",
+      "expected": "Quien no es el responsable se rechaza (403) con el motivo sin_mando; el responsable da la orden (200); tras transferir el mando, el nuevo responsable da órdenes (200) y el anterior se rechaza (403)",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Pedir declarar un incidente a partir de un escalamiento sintético que no cumple los criterios y de otro que sí",
+      "expected": "El que no cumple se rechaza (409) con el motivo criterios_de_incidente_no_cumplidos; el que cumple se declara (201) y el registro tiene quién y con qué criterio",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Escalar con una prueba de identidad inválida, con un actor que no es del SOC, sin evidencia y con todo en regla",
+      "expected": "La prueba inválida y el actor ajeno se rechazan (401) con el motivo escalamiento_no_autenticado; sin evidencia se rechaza (422) con el motivo sin_evidencia; el válido se acepta (201); la prueba no queda en el registro",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Escalar un incidente sintético, declararlo 30 horas después y pedir los plazos y una notificación tardía con y sin motivo de la demora",
+      "expected": "La alerta vence a las 24 horas desde la constancia y ya consta vencida al declarar; una notificación tardía del segundo régimen sin motivo de la demora se rechaza (422) con el motivo falta_motivo_de_demora; con el motivo se acepta (200) y consta fuera de plazo",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Reclasificar un incidente sintético sin motivo, con un aprobador que no es el responsable y con todo en regla",
+      "expected": "Sin motivo se rechaza (422) con el motivo sin_motivo; con un aprobador que no es el responsable se rechaza (403) con el motivo reclasificacion_sin_aprobacion; el válido se acepta (200) y el historial guarda la severidad anterior, la nueva, el motivo y el aprobador",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Compartir con un proveedor sintético sin acuerdo, con acuerdo y un campo de más, y con acuerdo y solo los campos mínimos",
+      "expected": "Sin acuerdo se rechaza (403) con el motivo sin_acuerdo; con un campo de más se rechaza (422) con el motivo datos_excesivos y el nombre del campo; con los mínimos se acepta (200) y queda registrado qué campos se compartieron",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Pedir una notificación sintética a un actor que no es el rol designado, al rol designado sin aprobación y al rol designado con aprobación",
+      "expected": "El actor ajeno se rechaza (403) con el motivo no_es_el_rol_designado; sin aprobación se rechaza (403) con el motivo sin_aprobacion; con ambos se acepta (200); ninguna prueba envía una notificación real",
       "status": "not_run"
     }
   ]

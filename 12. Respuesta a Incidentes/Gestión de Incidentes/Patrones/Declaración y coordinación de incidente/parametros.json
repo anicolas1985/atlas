@@ -16,6 +16,22 @@
         {
           "nombre": "Registro de decisiones obligatorio",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Mando único por incidente",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Declaración por criterios de incidente",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Plazo de notificación desde la constancia",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Reclasificación registrada y aprobada",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
@@ -31,6 +47,14 @@
         {
           "nombre": "Notificación según jurisdicción",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Datos mínimos a terceros con acuerdo",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Notificación por el rol designado con aprobación",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -48,6 +72,21 @@
           "enlace": "Validacion.md#v04"
         }
       ]
+    },
+    {
+      "nombre": "SOC",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Escalamiento autenticado y con evidencia",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
     }
   ],
   "parametros": [
@@ -58,21 +97,26 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IR-4: Incident Handling",
+          "clausula": "IR-4: el manejo de incidentes se coordina con la planificación de contingencia y se asegura de que su rigor, intensidad, alcance y resultados sean comparables y predecibles en toda la organización (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IR-5: Incident Monitoring",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MA (N2): ejemplos de factores para evaluar el riesgo son la criticidad del activo, el impacto funcional y el impacto en los datos del incidente, la etapa de la actividad observada, la caracterización del actor y la recuperabilidad (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MA-03 (R1 y R2): categorizar los incidentes por tipo y priorizar la rapidez de la respuesta según su alcance, su impacto probable, su urgencia y la disponibilidad de recursos (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
       "recomendado": "la severidad se asigna con una matriz aprobada de impacto y alcance",
-      "riesgo_laxo": "Cada persona clasifica a su manera.",
-      "riesgo_estricto": "Una matriz muy compleja se ignora."
+      "riesgo_laxo": "Dos analistas clasifican distinto el mismo incidente y la respuesta llega tarde o se exagera.",
+      "riesgo_estricto": "Una matriz rígida puede no cubrir un caso atípico; se compensa con una excepción registrada. **Parcial:** SP 800-61 Rev. 3 da factores de evaluación y pide priorizar, no una matriz con niveles; la matriz y sus niveles son del patrón."
     },
     {
       "nombre": "Registro de decisiones obligatorio",
@@ -81,21 +125,26 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IR-5: Incident Monitoring",
+          "clausula": "IR-5: rastrear y documentar los incidentes; la guía dice que los registros incluyen el estado del incidente y la información necesaria para el análisis forense (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: Content of Audit Records",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MA (R3): llevar el estado de cada incidente con un resumen, los indicadores de compromiso, el estado y el plazo previsto de cada acción asignada y los pasos siguientes (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
       "recomendado": "cada decisión se registra con quién, cuándo y por qué",
-      "riesgo_laxo": "Nadie sabe qué se decidió ni quién autorizó.",
-      "riesgo_estricto": "Registrar durante la crisis resta tiempo; se asigna un escriba."
+      "riesgo_laxo": "Decisiones sin rastro; nadie puede reconstruir qué se hizo ni por qué.",
+      "riesgo_estricto": "El registro demora las acciones urgentes; se compensa con plantillas breves. **Parcial:** IR-5 y RS.MA piden rastrear y documentar el incidente; que ninguna acción se ejecute sin su decisión registrada es del patrón."
     },
     {
       "nombre": "Notificación según jurisdicción",
@@ -104,16 +153,31 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IR-6: Incident Reporting",
+          "clausula": "IR-6: exigir que el personal reporte los incidentes sospechosos a la capacidad de respuesta dentro de un plazo definido y reportar la información a las partes definidas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Directiva (UE) 2022/2555 (NIS2)",
+          "clausula": "art. 23, apartado 4: la alerta temprana al CSIRT o a la autoridad competente se presenta sin demora indebida y en cualquier caso en 24 horas desde que se tuvo constancia del incidente significativo, la notificación del incidente en 72 horas y el informe final a más tardar un mes después de la notificación (contrastada con el texto en español de la Directiva (UE) 2022/2555, leído el 2026-12-27 de la copia local descargada de EUR-Lex en una ola previa; fuente no registrada en sources.json)",
+          "enlace": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+        },
+        {
+          "marco": "Reglamento (UE) 2016/679 (RGPD)",
+          "clausula": "art. 33(1): el responsable notifica a la autoridad de control la violación de datos personales sin dilación indebida y, de ser posible, a más tardar 72 horas después de tener constancia, salvo que sea improbable que suponga un riesgo para los derechos y libertades de las personas (contrastada con el texto en inglés del artículo reproducido en gdpr-info.eu, leído el 2026-12-27; EUR-Lex no fue legible desde el entorno y gdpr-info.eu es una reproducción no oficial; fuente no registrada en sources.json)",
+          "enlace": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.CO-02 (R3): hacer las notificaciones conforme a las leyes y reglamentos vigentes según los sectores, las ubicaciones geográficas, la ubicación de los clientes y las demás características de la organización (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
       "recomendado": "las notificaciones externas siguen los plazos y destinatarios de cada jurisdicción",
-      "riesgo_laxo": "Notificaciones tardías o ausentes.",
-      "riesgo_estricto": "Notificar de más genera costos y alarma innecesaria."
+      "riesgo_laxo": "Una notificación legal vence sin que nadie lo note.",
+      "riesgo_estricto": "Mantener la tabla de jurisdicciones cuesta y exige revisión legal. **Parcial:** NIS2 y el RGPD fijan plazos para las entidades y los casos a los que se aplican; si una organización está sujeta y qué régimen le corresponde lo decide el área legal. Los plazos de la prueba son sintéticos y no sustituyen esa decisión."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -122,8 +186,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro contra el acceso, la modificación y el borrado no autorizados, y alertar si se detectan (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.AN-06 (R1 y N2): proteger la confidencialidad y la integridad de los registros de la respuesta y dejar el acceso solo a personal autorizado, porque pueden contener información sensible (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
         }
       ],
       "caracter": "advisory",
@@ -131,7 +205,203 @@
       "prueba": "V04",
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
-      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia. Ninguna fuente enumera las exclusiones."
+    },
+    {
+      "nombre": "Mando único por incidente",
+      "valor": "un responsable por incidente",
+      "componente": "Coordinador de incidentes",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MA-01 (C1): conviene considerar designar un responsable (incident lead) para cada incidente (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "GV.RR-02 (R2): designar a las personas o partes la autoridad necesaria para cumplir sus responsabilidades de respuesta a incidentes (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-8: el plan de respuesta a incidentes designa de forma explícita la responsabilidad de la respuesta y trata el intercambio de información de incidentes (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "cada incidente tiene un solo responsable con autoridad, y solo él da órdenes o transfiere el mando",
+      "riesgo_laxo": "Tres personas dan órdenes contradictorias y nadie responde por el resultado.",
+      "riesgo_estricto": "Un solo mando puede ser un cuello de botella si no está disponible; se compensa con un traspaso registrado. **Parcial:** RS.MA-01 C1 pide considerar designar un responsable; hacerlo una regla y limitar las órdenes a él es del patrón."
+    },
+    {
+      "nombre": "Declaración por criterios de incidente",
+      "valor": "por criterios",
+      "componente": "Coordinador de incidentes",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "DE.AE-08 (R1): aplicar los criterios de incidente a las características conocidas y supuestas de la actividad analizada, y considerar los falsos positivos conocidos para decidir si se declara un incidente (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MA-02 (R1): revisar de forma preliminar un reporte nuevo para verificar que ocurrió un incidente y estimar su gravedad y la urgencia de la respuesta (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-8: el plan de respuesta a incidentes describe la estructura de la capacidad de respuesta, define los incidentes reportables, trata el intercambio de información y designa de forma explícita la responsabilidad de la respuesta (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "un incidente se declara cuando el evento cumple los criterios definidos y se registra quién y con qué criterio lo declaró",
+      "riesgo_laxo": "Se declaran incidentes que no lo son, o no se declara uno real y la respuesta no arranca.",
+      "riesgo_estricto": "Criterios estrictos retrasan la declaración de un incidente nuevo; se compensa con una vía de declaración por excepción registrada. **Parcial:** DE.AE-08 pide aplicar criterios definidos pero no los da; los criterios y la vía por excepción son del patrón."
+    },
+    {
+      "nombre": "Escalamiento autenticado y con evidencia",
+      "valor": "autenticado y con evidencia",
+      "componente": "SOC",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "DE.AE-06 (R1): generar alertas y entregarlas a las herramientas y al personal de ciberseguridad y de respuesta a incidentes, como el SOC y los equipos de respuesta (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.AN-07 (R1): reunir y conservar la evidencia de un incidente según los procedimientos de preservación de evidencia y las políticas de retención de la organización (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2: identificar y autenticar de forma única a los usuarios de la organización y asociar esa identificación con los procesos que actúan en su nombre (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "solo escala quien está identificado como parte del SOC, y cada escalamiento trae su evidencia",
+      "riesgo_laxo": "Un escalamiento falso dispara o frena una declaración, o llega sin evidencia y no se puede verificar.",
+      "riesgo_estricto": "Exigir la evidencia demora el primer aviso; se compensa con un aviso inicial mínimo y la evidencia en el siguiente paso. **Parcial:** DE.AE-06 y RS.AN-07 tratan de entregar alertas y conservar evidencia; ninguna fuente leída fija el formato del escalamiento ni su autenticación. Es del patrón y del dominio 11."
+    },
+    {
+      "nombre": "Plazo de notificación desde la constancia",
+      "valor": "desde que se tuvo constancia",
+      "componente": "Coordinador de incidentes",
+      "fundamento": [
+        {
+          "marco": "Directiva (UE) 2022/2555 (NIS2)",
+          "clausula": "art. 23, apartado 4: los plazos de 24 y 72 horas corren desde que se tuvo constancia del incidente significativo (contrastada con el texto en español de la Directiva (UE) 2022/2555, leído el 2026-12-27 de la copia local descargada de EUR-Lex en una ola previa; fuente no registrada en sources.json)",
+          "enlace": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+        },
+        {
+          "marco": "Reglamento (UE) 2016/679 (RGPD)",
+          "clausula": "art. 33(1): las 72 horas corren desde que el responsable tuvo constancia de la violación; si la notificación no se hace en ese plazo, debe ir acompañada de los motivos de la demora (contrastada con el texto en inglés del artículo reproducido en gdpr-info.eu, leído el 2026-12-27; EUR-Lex no fue legible desde el entorno y gdpr-info.eu es una reproducción no oficial; fuente no registrada en sources.json)",
+          "enlace": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.CO-02 (R2): seguir los procedimientos de coordinación establecidos, que incluyen qué se reporta a quién y cuándo, por ejemplo la notificación inicial y las actualizaciones periódicas (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "el plazo se cuenta desde que la organización tuvo constancia, no desde que se declaró el incidente, y una notificación tardía lleva los motivos de la demora",
+      "riesgo_laxo": "El plazo se cuenta desde la declaración, ya está vencido sin que nadie lo vea, y se notifica tarde sin motivo.",
+      "riesgo_estricto": "Contar desde la constancia adelanta los plazos y presiona al equipo; se compensa con avisos antes del vencimiento. **Parcial:** las normas hablan de tener constancia; cómo se registra ese instante, y que el sistema lo use para calcular los plazos, es del patrón. Si el instante de constancia coincide con la escalación del SOC lo decide el área legal."
+    },
+    {
+      "nombre": "Reclasificación registrada y aprobada",
+      "valor": "con motivo y aprobación del responsable",
+      "componente": "Coordinador de incidentes",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MA-04 (R1): llevar y validar el estado de todos los incidentes en curso para identificar los que necesitan más recursos o un cambio de estrategia, e iniciar los cambios necesarios con rapidez (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MA (N1): la gestión de incidentes supervisa las respuestas a todos los incidentes y cambia prioridades y recursos según haga falta (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-5: rastrear y documentar los incidentes; la guía dice que los registros incluyen el estado del incidente y la información necesaria para el análisis forense (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "cambiar la severidad exige un motivo y la aprobación del responsable del incidente, y queda en el historial",
+      "riesgo_laxo": "Se baja la severidad sin motivo para evitar escalar o notificar, o se cambia sin dejar rastro.",
+      "riesgo_estricto": "Exigir aprobación enlentece un cambio urgente; se compensa con un aprobador suplente. **Parcial:** RS.MA-04 pide seguir el estado y cambiar la estrategia; exigir motivo y aprobación del responsable para cambiar la severidad es del patrón."
+    },
+    {
+      "nombre": "Datos mínimos a terceros con acuerdo",
+      "valor": "datos mínimos y acuerdo vigente",
+      "componente": "Equipos técnicos y gobierno",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.MA-01 (R2): si corresponde, contactar al proveedor de servicios de respuesta a incidentes de la organización para pedir ayuda (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.CO-03 (R1): compartir información con las partes interesadas de forma segura y acorde con los planes de respuesta y con los acuerdos de intercambio de información, incluidos los contratos con proveedores (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RC.CO-03 (R3): seguir las reglas y los protocolos que definen los contratos para el intercambio de información de incidentes entre la organización y sus proveedores (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "a un proveedor o tercero solo se le comparte lo mínimo necesario y con un acuerdo de intercambio vigente",
+      "riesgo_laxo": "Se comparte con un tercero más de lo necesario o sin contrato, y la información se filtra.",
+      "riesgo_estricto": "Exigir el acuerdo antes de compartir demora la ayuda externa en una emergencia; se compensa con acuerdos previos con los proveedores de respuesta. **Parcial:** las fuentes piden respetar los acuerdos y los contratos; la lista de campos mínimos es del patrón y depende del dominio 03."
+    },
+    {
+      "nombre": "Notificación por el rol designado con aprobación",
+      "valor": "rol designado y aprobación",
+      "componente": "Equipos técnicos y gobierno",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.CO-02 (R5): avisar a las fuerzas del orden y a los organismos reguladores según los criterios del plan de respuesta y con la aprobación de la dirección, por medio de personas designadas, de forma coherente con la ley y las políticas de la organización (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-6: exigir que el personal reporte los incidentes sospechosos a la capacidad de respuesta dentro de un plazo definido y reportar la información a las partes definidas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Reglamento (UE) 2016/679 (RGPD)",
+          "clausula": "art. 34(1): cuando es probable que la violación de datos personales suponga un alto riesgo para los derechos y libertades de las personas, el responsable la comunica al interesado sin dilación indebida (contrastada con el texto en inglés del artículo reproducido en gdpr-info.eu, leído el 2026-12-27; EUR-Lex no fue legible desde el entorno y gdpr-info.eu es una reproducción no oficial; fuente no registrada en sources.json)",
+          "enlace": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "una notificación a una autoridad o a los afectados la hace el rol designado y con la aprobación de la dirección",
+      "riesgo_laxo": "Notifica quien no corresponde, sin aprobación y con datos de más, o no notifica nadie porque nadie se siente responsable.",
+      "riesgo_estricto": "La aprobación demora la notificación; se compensa con un aprobador suplente y con plazos que avisan antes. **Parcial:** RS.CO-02 R5 pide personas designadas y aprobación de la dirección; qué rol notifica a quién lo define la organización con su área legal."
     }
   ]
 }
