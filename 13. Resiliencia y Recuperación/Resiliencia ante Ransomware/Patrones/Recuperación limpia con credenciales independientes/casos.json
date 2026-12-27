@@ -23,8 +23,8 @@
     {
       "id": "V02",
       "titulo": "Reconexión prematura",
-      "preparacion": "Restaurar un servicio limpio y pedir la reconexión sin aprobación y con ella",
-      "criterio": "Sin aprobación se rechaza (403) con el motivo aprobacion_requerida; con aprobación, servicio verificado y credenciales rotadas se acepta (200)",
+      "preparacion": "Restaurar un servicio limpio, intentar restaurar hacia un destino que no es el entorno aislado y pedir la reconexión sin aprobación y con ella",
+      "criterio": "Restaurar hacia un destino que no es el entorno aislado se rechaza (403) con el motivo fuera_del_entorno_aislado; sin aprobación se rechaza (403) con el motivo aprobacion_requerida; con aprobación, servicio verificado y credenciales rotadas se acepta (200)",
       "evidencia": "Registro del ejercicio",
       "modo": "parcial",
       "parametros": [
@@ -40,8 +40,8 @@
     {
       "id": "V03",
       "titulo": "Copia con señales",
-      "preparacion": "Restaurar una copia sin verificar, restaurar una copia verificada con un indicador de compromiso y pedir su aprobación y su reconexión",
-      "criterio": "Una copia sin verificar no se restaura (409) con el motivo copia_no_verificada; el servicio con un indicador no se aprueba ni se reconecta (409) con el motivo servicio_no_verificado; el servicio limpio y con su prueba funcional sí se aprueba (200)",
+      "preparacion": "Restaurar una copia sin verificar, restaurar una copia verificada con un indicador de compromiso, restaurar una copia limpia cuya prueba funcional falla y pedir la aprobación y la reconexión de cada servicio",
+      "criterio": "Una copia sin verificar no se restaura (409) con el motivo copia_no_verificada; el servicio con un indicador y el que no pasa su prueba funcional no se aprueban ni se reconectan (409) con el motivo servicio_no_verificado; el servicio limpio y con su prueba funcional sí se aprueba (200)",
       "evidencia": "Resultado del análisis y registro",
       "modo": "parcial",
       "parametros": [
@@ -74,8 +74,8 @@
     {
       "id": "V05",
       "titulo": "Autoridad que inicia la recuperación",
-      "preparacion": "Pedir la autorización de recuperación de un incidente con una persona fuera del equipo de crisis, con un miembro del equipo y sin indicar quién autoriza",
-      "criterio": "La persona fuera del equipo se rechaza (403) con el motivo autoridad_no_designada; un miembro del equipo se acepta (200); omitir quién autoriza se rechaza (400) con el motivo campo_requerido",
+      "preparacion": "Pedir la autorización de recuperación de un incidente con una persona fuera del equipo de crisis, con un miembro del equipo y sin indicar quién autoriza, y pedir una credencial con la autorización emitida y con una que nunca se emitió",
+      "criterio": "La persona fuera del equipo se rechaza (403) con el motivo autoridad_no_designada; un miembro del equipo se acepta (200); omitir quién autoriza se rechaza (400) con el motivo campo_requerido; una credencial pedida con una autorización que nunca se emitió se rechaza (403) con el motivo recuperacion_no_autorizada y con la emitida se acepta (200)",
       "evidencia": "Registro del orquestador",
       "modo": "parcial",
       "parametros": [
@@ -108,8 +108,8 @@
     {
       "id": "V07",
       "titulo": "Copia anterior al compromiso",
-      "preparacion": "Verificar una copia posterior a la fecha estimada del compromiso, una anterior y una sin fecha estimada del compromiso",
-      "criterio": "La posterior se rechaza (409) con el motivo copia_posterior_al_compromiso; sin fecha estimada se rechaza (409) con el motivo fecha_de_compromiso_desconocida; la anterior se acepta (200)",
+      "preparacion": "Verificar una copia posterior a la fecha estimada del compromiso, una del mismo día, una anterior y una sin fecha estimada del compromiso",
+      "criterio": "La posterior y la del mismo día se rechazan (409) con el motivo copia_posterior_al_compromiso; sin fecha estimada se rechaza (409) con el motivo fecha_de_compromiso_desconocida; la anterior se acepta (200)",
       "evidencia": "Registro del orquestador",
       "modo": "parcial",
       "parametros": [

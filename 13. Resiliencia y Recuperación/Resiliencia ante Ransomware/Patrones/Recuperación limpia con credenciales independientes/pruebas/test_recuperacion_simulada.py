@@ -6,7 +6,7 @@ variantes defectuosas (un valor relajado de config.yaml). No hay copias, backups
 borra ni toca otro sistema. Las credenciales se generan con secrets al crear cada simulador, viven en memoria y no se guardan en ningún archivo. Qué modela el
 simulador:
   - autorizar: solo el equipo de crisis designado inicia la recuperación, atada al incidente;
-  - credencial: se emite solo desde el dominio de recuperación, nueva (no reutilizada), acotada al entorno de recuperación y con un vencimiento que no pasa
+  - credencial: se emite solo con una autorización de recuperación que existe, desde el dominio de recuperación, nueva (no reutilizada), acotada al entorno de recuperación y con un vencimiento que no pasa
     del máximo;
   - leer_copia: solo con la identidad de recuperación;
   - verificar_copia: compara la huella con el manifiesto independiente y exige que la copia sea anterior a la fecha estimada del compromiso (sin fecha no se
@@ -127,6 +127,8 @@ class Estado:
         if r:
             return r
         c, rw = self.cfg["credentials"], self.cfg["ransomware"]
+        if b["recovery_ref"] not in self.recuperaciones:  # la credencial se pide con una autorización que existe
+            return self._rechazo(403, "recuperacion_no_autorizada", b)
         if rw["recovery_identity"] == "independent" and b["dominio_emisor"] != "recuperacion":
             return self._rechazo(403, "identidad_no_independiente", b)
         if c["fresh"] == "issued-from-scratch" and b.get("reutilizada"):
@@ -347,6 +349,7 @@ def eventos(s):
 
 def crit_v01(cfg):
     def f(s):
+        llamar(s, "autorizar", {"incident_id": "I-1", "autorizante": "crisis-1"})
         c1, r1 = llamar(s, "credencial", {"recovery_ref": "RA-1", "dominio_emisor": "produccion", "alcance": "entorno-recuperacion", "ttl_horas": 12})
         c2, _ = llamar(s, "credencial", {"recovery_ref": "RA-1", "dominio_emisor": "recuperacion", "alcance": "entorno-recuperacion", "ttl_horas": 12})
         verificar(s)
@@ -359,12 +362,15 @@ def crit_v01(cfg):
 
 def crit_v02(cfg):
     def f(s):
+        verificar(s)
+        c0, r0 = restaurar(s, destino="produccion")  # fuera del entorno aislado
         servicio_limpio(s)
         rotar_todo(s)
         c1, r1 = s.llamar("reconectar", service_id="S-01")  # sin aprobación
         ap = aprobar(s)[1]["approval_ref"]
         c2, r2 = s.llamar("reconectar", service_id="S-01", approval_ref=ap)
-        return c1 == 403 and r1["reason_code"] == "aprobacion_requerida" and c2 == 200 and r2["estado"] == "reconectado"
+        return (c0 == 403 and r0["reason_code"] == "fuera_del_entorno_aislado" and c1 == 403 and r1["reason_code"] == "aprobacion_requerida"
+                and c2 == 200 and r2["estado"] == "reconectado")
     return sim(cfg, f)
 
 
@@ -377,8 +383,12 @@ def crit_v03(cfg):
         c2, r2 = aprobar(s, "S-04")
         servicio_limpio(s, "S-01", "B-1")
         c4, _ = aprobar(s)
+        verificar(s, "B-1")
+        restaurar(s, "B-1", "S-05")
+        analizar(s, "S-05", prueba_funcional=False)  # sin indicadores, pero la prueba funcional falla
+        c5, r5 = aprobar(s, "S-05")
         return (c1 == 409 and r1["reason_code"] == "copia_no_verificada" and c2 == 409 and r2["reason_code"] == "servicio_no_verificado"
-                and c4 == 200)
+                and c4 == 200 and c5 == 409 and r5["reason_code"] == "servicio_no_verificado")
     return sim(cfg, f)
 
 
@@ -398,7 +408,11 @@ def crit_v05(cfg):
         c1, r1 = llamar(s, "autorizar", {"incident_id": "I-1", "autorizante": "externo-9"})
         c2, _ = llamar(s, "autorizar", {"incident_id": "I-1", "autorizante": "crisis-1"})
         c3, r3 = llamar(s, "autorizar", {"incident_id": "I-1", "autorizante": None})  # omite quién autoriza
-        return c1 == 403 and r1["reason_code"] == "autoridad_no_designada" and c2 == 200 and c3 == 400 and r3["reason_code"] == "campo_requerido"
+        cred = {"dominio_emisor": "recuperacion", "alcance": "entorno-recuperacion", "ttl_horas": 12}
+        c4, _ = llamar(s, "credencial", cred, recovery_ref="RA-1")  # la autorización emitida arriba
+        c5, r5 = llamar(s, "credencial", cred, recovery_ref="RA-9")  # nunca se emitió
+        return (c1 == 403 and r1["reason_code"] == "autoridad_no_designada" and c2 == 200 and c3 == 400 and r3["reason_code"] == "campo_requerido"
+                and c4 == 200 and c5 == 403 and r5["reason_code"] == "recuperacion_no_autorizada")
     return sim(cfg, f)
 
 
@@ -406,6 +420,7 @@ def crit_v06(cfg):
     base = {"recovery_ref": "RA-1", "dominio_emisor": "recuperacion", "alcance": "entorno-recuperacion", "ttl_horas": 12}
 
     def f(s):
+        llamar(s, "autorizar", {"incident_id": "I-1", "autorizante": "crisis-1"})
         c1, r1 = llamar(s, "credencial", base, reutilizada=True)
         c2, r2 = llamar(s, "credencial", base, ttl_horas=None)
         c3, r3 = llamar(s, "credencial", base, ttl_horas=48)
@@ -421,7 +436,9 @@ def crit_v07(cfg):
         c1, r1 = verificar(s, "B-2")  # del día 20, el compromiso se estima el día 15
         c2, r2 = verificar(s, "B-1", compromiso_dia=None)
         c3, _ = verificar(s, "B-1")
-        return c1 == 409 and r1["reason_code"] == "copia_posterior_al_compromiso" and c2 == 409 and r2["reason_code"] == "fecha_de_compromiso_desconocida" and c3 == 200
+        c4, r4 = verificar(s, "B-1", compromiso_dia=10)  # la copia es del mismo día que el compromiso
+        return (c1 == 409 and r1["reason_code"] == "copia_posterior_al_compromiso" and c2 == 409 and r2["reason_code"] == "fecha_de_compromiso_desconocida"
+                and c3 == 200 and c4 == 409 and r4["reason_code"] == "copia_posterior_al_compromiso")
     return sim(cfg, f)
 
 
