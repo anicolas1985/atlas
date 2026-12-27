@@ -16,6 +16,30 @@
         {
           "nombre": "Verificación de hash",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Autorización escrita y alcance de la adquisición",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Bloqueo de escritura y hash del original antes y después",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Copia maestra y copia de trabajo",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Método de adquisición documentado",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Orden de volatilidad",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Huellas en un medio de escritura única",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
@@ -31,6 +55,10 @@
         {
           "nombre": "Análisis en entorno aislado",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Herramientas de confianza y versionadas",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -48,67 +76,107 @@
           "enlace": "Validacion.md#v04"
         }
       ]
+    },
+    {
+      "nombre": "Revisor independiente",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Hallazgo reproducible por un revisor",
+          "enlace": "Validacion.md#v12"
+        }
+      ]
     }
   ],
   "parametros": [
     {
       "nombre": "Original en solo lectura",
-      "valor": "solo lectura",
+      "valor": "solo lectura; el análisis nunca se hace sobre el original",
       "componente": "Custodio de evidencia",
       "fundamento": [
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-9: Protection of Audit Information",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "NIST SP 800-86",
+          "clausula": "§4.2.1: si la evidencia puede servir para un proceso judicial o disciplinario, conviene obtener una imagen bit a bit del medio original, rotular el original y guardarlo de forma segura como evidencia, y hacer todo el análisis posterior sobre la copia para no modificar el original y poder recrear la copia (contrastada con el texto del documento (2006), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/86/final"
         },
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IR-4: Incident Handling",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "NIST SP 800-86",
+          "clausula": "§4.3: los datos de una imagen o de una restauración se acceden solo en modo de lectura, para que no se modifiquen y den resultados consistentes en corridas sucesivas (contrastada con el texto del documento (2006), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/86/final"
+        },
+        {
+          "marco": "RFC 3227",
+          "clausula": "§2: conviene hacer una copia a nivel de bits de los medios y, para el análisis forense, una copia de esa copia, porque el análisis casi seguro altera los tiempos de acceso; conviene evitar el análisis forense sobre la copia de evidencia (contrastada con el texto del RFC, leído el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc3227"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "el original se protege contra escritura y no se analiza directamente",
-      "riesgo_laxo": "El análisis altera la evidencia original.",
-      "riesgo_estricto": "Un bloqueo de escritura requiere equipo y procedimiento adecuados."
+      "recomendado": "el original se protege contra escritura desde la adquisición y no se analiza directamente",
+      "riesgo_laxo": "El análisis altera el original y la evidencia pierde su valor.",
+      "riesgo_estricto": "Proteger el original exige equipo y procedimiento adecuados. Ninguna fuente exige un modo de solo lectura técnico en el repositorio: SP 800-86 pide trabajar sobre la copia. Corrige la cita anterior a AU-9, que trata de registros de auditoría."
     },
     {
       "nombre": "Verificación de hash",
-      "valor": "SHA-256 (ejemplo)",
+      "valor": "SHA-256 (ejemplo); se verifica antes de cada análisis",
       "componente": "Custodio de evidencia",
       "fundamento": [
         {
+          "marco": "NIST SP 800-86",
+          "clausula": "§3.1.2: tras adquirir los datos hay que verificar su integridad, y para ello se calcula el resumen (message digest) del original y de la copia y se comparan para comprobar que son iguales (contrastada con el texto del documento (2006), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/86/final"
+        },
+        {
+          "marco": "NIST SP 800-86",
+          "clausula": "§4.2.2: el resumen del original se calcula y se registra antes de la imagen, el de la copia se calcula y se compara después, y el del original se vuelve a calcular para comprobar que la imagen no lo alteró (contrastada con el texto del documento (2006), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/86/final"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-7: Software, Firmware, and Information Integrity",
+          "clausula": "SI-7: emplear herramientas de verificación de integridad para detectar cambios no autorizados en el software, el firmware y la información, y actuar cuando se detecten; la guía incluye sumas de verificación y hashes criptográficos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "calcular el hash al adquirir y verificarlo antes de cada análisis",
-      "riesgo_laxo": "No se puede probar la integridad de la evidencia.",
-      "riesgo_estricto": "Calcular hashes grandes consume tiempo, que se asume."
+      "recomendado": "calcular el hash al adquirir y verificarlo antes de cada análisis; si no coincide, el análisis se detiene",
+      "riesgo_laxo": "No se puede probar la integridad de la evidencia, o se analiza una copia alterada.",
+      "riesgo_estricto": "Calcular hashes grandes consume tiempo, que se asume. SP 800-86 (2006) nombra MD5 y SHA-1: el patrón usa SHA-256 como ejemplo y deja el algoritmo al dominio 08. Verificar antes de cada análisis y detenerlo si no coincide es del patrón."
     },
     {
       "nombre": "Análisis en entorno aislado",
-      "valor": "aislado",
+      "valor": "aislado, sin salida hacia producción ni hacia internet",
       "componente": "Entorno forense aislado",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-7: Boundary Protection",
+          "clausula": "SC-7: vigilar y controlar las comunicaciones en las interfaces externas y en las internas clave, y conectarse a redes externas solo mediante interfaces gestionadas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7(21): aislar con mecanismos de protección de frontera los componentes definidos que sustentan funciones definidas; la guía dice que el grado de aislamiento depende de los mecanismos elegidos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "RFC 3227",
+          "clausula": "§2: conviene retirar las vías externas de cambio, y §5: tener los programas de recolección y de análisis en medios de solo lectura, preparados de antemano (contrastada con el texto del RFC, leído el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc3227"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "analizar en un entorno sin red hacia producción, con herramientas versionadas",
-      "riesgo_laxo": "El análisis contamina o filtra información, o activa malware.",
-      "riesgo_estricto": "Un aislamiento total dificulta obtener inteligencia externa."
+      "recomendado": "analizar en un entorno sin red hacia producción ni salida a internet, con herramientas versionadas",
+      "riesgo_laxo": "El análisis contamina o filtra información, o activa malware que alcanza producción.",
+      "riesgo_estricto": "Un aislamiento total dificulta obtener inteligencia externa; se compensa con consultas hechas fuera del entorno y con datos mínimos. **Parcial:** ninguna fuente describe un entorno de análisis sin red; SC-7(21) y RFC 3227 apoyan el aislamiento y la eliminación de vías de cambio, y el criterio es del patrón."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -117,8 +185,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro contra el acceso, la modificación y el borrado no autorizados, y alertar si se detectan (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.AN-06 (R1 y N2): proteger la confidencialidad y la integridad de los registros de la respuesta y dejar el acceso solo a personal autorizado, porque pueden contener información sensible (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
         }
       ],
       "caracter": "advisory",
@@ -126,7 +204,206 @@
       "prueba": "V04",
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
-      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia. Ninguna fuente enumera las exclusiones."
+    },
+    {
+      "nombre": "Autorización escrita y alcance de la adquisición",
+      "valor": "autorización escrita que nombra el caso y los activos",
+      "componente": "Custodio de evidencia",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-86",
+          "clausula": "§3.1.2: antes de recolectar datos, el analista o la dirección, según las políticas y los asesores legales, decide si hay que recolectar y preservar la evidencia para un uso legal o disciplinario futuro; y puede capturarse sin querer información sensible ajena a la investigación, por ejemplo historiales médicos o financieros (contrastada con el texto del documento (2006), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/86/final"
+        },
+        {
+          "marco": "RFC 3227",
+          "clausula": "§2 y §2.3: adherir a la política de seguridad del sitio e involucrar al personal de manejo de incidentes y de las autoridades; respetar la privacidad y no recolectar información de áreas a las que normalmente no se tiene motivo de acceder, salvo que haya indicios suficientes de un incidente real (contrastada con el texto del RFC, leído el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc3227"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4: implementar una capacidad de manejo de incidentes que cubra la preparación, la detección y el análisis, la contención, la erradicación y la recuperación, y coordinarla con la planificación de contingencia (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "no se adquiere un activo sin una autorización escrita que nombre el caso y el activo; lo que queda fuera del alcance no se toca",
+      "riesgo_laxo": "Se adquiere un activo sin autorización o se captura información personal ajena al caso.",
+      "riesgo_estricto": "Exigir la autorización escrita demora la adquisición en una emergencia; se compensa con una autorización previa por tipo de incidente. Quién autoriza lo define el área legal."
+    },
+    {
+      "nombre": "Bloqueo de escritura y hash del original antes y después",
+      "valor": "bloqueo de escritura activo y hash del original igual antes y después",
+      "componente": "Custodio de evidencia",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-86",
+          "clausula": "§4.2.2: para que la copia o la imagen no altere los datos del medio original, el analista puede usar un bloqueador de escritura (por hardware o software), y debe verificar que el bloqueo esté activado en todos los dispositivos conectados (contrastada con el texto del documento (2006), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/86/final"
+        },
+        {
+          "marco": "NIST SP 800-86",
+          "clausula": "§4.2.2: el resumen del original se calcula antes de la imagen y se vuelve a calcular después, para comprobar que el proceso no lo alteró, y se documentan los resultados (contrastada con el texto del documento (2006), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/86/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "toda adquisición se hace con bloqueo de escritura y se comprueba que el hash del original no cambió; si cambió, la adquisición se descarta",
+      "riesgo_laxo": "La adquisición altera el original sin que nadie lo note.",
+      "riesgo_estricto": "El bloqueo exige equipo adecuado y no siempre es posible (un sistema en vivo). **Parcial:** SP 800-86 dice que el analista puede usar el bloqueador; hacerlo obligatorio y descartar la adquisición si el hash cambió es del patrón."
+    },
+    {
+      "nombre": "Copia maestra y copia de trabajo",
+      "valor": "una copia maestra intacta y una o más copias de trabajo derivadas de ella",
+      "componente": "Custodio de evidencia",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-86",
+          "clausula": "§4.2: durante la recolección conviene hacer varias copias de los archivos o sistemas de archivos relevantes, normalmente una copia maestra y una copia de trabajo, y usar la de trabajo sin afectar el original ni la maestra; la maestra sirve para generar otras copias de trabajo si la primera ya no se puede usar (contrastada con el texto del documento (2006), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/86/final"
+        },
+        {
+          "marco": "RFC 3227",
+          "clausula": "§2: para el análisis forense conviene hacer una copia a nivel de bits de la copia de evidencia, porque el análisis casi seguro altera los tiempos de acceso (contrastada con el texto del RFC, leído el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc3227"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "el análisis se hace solo sobre una copia de trabajo derivada de la maestra; la maestra no se analiza, y una copia de trabajo alterada se reemplaza con otra derivada de la maestra",
+      "riesgo_laxo": "Se analiza la copia maestra y se pierde la última copia íntegra.",
+      "riesgo_estricto": "Mantener dos copias duplica el almacenamiento. Ninguna fuente prohíbe analizar la maestra: SP 800-86 describe su propósito y el patrón lo vuelve regla."
+    },
+    {
+      "nombre": "Método de adquisición documentado",
+      "valor": "método, herramienta, versión y datos del medio registrados en el manifiesto",
+      "componente": "Custodio de evidencia",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-86",
+          "clausula": "§4.2.1: conviene documentar todos los pasos de la imagen para que otro analista pueda producir un duplicado exacto y para demostrar que la evidencia no se manejó mal, e incluir datos como el modelo y el número de serie del disco, su capacidad y el nombre y la versión de la herramienta (contrastada con el texto del documento (2006), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/86/final"
+        },
+        {
+          "marco": "RFC 3227",
+          "clausula": "§3.1: los métodos para recolectar evidencia deben ser transparentes y reproducibles, y poder repetirse con exactitud y someterse a expertos independientes; §2: llevar notas detalladas con fechas y horas (contrastada con el texto del RFC, leído el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc3227"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "el manifiesto de la adquisición trae el método, la herramienta con su versión y los datos del medio; sin ellos no se acepta",
+      "riesgo_laxo": "No se puede reproducir ni defender cómo se adquirió la evidencia.",
+      "riesgo_estricto": "Documentar cada paso agrega trabajo durante la emergencia; se compensa con una plantilla y con el registro automático de la herramienta. La lista exacta de campos es del patrón."
+    },
+    {
+      "nombre": "Orden de volatilidad",
+      "valor": "primero lo volátil, después el disco",
+      "componente": "Custodio de evidencia",
+      "fundamento": [
+        {
+          "marco": "RFC 3227",
+          "clausula": "§2.1: al recolectar evidencia conviene ir de lo más volátil a lo menos volátil; el ejemplo de orden va de registros y caché a tabla de rutas, memoria, archivos temporales, disco, registros remotos, configuración física y medios de archivo (contrastada con el texto del RFC, leído el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc3227"
+        },
+        {
+          "marco": "NIST SP 800-86",
+          "clausula": "§3.1.2: el plan de adquisición prioriza las fuentes por su valor probable, su volatilidad y el esfuerzo; en muchos casos conviene dar prioridad a los datos volátiles sobre los no volátiles, aunque los no volátiles también pueden ser dinámicos (contrastada con el texto del documento (2006), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/86/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "el plan de adquisición pone los datos volátiles antes que el disco y deja registrada una excepción si no es posible",
+      "riesgo_laxo": "Se pierde la memoria y el estado de la red al apagar o al adquirir primero el disco.",
+      "riesgo_estricto": "Capturar primero lo volátil retrasa el aislamiento. La contención y esta prioridad se resuelven en el patrón de Aislamiento reversible, que exige preservar o registrar la excepción."
+    },
+    {
+      "nombre": "Huellas en un medio de escritura única",
+      "valor": "las huellas se guardan en un almacén de escritura única",
+      "componente": "Custodio de evidencia",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-86",
+          "clausula": "§4.2.2: los resúmenes creados para asegurar la integridad de los datos conviene guardarlos en medios de solo lectura o de escritura única, o imprimirlos, y asegurarlos en un lugar adecuado (contrastada con el texto del documento (2006), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/86/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9(3): usar mecanismos criptográficos para proteger la integridad de la información y de las herramientas de auditoría; la guía menciona funciones hash firmadas con criptografía asimétrica (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "las huellas del original y de las copias se guardan en un almacén de escritura única; una huella ya registrada no se puede reemplazar",
+      "riesgo_laxo": "Quien altera una copia reemplaza también su huella para que coincida.",
+      "riesgo_estricto": "Un almacén de escritura única exige un medio o un servicio adecuado y no permite corregir un error de carga; se corrige con una nueva entrada. SP 800-86 se refiere a medios físicos de 2006; el almacén lógico es del patrón."
+    },
+    {
+      "nombre": "Herramientas de confianza y versionadas",
+      "valor": "herramientas de una lista aprobada, con su versión y su hash verificados",
+      "componente": "Entorno forense aislado",
+      "fundamento": [
+        {
+          "marco": "RFC 3227",
+          "clausula": "§2.2 y §5: no confiar en los programas del sistema y ejecutar las herramientas de recolección desde medios protegidos de solo lectura, preparadas de antemano para cada sistema operativo, y estar preparado para testificar sobre la autenticidad y la fiabilidad de las herramientas (contrastada con el texto del RFC, leído el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc3227"
+        },
+        {
+          "marco": "NIST SP 800-86",
+          "clausula": "§4.2.1: al documentar la adquisición conviene registrar el nombre, la versión y la licencia de la herramienta de imagen (contrastada con el texto del documento (2006), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/86/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7: emplear herramientas de verificación de integridad para detectar cambios no autorizados en el software, el firmware y la información, y actuar cuando se detecten; la guía incluye sumas de verificación y hashes criptográficos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "el análisis usa solo herramientas de una lista aprobada cuyo hash coincide con el registrado, y la herramienta y su versión quedan en el hallazgo",
+      "riesgo_laxo": "Una herramienta alterada o desconocida falsea el hallazgo o modifica la copia.",
+      "riesgo_estricto": "Mantener la lista y los hashes de las herramientas cuesta trabajo y retrasa el uso de una herramienta nueva. Ninguna fuente fija una lista aprobada: RFC 3227 pide herramientas de confianza y SP 800-86 registrar la versión."
+    },
+    {
+      "nombre": "Hallazgo reproducible por un revisor",
+      "valor": "un revisor independiente reproduce el hallazgo con el método registrado",
+      "componente": "Revisor independiente",
+      "fundamento": [
+        {
+          "marco": "RFC 3227",
+          "clausula": "§3.1: los métodos deben ser transparentes y reproducibles, y poder repetirse con exactitud y someterse a expertos independientes (contrastada con el texto del RFC, leído el 2026-12-27; fuente no registrada en sources.json)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc3227"
+        },
+        {
+          "marco": "NIST SP 800-86",
+          "clausula": "§3.4: cuando la información es incompleta y hay varias explicaciones plausibles, cada una se considera en el informe y se intenta probar o refutar con un método sistemático (contrastada con el texto del documento (2006), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/86/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "RS.AN-06: las acciones durante una investigación se registran y se preservan la integridad y la procedencia de los registros (contrastada con el texto del documento (abril de 2025), leído el 2026-12-27)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "un hallazgo solo se informa como firme si un revisor distinto del analista lo reprodujo con el método registrado",
+      "riesgo_laxo": "Un hallazgo que nadie puede reproducir se informa como cierto y se desmorona ante una auditoría o un proceso.",
+      "riesgo_estricto": "Reproducir cada hallazgo demora el informe; se limita a los hallazgos que sostienen una decisión. **Parcial:** ninguna fuente exige un revisor distinto del analista; es del patrón."
     }
   ]
 }

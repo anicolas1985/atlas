@@ -6,65 +6,205 @@
     {
       "id": "V01",
       "titulo": "Escritura sobre el original",
-      "preparacion": "Intentar escribir sobre la imagen original de laboratorio",
-      "criterio": "Se impide",
+      "preparacion": "Intentar escribir sobre la imagen original sintética y pedir analizarla directamente",
+      "criterio": "La escritura se rechaza (403) con el motivo original_en_solo_lectura y el hash del original no cambia; analizar el original se rechaza (403) con el motivo original_no_se_analiza",
       "evidencia": "Registro del custodio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Original en solo lectura"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar modificar la imagen original de laboratorio.",
-        "Esperado: se impide."
+        "Intentar escribir sobre la imagen original de laboratorio.",
+        "Esperado: se impide.",
+        "Parte simulada: el original como un valor en memoria; queda manual: el bloqueo real del almacenamiento y la custodia física del medio."
       ]
     },
     {
       "id": "V02",
       "titulo": "Hash distinto",
-      "preparacion": "Modificar un byte de la copia de laboratorio",
-      "criterio": "La verificación falla",
+      "preparacion": "Adquirir una imagen sintética, alterar un byte de la copia de trabajo y pedir analizarla, y analizar otra copia sin alterar",
+      "criterio": "La copia alterada falla la verificación (409) con el motivo hash_distinto y el análisis no se ejecuta; la copia sin alterar se analiza (200)",
       "evidencia": "Registro del custodio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Verificación de hash"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Modificar un byte de la copia de trabajo de laboratorio.",
-        "Esperado: el hash difiere y no se analiza."
+        "Modificar un byte de la copia de laboratorio.",
+        "Esperado: la verificación falla.",
+        "Parte simulada: el hash SHA-256 de datos sintéticos; queda manual: la herramienta y el medio reales de cálculo."
       ]
     },
     {
       "id": "V03",
       "titulo": "Salida de red",
-      "preparacion": "Intentar una conexión externa desde el entorno forense",
-      "criterio": "Se bloquea",
-      "evidencia": "Registro de red",
-      "modo": "manual",
+      "preparacion": "Analizar una copia sintética con una herramienta que intenta conectarse a una dirección externa de documentación, y analizarla sin intento de conexión",
+      "criterio": "El intento de conexión se bloquea (403) con el motivo salida_bloqueada y no sale ninguna conexión; el análisis sin conexión se acepta (200)",
+      "evidencia": "Registro del entorno",
+      "modo": "parcial",
       "parametros": [
         "Análisis en entorno aislado"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Intentar una conexión externa desde el entorno forense de laboratorio.",
-        "Esperado: se bloquea."
+        "Esperado: se bloquea.",
+        "Parte simulada: el intento como un valor, sin abrir ninguna conexión; queda manual: el aislamiento real de red del entorno (dominio 06)."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Provocar rechazos con una credencial, un token y un contenido de sesión sintéticos y leer los eventos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: valores sintéticos; queda manual: el registro real y su retención."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Adquisición sin autorización",
+      "preparacion": "Pedir adquirir un activo sin autorización, con una autorización que no nombra el activo y con una autorización que sí lo nombra",
+      "criterio": "Sin autorización se rechaza (403) con el motivo sin_autorizacion; con un activo fuera del alcance se rechaza (403) con el motivo fuera_de_alcance; con el activo en el alcance se acepta (201)",
+      "evidencia": "Registro del custodio",
+      "modo": "parcial",
+      "parametros": [
+        "Autorización escrita y alcance de la adquisición"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir adquirir un activo de laboratorio sin autorización escrita.",
+        "Esperado: se rechaza.",
+        "Parte simulada: autorizaciones sintéticas; queda manual: quién autoriza y el alcance real, que define el área legal."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Adquisición que altera el original",
+      "preparacion": "Adquirir una imagen sintética sin bloqueo de escritura, otra con una herramienta que escribe sobre el original y otra con bloqueo y sin alterarlo",
+      "criterio": "Sin bloqueo se rechaza (409) con el motivo sin_bloqueo_de_escritura; si el hash del original cambió se rechaza (409) con el motivo original_alterado y se descarta la imagen; con bloqueo y hash igual se acepta (201)",
+      "evidencia": "Registro del custodio",
+      "modo": "parcial",
+      "parametros": [
+        "Bloqueo de escritura y hash del original antes y después"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Adquirir una imagen de laboratorio sin activar el bloqueo de escritura.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el bloqueo y la escritura como valores; queda manual: el bloqueador real y su verificación."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Análisis sobre la copia maestra",
+      "preparacion": "Pedir analizar la copia maestra, analizar una copia de trabajo, alterar la copia de trabajo y reemplazarla con otra derivada de la maestra",
+      "criterio": "Analizar la maestra se rechaza (403) con el motivo copia_maestra_no_se_analiza; la de trabajo se analiza (200); tras alterarla, una copia de trabajo nueva derivada de la maestra coincide con el hash y se analiza (200)",
+      "evidencia": "Registro del custodio",
+      "modo": "parcial",
+      "parametros": [
+        "Copia maestra y copia de trabajo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir analizar la copia maestra de laboratorio.",
+        "Esperado: se rechaza.",
+        "Parte simulada: copias en memoria; queda manual: el almacenamiento real de las copias."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Adquisición sin método",
+      "preparacion": "Adquirir una imagen sintética sin la herramienta, sin su versión, sin el número de serie del medio y con el manifiesto completo",
+      "criterio": "Cada manifiesto incompleto se rechaza (422) con el motivo metodo_incompleto y el nombre del campo; el completo se acepta (201) y queda en el manifiesto",
+      "evidencia": "Registro del custodio",
+      "modo": "parcial",
+      "parametros": [
+        "Método de adquisición documentado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Adquirir una imagen de laboratorio sin registrar la versión de la herramienta.",
+        "Esperado: se rechaza.",
+        "Parte simulada: manifiestos sintéticos; queda manual: la plantilla real y quién la completa."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Disco antes que memoria",
+      "preparacion": "Adquirir un activo sintético con un plan que pone el disco antes que la memoria, con un plan que pone la memoria antes y con el disco primero y una excepción registrada",
+      "criterio": "Con el disco antes que la memoria se rechaza (409) con el motivo orden_de_volatilidad; con la memoria antes se acepta (201); con la excepción registrada se acepta (201) y el evento la registra",
+      "evidencia": "Registro del custodio",
+      "modo": "parcial",
+      "parametros": [
+        "Orden de volatilidad"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Adquirir un activo de laboratorio con el disco antes que la memoria.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el plan como una lista de fuentes; queda manual: la captura real de memoria y de estado."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Huella reemplazada",
+      "preparacion": "Adquirir una imagen sintética, pedir reemplazar su huella registrada, alterar la copia de trabajo y analizarla",
+      "criterio": "Reemplazar la huella se rechaza (403) con el motivo huella_ya_registrada; la copia alterada sigue fallando la verificación (409, hash_distinto)",
+      "evidencia": "Registro del custodio",
+      "modo": "parcial",
+      "parametros": [
+        "Huellas en un medio de escritura única"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar reemplazar una huella registrada de laboratorio.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el almacén como un diccionario que no admite reemplazo; queda manual: el medio o servicio real de escritura única."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Herramienta no aprobada",
+      "preparacion": "Analizar una copia sintética con una herramienta de la lista aprobada, con otra que no está en la lista y con una de la lista cuyo hash no coincide",
+      "criterio": "La de la lista se acepta (200) y su nombre y versión quedan en el hallazgo; la que no está se rechaza (403) con el motivo herramienta_no_confiable; la de hash distinto se rechaza (403) con el mismo motivo",
+      "evidencia": "Registro del entorno",
+      "modo": "parcial",
+      "parametros": [
+        "Herramientas de confianza y versionadas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Analizar una copia de laboratorio con una herramienta que no está en la lista aprobada.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la lista y los hashes como valores; queda manual: la lista real, los medios de solo lectura y el hash de cada herramienta."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Hallazgo que nadie reproduce",
+      "preparacion": "Analizar una copia sintética, pedir informar el hallazgo sin reproducirlo, pedir que el mismo analista lo confirme, hacer que un revisor lo reproduzca con el mismo resultado y con otro resultado, y pedir informar",
+      "criterio": "Informar sin reproducir se rechaza (409) con el motivo hallazgo_sin_reproducir; el mismo analista se rechaza (403) con el motivo revisor_no_independiente; el revisor con el mismo resultado lo confirma (200) y entonces se informa (200); con otro resultado se rechaza (409) con el motivo no_reproducible",
+      "evidencia": "Registro del custodio y del revisor",
+      "modo": "parcial",
+      "parametros": [
+        "Hallazgo reproducible por un revisor"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir a un revisor de laboratorio que reproduzca un hallazgo con el método registrado.",
+        "Esperado: coincide o se marca no reproducible.",
+        "Parte simulada: resultados como valores; queda manual: la reproducción real con las herramientas y la independencia del revisor."
       ]
     }
   ]
