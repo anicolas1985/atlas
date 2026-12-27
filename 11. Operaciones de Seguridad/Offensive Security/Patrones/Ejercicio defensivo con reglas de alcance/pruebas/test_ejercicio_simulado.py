@@ -350,9 +350,12 @@ def crit_v05(cfg):
         listo(s)
         c1, r1 = acc(s, clase="denial_of_service")
         c2, r2 = acc(s, ahora=iso(0, 11))
+        c5, r5 = acc(s, clase="social_engineering_without_approval")
+        c6, r6 = acc(s, clase="data_exfiltration_beyond_proof")
         c3, r3 = sol(s, id="EX-2", dias=20)
         c4, r4 = sol(s, id="EX-3", dias=None)
-        return (c1 == 403 and r1["reason_code"] == "accion_prohibida" and c2 == 403 and r2["reason_code"] == "fuera_de_ventana"
+        return (c1 == 403 and r1["reason_code"] == "accion_prohibida" and c5 == 403 and r5["reason_code"] == "accion_prohibida"
+                and c6 == 403 and r6["reason_code"] == "accion_prohibida" and c2 == 403 and r2["reason_code"] == "fuera_de_ventana"
                 and c3 == 422 and r3["reason_code"] == "ventana_excesiva" and c4 == 422 and r4["reason_code"] == "ventana_requerida")
     return sim(cfg, f)
 
@@ -465,7 +468,9 @@ CRITERIOS = {
     "V03": (crit_v03, [con(CFG, "authorization.authorizer_independent_from_team", False)]),
     "V04": (crit_v04, [con(CFG, "communication.defense_notified_before_start", False), con(CFG, "rules.emergency_stop_enabled", False),
                        con(CFG, "rules.stop_contact_available", False)]),
-    "V05": (crit_v05, [con(CFG, "rules.max_window_days", 30), con(CFG, "rules.time_window_defined", False), con(CFG, "rules.prohibited_actions", [])]),
+    "V05": (crit_v05, [con(CFG, "rules.max_window_days", 30), con(CFG, "rules.time_window_defined", False), con(CFG, "rules.prohibited_actions", []),
+                       con(CFG, "rules.prohibited_actions", ["denial_of_service", "data_exfiltration_beyond_proof"]),
+                       con(CFG, "rules.prohibited_actions", ["denial_of_service", "social_engineering_without_approval"])]),
     "V06": (crit_v06, [con(CFG, "evidence.stored_encrypted", False), con(CFG, "evidence.access_restricted", False)]),
     "V07": (crit_v07, [con(CFG, "evidence.cleanup_verified", False)]),
     "V08": (crit_v08, [con(CFG, "evidence.retention_days", 3650), con(CFG, "evidence.retention_days", 1)]),

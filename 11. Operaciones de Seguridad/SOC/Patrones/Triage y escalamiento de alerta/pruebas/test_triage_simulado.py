@@ -140,6 +140,8 @@ class Estado:
                 ctx, subir = "ausente", True
         base = self._prioridad(impacto, b.get("confianza", "media"))
         prioridad = f"P{max(1, int(base[1]) - 1)}" if subir else base
+        if prioridad not in self.t["priority_levels"]:
+            return self._resp(422, "deny", "prioridad_no_definida", b, rol="sistema")
         id_ = f"AL-{len(self.casos) + 1:02d}"
         dueno = None if self.t["unassigned_alert_allowed"] else self.analistas[len(self.casos) % len(self.analistas)]
         plazo = self.s[f"p{prioridad[1]}_minutes"]
@@ -472,7 +474,7 @@ def crit_v14(cfg):
 CRITERIOS = {
     "V01": (crit_v01, [con(CFG, "triage.unassigned_alert_allowed", True)]),
     "V02": (crit_v02, [con(CFG, "triage.enrich_before_triage", False)]),
-    "V03": (crit_v03, [con(CFG, "sla.p1_minutes", 600), con(CFG, "sla.p2_minutes", 1000), con(CFG, "triage.classify_by", ["impact"])]),
+    "V03": (crit_v03, [con(CFG, "sla.p1_minutes", 600), con(CFG, "sla.p2_minutes", 1000), con(CFG, "triage.classify_by", ["impact"]), con(CFG, "triage.priority_levels", ["P1", "P2", "P3"])]),
     "V04": (crit_v04, [con(CFG, "sla.auto_escalate_on_breach", False)]),
     "V05": (crit_v05, [con(CFG, "escalation.oncall_required", False), con(CFG, "escalation.named_owner_required", False)]),
     "V06": (crit_v06, [con(CFG, "closure.reason_required", False), con(CFG, "closure.false_positive_feedback_to_detection", False)]),

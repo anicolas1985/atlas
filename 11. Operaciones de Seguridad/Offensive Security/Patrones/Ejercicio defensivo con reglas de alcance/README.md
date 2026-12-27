@@ -543,7 +543,7 @@ python3 -m pytest pruebas/ -v   # offline, solo 127.0.0.1 y datos en memoria
 - **Supuestos:** hay un patrocinador con autoridad, una persona de contacto disponible durante la ventana y un canal seguro para la evidencia.
 - **Dependencia con SOC y con Respuesta a Incidentes:** el aviso a la defensa y la atención de un incidente real durante un ejercicio dependen del SOC (dominio 12 para la respuesta) y de la respuesta a incidentes. Solo se registra; no se editó.
 - **Citas:** no tuvieron revisión independiente.
-- **`Baseline.md` y `contrato.json`:** se regeneraron desde `config.yaml`, `arquitectura.json` y `casos.json`.
+- **`Baseline.md` y `contrato.json`:** se regeneraron desde `config.yaml`, `arquitectura.json` y `casos.json`. Las filas anteriores de `Baseline.md` (`target_scope: lab`, `production_actions: not-authorized` y `stop: immediate`) eran marcadores genéricos que no existían en `config.yaml` ni en ninguna otra parte del patrón, y se retiraron al derivar el archivo de la configuración. Su contenido lo cubren `out_of_scope_default: deny` (lo que no está en la lista no se hace, incluida la producción no listada), `scope_listed_explicitly` y `emergency_stop_enabled` (la parada inmediata).
 
 ## Adopción
 

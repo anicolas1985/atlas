@@ -191,6 +191,8 @@ class Estado:
     def op_silencio(self, b):
         ahora = self._ahora(b)
         nuevas = []
+        if self.s["source_heartbeat"] != "contextual":
+            return 200, {"silenciosas": nuevas}
         for fuente in self.inventario:
             ultimo = self.visto.get(fuente, self.altas.get(fuente, 0))
             abierta = any(a["tipo"] == "silencio" and a["source_id"] == fuente for a in self.alertas)
@@ -477,7 +479,7 @@ def crit_v15(cfg):
 
 
 CRITERIOS = {
-    "V01": (crit_v01, [con(CFG, "siem.max_silence_seconds", 86400), con(CFG, "siem.max_silence_seconds", 300)]),
+    "V01": (crit_v01, [con(CFG, "siem.max_silence_seconds", 86400), con(CFG, "siem.max_silence_seconds", 300), con(CFG, "siem.source_heartbeat", "none")]),
     "V02": (crit_v02, [con(CFG, "siem.raw_retention_days", 3650), con(CFG, "siem.raw_retention_days", 1), con(CFG, "siem.raw_retention", "none")]),
     "V03": (crit_v03, [con(CFG, "siem.token_fields", "kept")]),
     "V04": (crit_v04, [con(CFG, "audit.exclude", []), sin_exclusion("credentials"), sin_exclusion("tokens"), sin_exclusion("session_contents")]),
