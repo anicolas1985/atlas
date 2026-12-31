@@ -316,7 +316,8 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 <!-- atlas:stride -->
 | Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |
 |---|---|---|---|---|---|---|
-| F05 | T · Manipulación | Un paquete del registro se altera o se publica de nuevo con la misma versión | Hash del archivo de bloqueo verificado antes de instalar | Huella verificada en la instalación; Archivo de bloqueo obligatorio | [V05](Validacion.md#v05) | guía manual, no ejecutado |
+| F05 | T · Manipulación | Un paquete del registro se altera o se publica de nuevo con la misma versión | Hash del archivo de bloqueo verificado antes de instalar | Huella verificada en la instalación | [V05](Validacion.md#v05) | guía manual, no ejecutado |
+| F05 | T · Manipulación | Las versiones cambian entre builds sin que nadie lo vea. | Archivo de bloqueo obligatorio | Archivo de bloqueo obligatorio | [V01](Validacion.md#v01) | guía manual, no ejecutado |
 | F01 | T · Manipulación | Una versión distinta a la revisada se instala en el build | Archivo de bloqueo obligatorio | Archivo de bloqueo obligatorio | [V01](Validacion.md#v01) | guía manual, no ejecutado |
 | F01 | S · Suplantación | Un paquete de una fuente no permitida (confusión de dependencias) | Fuentes permitidas explícitas | Fuentes permitidas explícitas | [V02](Validacion.md#v02) | guía manual, no ejecutado |
 | F06 | T · Manipulación | El SBOM se altera o no corresponde al artefacto que describe | SBOM firmado y vinculado al artefacto | SBOM firmado y asociado al artefacto | [V06](Validacion.md#v06) | guía manual, no ejecutado |

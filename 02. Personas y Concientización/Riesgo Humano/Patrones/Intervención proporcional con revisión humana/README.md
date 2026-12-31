@@ -413,7 +413,8 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | F04 | I · Divulgación de información | El registro guarda credenciales o tokens | Excluir credenciales y tokens | Datos excluidos del registro | [V04](Validacion.md#v04) | escrito en parte, no ejecutado |
 | F04 | I · Divulgación de información | El registro guarda el nombre de la persona | El registro guarda la referencia seudónima | Referencia seudónima de la persona | [V09](Validacion.md#v09) | escrito en parte, no ejecutado |
 | F08 | S · Suplantación | Otra persona se hace pasar por la persona señalada para impugnar o ver su expediente | Solo la persona señalada impugna su decisión | Impugnación por la persona señalada | [V13](Validacion.md#v13) | escrito en parte, no ejecutado |
-| F08 | R · Repudio | La persona no puede dar su versión ni cuestionar la decisión | Canal de impugnación con plazo y revisión por una persona distinta | Impugnación por la persona señalada; Revisor independiente del analista | [V13](Validacion.md#v13) | escrito en parte, no ejecutado |
+| F08 | R · Repudio | La persona no puede dar su versión ni cuestionar la decisión | Canal de impugnación con plazo y revisión por una persona distinta | Impugnación por la persona señalada | [V13](Validacion.md#v13) | escrito en parte, no ejecutado |
+| F08 | R · Repudio | Quien corrobora decide y no hay una segunda mirada. | Revisor independiente del analista | Revisor independiente del analista | [V07](Validacion.md#v07) | escrito en parte, no ejecutado |
 | F09 | E · Elevación de privilegios | Se invoca un riesgo inminente para saltar la corroboración y castigar | Medida solo técnica, temporal y con revisión humana posterior | Medida cautelar acotada | [V14](Validacion.md#v14) | escrito en parte, no ejecutado |
 <!-- /atlas:stride -->
 

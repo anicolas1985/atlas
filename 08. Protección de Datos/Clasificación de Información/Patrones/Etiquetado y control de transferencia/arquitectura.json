@@ -150,7 +150,8 @@
       "clasificacion": "🔒 interno",
       "validacion": "Denegar por defecto",
       "sin_stride": "El flujo ocurre dentro del motor de clasificación: ambos extremos están en la misma zona, no cruza un límite de confianza y lleva solo la etiqueta y el destino, no el contenido del dataset. Lo que puede fallar al evaluar, que la política decida mal, se prueba en F02 (V02, V03, V07 y V13) y que alguien cambie la política, en F08 (V12). El riesgo residual es que un defecto del propio motor deje pasar una combinación de etiqueta y destino que ninguna fila describe.",
-      "confidencial": false
+      "confidencial": false,
+      "stride": []
     },
     {
       "id": "F02",
@@ -315,10 +316,18 @@
           "amenaza": "No queda rastro de quién cambió la política ni quién la aprobó",
           "mitigacion": "Evento del cambio con sujeto y política",
           "parametros": [
-            "Cambio de política aprobado y registrado",
-            "Campos del evento de decisión"
+            "Cambio de política aprobado y registrado"
           ],
           "caso": "V12"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Sin esos campos no se puede explicar un bloqueo ni reconstruir quién cambió una etiqueta.",
+          "mitigacion": "Campos del evento de decisión",
+          "parametros": [
+            "Campos del evento de decisión"
+          ],
+          "caso": "V11"
         }
       ],
       "confidencial": false
