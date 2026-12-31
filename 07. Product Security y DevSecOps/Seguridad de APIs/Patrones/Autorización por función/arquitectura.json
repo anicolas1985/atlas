@@ -20,6 +20,15 @@
         {
           "id": "G",
           "nombre": "🚪 Gateway<br/>catálogo de rutas y límites"
+        },
+        {
+          "id": "AG",
+          "nombre": "🚪 Gateway administrativo<br/>solo /v1/admin"
+        },
+        {
+          "id": "CAT",
+          "nombre": "📒 Catálogo de rutas",
+          "forma": "doc"
         }
       ]
     },
@@ -77,15 +86,6 @@
       "confidencial": true,
       "stride": [
         {
-          "categoria": "E",
-          "amenaza": "Acceso a rutas administrativas o de depuración olvidadas, o no documentadas",
-          "mitigacion": "Catálogo explícito de rutas y métodos",
-          "parametros": [
-            "Catálogo de rutas"
-          ],
-          "caso": "V03"
-        },
-        {
           "categoria": "T",
           "amenaza": "Uso de un método no previsto (DELETE en una ruta de lectura)",
           "mitigacion": "Rechazar métodos no catalogados con 405",
@@ -93,15 +93,6 @@
             "Catálogo de rutas"
           ],
           "caso": "V04"
-        },
-        {
-          "categoria": "E",
-          "amenaza": "Una función administrativa fuera del prefijo queda al alcance de un usuario común",
-          "mitigacion": "Separar la superficie administrativa y exigir el rol en cada función",
-          "parametros": [
-            "Rutas administrativas separadas"
-          ],
-          "caso": "V13"
         }
       ]
     },
@@ -256,18 +247,87 @@
           "caso": "V07"
         }
       ]
+    },
+    {
+      "id": "F07",
+      "de": "U",
+      "a": "AG",
+      "etiqueta": "función administrativa",
+      "vista": "peticion",
+      "interfaz": "HTTPS · solo el prefijo administrativo",
+      "campos": "ruta, método y token",
+      "clasificacion": "interno",
+      "confidencial": true,
+      "validacion": "Las funciones administrativas no se publican en el gateway general.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una función administrativa fuera del prefijo queda al alcance de un usuario común",
+          "mitigacion": "Separar la superficie administrativa y exigir el rol en cada función",
+          "parametros": [
+            "Rutas administrativas separadas"
+          ],
+          "caso": "V13"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "de": "CAT",
+      "a": "G",
+      "etiqueta": "catálogo vigente",
+      "vista": "peticion",
+      "interfaz": "Publicación del catálogo hacia el gateway",
+      "campos": "rutas y métodos permitidos",
+      "clasificacion": "interno",
+      "confidencial": false,
+      "validacion": "El gateway solo acepta lo que el catálogo lista. Una ruta retirada deja de estar.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Acceso a rutas administrativas o de depuración olvidadas, o no documentadas",
+          "mitigacion": "Catálogo explícito de rutas y métodos",
+          "parametros": [
+            "Catálogo de rutas"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "de": "AP",
+      "a": "A",
+      "etiqueta": "aprobación vigente",
+      "vista": "sensible",
+      "interfaz": "Decisión de la segunda aprobación, con vencimiento",
+      "campos": "aprobador, sujeto, operación y vencimiento",
+      "clasificacion": "interno",
+      "confidencial": false,
+      "validacion": "Una aprobación más vieja que el plazo no autoriza la operación.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una aprobación vencida igual ejecuta la operación sensible",
+          "mitigacion": "Plazo de aprobación; vencido, hay que pedirla de nuevo",
+          "parametros": [
+            "Plazo de aprobación"
+          ],
+          "caso": "V14"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "peticion",
       "titulo": "1. Una petición y su decisión",
-      "texto": "El Gateway comprueba que la ruta y el método están en el catálogo (F01) y consulta la decisión (F02). Solo si se permite llega al servicio con contexto verificado (F03)."
+      "texto": "El catálogo vigente entra al gateway (F08). El gateway general solo acepta rutas y métodos de ese catálogo (F01) y consulta la decisión (F02). Lo administrativo entra por su propio gateway (F07). Solo si se permite llega al servicio con contexto verificado (F03)."
     },
     {
       "id": "sensible",
       "titulo": "2. Operaciones sensibles",
-      "texto": "Las operaciones críticas exigen autenticación reciente y una segunda aprobación antes de ejecutarse (F05)."
+      "texto": "Las operaciones críticas exigen autenticación reciente y una segunda aprobación (F05). Esa aprobación vence (F09): pasada la hora, no alcanza para ejecutar."
     },
     {
       "id": "telemetria",
