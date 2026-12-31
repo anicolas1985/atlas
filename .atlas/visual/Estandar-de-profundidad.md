@@ -4,7 +4,7 @@
 
 ## Por qué existe
 
-Los 94 patrones comparten la misma estructura de página y la misma fuente (`arquitectura.json`), pero no la misma profundidad. `API REST` es la referencia del nivel A. El umbral numérico está debajo de esa referencia a propósito: cumplirlo no repite su contrato ni su trazabilidad.
+Los 94 patrones comparten la misma estructura de página y la misma fuente (`arquitectura.json`), pero no la misma profundidad. `API REST` es a lo que aspira cada patrón dentro de su dominio: el mismo detalle, con la ficha OSA que ese patrón ya cita, no con la información de API REST. El umbral numérico está debajo de esa referencia a propósito.
 
 ## Qué tiene el nivel A (lo que aporta API REST)
 
