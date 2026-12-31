@@ -37,6 +37,11 @@
           "id": "J",
           "nombre": "📜 JWKS<br/>claves públicas",
           "forma": "doc"
+        },
+        {
+          "id": "CA",
+          "nombre": "🏛️ CA de clientes<br/>ancla de confianza",
+          "forma": "doc"
         }
       ]
     },
@@ -91,12 +96,20 @@
         {
           "categoria": "I",
           "amenaza": "Credencial en el repositorio, en la imagen o en una variable de entorno",
-          "mitigacion": "Almacén de secretos con acceso por identidad de la carga y rotación",
+          "mitigacion": "Almacén de secretos con acceso por identidad de la carga",
           "parametros": [
-            "Almacenamiento de la credencial",
-            "Rotación de la credencial"
+            "Almacenamiento de la credencial"
           ],
           "caso": "V08"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Una credencial rotada o revocada sigue abriendo el almacén",
+          "mitigacion": "Rotación de la credencial y rechazo de la anterior",
+          "parametros": [
+            "Rotación de la credencial"
+          ],
+          "caso": "V09"
         }
       ]
     },
@@ -129,15 +142,6 @@
             "Scopes por cliente"
           ],
           "caso": "V02"
-        },
-        {
-          "categoria": "S",
-          "amenaza": "Una client_assertion capturada se reutiliza para obtener otro token",
-          "mitigacion": "Assertion de un solo uso (jti), con vencimiento y audiencia del servidor de autorización",
-          "parametros": [
-            "Autenticación del cliente"
-          ],
-          "caso": "V05"
         }
       ]
     },
@@ -155,13 +159,21 @@
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "Robo del token y uso desde otro servicio",
-          "mitigacion": "Token ligado al certificado y vigencia corta",
+          "amenaza": "Un token robado se usa desde otro servicio",
+          "mitigacion": "Token ligado al certificado del cliente",
           "parametros": [
-            "Ligadura del token al certificado",
-            "Vigencia del access token"
+            "Ligadura del token al certificado"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Un token robado sigue vigente demasiado tiempo",
+          "mitigacion": "Vigencia corta del access token",
+          "parametros": [
+            "Vigencia del access token"
+          ],
+          "caso": "V03"
         }
       ]
     },
@@ -248,8 +260,7 @@
           "amenaza": "El servicio cliente accede a operaciones fuera de su scope",
           "mitigacion": "Autorización por scope en el servicio recurso",
           "parametros": [
-            "Scopes por cliente",
-            "Audiencia del token"
+            "Scopes por cliente"
           ],
           "caso": "V02"
         },
@@ -297,10 +308,19 @@
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "Llamadas de un servicio sin atribución",
-          "mitigacion": "client_id en cada evento",
+          "amenaza": "El evento del gateway lleva el token o la client_assertion",
+          "mitigacion": "Excluir credenciales del evento",
           "parametros": [
             "Datos excluidos de la telemetría"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Una llamada queda registrada sin el servicio que la hizo",
+          "mitigacion": "client_id en cada evento",
+          "parametros": [
+            "Atribución del cliente"
           ],
           "caso": "V07"
         }
@@ -321,12 +341,45 @@
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "Decisiones de autorización sin rastro",
-          "mitigacion": "Evento del recurso con la decisión, sin payload",
+          "amenaza": "El evento del recurso lleva el token o el payload de la decisión",
+          "mitigacion": "Evento con la decisión y sin credenciales",
           "parametros": [
             "Datos excluidos de la telemetría"
           ],
           "caso": "V07"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "La decisión queda registrada sin el servicio que llamó",
+          "mitigacion": "client_id también en el evento del recurso",
+          "parametros": [
+            "Atribución del cliente"
+          ],
+          "caso": "V07"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "de": "CA",
+      "a": "G",
+      "etiqueta": "ancla de confianza",
+      "tipo": "identidad",
+      "vista": "identidad",
+      "interfaz": "Trust store del Gateway, configurado fuera de banda",
+      "campos": "certificado de la CA de clientes",
+      "clasificacion": "interno",
+      "validacion": "El Gateway solo completa mTLS con un certificado de cliente emitido por esa CA.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un certificado emitido por otra CA se presenta como un servicio cliente (T-IS-003)",
+          "mitigacion": "CA de clientes preconfigurada; cualquier otra se rechaza en el handshake",
+          "parametros": [
+            "CA de clientes"
+          ],
+          "caso": "V14"
         }
       ]
     }
