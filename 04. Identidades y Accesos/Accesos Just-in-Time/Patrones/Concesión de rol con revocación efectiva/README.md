@@ -55,12 +55,14 @@ flowchart LR
  B -->|"F05 · validar rol elegible y duración"| POL
  B -->|"F06 · pedir aprobación"| APR
  B -->|"F03 · resultado"| A
+ APR -->|"F09 · decisión del aprobador"| B
  style SOL fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
  style IGA fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#2563eb,stroke-width:1.6px
  linkStyle 3 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 4 stroke:#2563eb,stroke-width:1.6px
 ```
 
 **Qué viaja en estos flujos**
@@ -71,6 +73,7 @@ flowchart LR
 | F05 | Motor JIT → Política de roles elegibles | Consulta de política | role, duración, justificación | 🔒 interno | Se rechaza un rol no elegible o una duración mayor al máximo |
 | F06 | Motor JIT → Aprobador del dueño | Solicitud de aprobación | request_id, rol, recurso | 🔒 interno | El aprobador no puede ser el solicitante |
 | F03 | Motor JIT → Solicitante | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+| F09 | Aprobador del dueño → Motor JIT | Respuesta del aprobador al servicio de concesión | decisión, aprobador y vencimiento | interno | Si el aprobador no responde, no hay concesión. |
 
 **2. Se concede por tiempo limitado**
 
@@ -134,7 +137,7 @@ flowchart LR
 | F08 | Temporizador de revocación → Sesiones y tokens activos | Revocación | subject, sesiones, tokens | 🔒 interno | Se verifica que no queden sesiones activas con el rol |
 | F04 | Motor JIT → Registro protegido | Canal de auditoría aprobado | correlation_id, grant_id, subject_ref, decisión, expires_at, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟨 Gobierno y decisión · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F08 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟨 Gobierno y decisión · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F09 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
@@ -160,6 +163,7 @@ sequenceDiagram
  n_B->>n_POL: F05 · validar rol elegible y duración
  n_B->>n_APR: F06 · pedir aprobación
  n_B->>n_A: F03 · resultado
+ n_APR->>n_B: F09 · decisión del aprobador
  end
  rect rgb(236,253,245)
  Note over n_B,n_C: 2. Se concede por tiempo limitado
@@ -338,13 +342,13 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | F01 | E · Elevación de privilegios | Prolongar la concesión pidiéndola de nuevo sin una nueva aprobación | Toda renovación exige una aprobación nueva | Renovación con nueva aprobación | [V11](Validacion.md#v11) | escrito en parte, no ejecutado |
 | F01 | E · Elevación de privilegios | Pedir el rol sin tarea o sin aprobación | Tarea y aprobación obligatorias; sin ellas, se rechaza | Aprobación y tarea obligatorias | [V02](Validacion.md#v02) | escrito en parte, no ejecutado |
 | F06 | E · Elevación de privilegios | La misma persona pide y aprueba su propia concesión | El aprobador debe ser una persona distinta del solicitante | Aprobador distinto del solicitante | [V07](Validacion.md#v07) | escrito en parte, no ejecutado |
-| F06 | E · Elevación de privilegios | El servicio de aprobación no responde y la concesión se da igual | Ante duda, falla o dependencia caída, no se concede | Denegación por defecto | [V04](Validacion.md#v04) | escrito en parte, no ejecutado |
 | F02 | E · Elevación de privilegios | El rol sigue asignado o la sesión sigue abierta tras el vencimiento | Revocar el rol, cerrar sesiones y confirmar con el destino; no se da por revocada sin confirmación | Confirmación de revocación y cierre de sesión | [V03](Validacion.md#v03) | escrito en parte, no ejecutado |
 | F02 | D · Denegación de servicio | El retiro falla y nadie se entera | Reintento acotado y alerta; no se da por revocada sin confirmación | Reintentos y alerta ante revocación fallida | [V09](Validacion.md#v09) | escrito en parte, no ejecutado |
 | F08 | E · Elevación de privilegios | Un token emitido antes del vencimiento sigue sirviendo después de retirar el rol | Revocar también los tokens emitidos con la concesión | Revocación de tokens emitidos | [V08](Validacion.md#v08) | escrito en parte, no ejecutado |
 | F03 | I · Divulgación de información | La respuesta revela por qué falló la validación | Mensaje genérico al origen; motivo detallado solo en el registro | Respuesta de error genérica | [V13](Validacion.md#v13) | escrito en parte, no ejecutado |
 | F04 | R · Repudio | No se puede demostrar quién tuvo qué acceso y cuándo | Evento por concesión, vencimiento y revocación con los campos mínimos | Campos del evento de concesión | [V10](Validacion.md#v10) | escrito en parte, no ejecutado |
 | F04 | I · Divulgación de información | El registro guarda tokens o credenciales | Excluir credenciales, tokens y contenido de sesión | Datos excluidos del registro | [V05](Validacion.md#v05) | escrito en parte, no ejecutado |
+| F09 | E · Elevación de privilegios | El servicio de aprobación no responde y la concesión se da igual | Ante duda, falla o dependencia caída, no se concede | Denegación por defecto | [V04](Validacion.md#v04) | escrito en parte, no ejecutado |
 <!-- /atlas:stride -->
 
 **Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** F01 (solicitud de una persona no confiable al motor), F06 (aprobación), F02 (concesión al destino), F08 (cierre de sesiones y revocación de tokens), F03 (resultado a la persona) y F04 (eventos al registro) cruzan zonas o llevan identidad o acceso privilegiado. F05 y F07 quedan declarados en «Flujos sin análisis STRIDE».
@@ -373,6 +377,7 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | F08 | Temporizador de revocación → Sesiones y tokens activos | Revocación | subject, sesiones, tokens | 🔒 interno | Se verifica que no queden sesiones activas con el rol |
 | F03 | Motor JIT → Solicitante | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Motor JIT → Registro protegido | Canal de auditoría aprobado | correlation_id, grant_id, subject_ref, decisión, expires_at, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+| F09 | Aprobador del dueño → Motor JIT | Respuesta del aprobador al servicio de concesión | decisión, aprobador y vencimiento | interno | Si el aprobador no responde, no hay concesión. |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético de una concesión (valores ficticios):

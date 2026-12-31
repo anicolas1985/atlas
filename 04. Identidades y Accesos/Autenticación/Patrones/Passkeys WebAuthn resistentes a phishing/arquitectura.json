@@ -34,6 +34,11 @@
           "id": "CRE",
           "nombre": "🗝️ Credenciales públicas<br/>por usuario y RP ID",
           "forma": "datos"
+        },
+        {
+          "id": "POL",
+          "nombre": "📜 Política del autenticador",
+          "forma": "doc"
         }
       ]
     },
@@ -46,7 +51,14 @@
           "id": "C",
           "nombre": "⚙️ Sesión de aplicación<br/>sesión autenticada",
           "forma": "datos"
-        },
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Observabilidad segregada",
+      "tipo": "observabilidad",
+      "nodos": [
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -265,6 +277,29 @@
       "validacion": "El servidor guarda solo la clave pública, ligada al usuario y al RP ID.",
       "confidencial": false,
       "sin_stride": "El alta de passkeys está fuera del alcance del patrón (ficha: «Registro y recuperación de credenciales»); el flujo se muestra solo para decir qué guarda el servidor. Riesgo residual que este patrón no cubre: el registro de un autenticador ajeno por un interno o por ingeniería social y la recuperación débil, que anulan la resistencia al phishing (OSA SP-033, T-PA-009 y T-PA-006)."
+    },
+    {
+      "id": "F09",
+      "de": "B",
+      "a": "POL",
+      "etiqueta": "¿autenticador aceptado?",
+      "vista": "aut",
+      "interfaz": "Política local del relying party",
+      "campos": "tipo de autenticador y métodos de fallback",
+      "clasificacion": "interno",
+      "confidencial": false,
+      "validacion": "No hay fallback a contraseña ni a OTP por SMS.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un ataque de degradación obliga a usar una contraseña o un SMS (T-PA-010)",
+          "mitigacion": "Sin fallback a un factor que se pueda robar por phishing",
+          "parametros": [
+            "Sin fallback a contraseña"
+          ],
+          "caso": "V12"
+        }
+      ]
     }
   ],
   "vistas": [

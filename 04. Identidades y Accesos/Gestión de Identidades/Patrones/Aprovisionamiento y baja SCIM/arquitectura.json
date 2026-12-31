@@ -29,6 +29,10 @@
           "id": "APR",
           "nombre": "✅ Aprobación de cambios sensibles",
           "forma": "decision"
+        },
+        {
+          "id": "REC",
+          "nombre": "⏱ Reloj de reconciliación"
         }
       ]
     },
@@ -161,15 +165,6 @@
           "caso": "V08"
         },
         {
-          "categoria": "E",
-          "amenaza": "Se declara completa una baja que la aplicación no aplicó",
-          "mitigacion": "Confirmar la baja leyendo el recurso en la aplicación",
-          "parametros": [
-            "Confirmación de la baja"
-          ],
-          "caso": "V04"
-        },
-        {
           "categoria": "D",
           "amenaza": "La aplicación responde con error a la baja y nadie se entera",
           "mitigacion": "Reintento acotado y alerta cuando se agotan",
@@ -177,15 +172,6 @@
             "Reintentos acotados y alerta ante fallo"
           ],
           "caso": "V09"
-        },
-        {
-          "categoria": "E",
-          "amenaza": "Una cuenta sin persona activa sobrevive porque la baja falló o nunca se envió",
-          "mitigacion": "Reconciliación periódica con la fuente autoritativa",
-          "parametros": [
-            "Reconciliación obligatoria"
-          ],
-          "caso": "V02"
         }
       ],
       "confidencial": true
@@ -268,6 +254,52 @@
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "B",
+      "a": "REC",
+      "etiqueta": "programar reconciliación",
+      "vista": "scim",
+      "interfaz": "Agenda interna",
+      "campos": "periodo y fuente de identidad",
+      "clasificacion": "interno",
+      "confidencial": false,
+      "validacion": "La reconciliación corre aunque no llegue un evento de baja.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una cuenta sin persona activa sobrevive porque la baja falló o nunca se envió",
+          "mitigacion": "Reconciliación periódica con la fuente autoritativa",
+          "parametros": [
+            "Reconciliación obligatoria"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "de": "REC",
+      "a": "B",
+      "etiqueta": "cuentas fuera de la fuente",
+      "vista": "scim",
+      "interfaz": "Resultado de la comparación",
+      "campos": "cuentas presentes en el destino y ausentes en la fuente",
+      "clasificacion": "interno",
+      "confidencial": false,
+      "validacion": "Una cuenta que la fuente ya no tiene se confirma dada de baja.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Se declara completa una baja que la aplicación no aplicó",
+          "mitigacion": "Confirmar la baja leyendo el recurso en la aplicación",
+          "parametros": [
+            "Confirmación de la baja"
+          ],
+          "caso": "V04"
+        }
+      ]
     }
   ],
   "vistas": [

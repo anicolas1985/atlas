@@ -76,12 +76,14 @@ flowchart LR
   B["🛡️ Relying Party<br/>desafío, origen, firma"]
   CHA{{"🎲 Desafío de un solo uso<br/>challenge"}}
   CRE[("🗝️ Credenciales públicas<br/>por usuario y RP ID")]
+  POL[/"📜 Política del autenticador"/]
  end
  B -->|"F05 · emitir challenge"| CHA
  A -->|"F06 · solicitar firma"| SEC
  A -->|"F01 · aserción WebAuthn"| B
  B -->|"F07 · validar firma con clave pública"| CRE
  B -->|"F03 · resultado"| A
+ B -->|"F09 · ¿autenticador aceptado?"| POL
  style CLI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
  style RP fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
@@ -89,6 +91,7 @@ flowchart LR
  linkStyle 2 stroke:#2563eb,stroke-width:1.6px
  linkStyle 3 stroke:#2563eb,stroke-width:1.6px
  linkStyle 4 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 5 stroke:#2563eb,stroke-width:1.6px
 ```
 
 **Qué viaja en estos flujos**
@@ -100,6 +103,7 @@ flowchart LR
 | F01 | Navegador y autenticador → Relying Party | HTTPS, aserción WebAuthn | credentialId, clientDataJSON, authenticatorData, signature | 🔒 interno; la clave privada nunca viaja | El servidor valida desafío de un solo uso, origen, hash del rpId, firma y banderas de presencia y verificación de usuario según política. |
 | F07 | Relying Party → Credenciales públicas | Verificación | credential_id, firma, contador | 🔒 interno | Si el contador guardado o el recibido es distinto de cero y el recibido no es mayor, se trata como señal de un autenticador clonado: se rechaza y se registra. |
 | F03 | Relying Party → Navegador y autenticador | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+| F09 | Relying Party → Política del autenticador | Política local del relying party | tipo de autenticador y métodos de fallback | interno | No hay fallback a contraseña ni a OTP por SMS. |
 
 **3. Se abre la sesión de la aplicación**
 
@@ -113,12 +117,15 @@ flowchart LR
  end
  subgraph APP["Aplicación<br/>&nbsp;"]
   C[("⚙️ Sesión de aplicación<br/>sesión autenticada")]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
   L[("🗄️ Registro protegido")]
  end
  B -->|"F02 · sesión autenticada 🔒"| C
  B -.->|"F04 · decisión y correlación"| L
  style RP fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
  style APP fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#d97706,stroke-width:1.6px
 ```
@@ -130,7 +137,7 @@ flowchart LR
 | F02 | Relying Party → Sesión de aplicación | Cookie de sesión segura | session_id, auth_method, assurance | 🔒 confidencial (sesión) | La aplicación verifica la sesión y la autorización; nunca recibe la clave privada. |
 | F04 | Relying Party → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F08 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F09 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
@@ -147,6 +154,7 @@ sequenceDiagram
  participant n_B as 🛡️ Relying Party<br/>desafío, origen, firma
  participant n_CHA as 🎲 Desafío de un solo uso<br/>challenge
  participant n_CRE as 🗝️ Credenciales públicas<br/>por usuario y RP ID
+ participant n_POL as 📜 Política del autenticador
  participant n_C as ⚙️ Sesión de aplicación<br/>sesión autenticada
  participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
@@ -154,12 +162,13 @@ sequenceDiagram
  n_A->>n_B: F08 · alta de la clave pública
  end
  rect rgb(236,253,245)
- Note over n_A,n_CRE: 2. Inicia sesión con un desafío
+ Note over n_A,n_POL: 2. Inicia sesión con un desafío
  n_B->>n_CHA: F05 · emitir challenge
  n_A->>n_SEC: F06 · solicitar firma
  n_A->>n_B: F01 · aserción WebAuthn
  n_B->>n_CRE: F07 · validar firma con clave pública
  n_B->>n_A: F03 · resultado
+ n_B->>n_POL: F09 · ¿autenticador aceptado?
  end
  rect rgb(255,244,229)
  Note over n_B,n_L: 3. Se abre la sesión de la aplicación
@@ -320,6 +329,7 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | F03 | I · Divulgación de información | La respuesta revela por qué falló la validación | Mensaje genérico al origen; motivo detallado solo en el registro | Respuesta de error genérica | [V11](Validacion.md#v11) | escrito en parte, no ejecutado |
 | F04 | R · Repudio | No se puede demostrar cómo se autenticó cada sesión | Evento correlacionado por decisión con los campos mínimos | Campos del evento de decisión | [V10](Validacion.md#v10) | escrito en parte, no ejecutado |
 | F04 | I · Divulgación de información | El registro guarda tokens, identificadores de sesión o credenciales | Excluir credenciales, tokens y contenido de sesión | Datos excluidos del registro | [V05](Validacion.md#v05) | escrito en parte, no ejecutado |
+| F09 | S · Suplantación | Un ataque de degradación obliga a usar una contraseña o un SMS (T-PA-010) | Sin fallback a un factor que se pueda robar por phishing | Sin fallback a contraseña | [V12](Validacion.md#v12) | guía manual, no ejecutado |
 <!-- /atlas:stride -->
 
 **Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** F05 (desafío), F01 (aserción), F07 (contador), F02 (sesión), F03 (resultado) y F04 (registro) llevan identidad o cruzan zonas y tienen filas. F06 y F08 quedan declarados en «Flujos sin análisis STRIDE».
@@ -350,6 +360,7 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | F03 | Relying Party → Navegador y autenticador | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Relying Party → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 | F08 | Navegador y autenticador → Relying Party | HTTPS, registro WebAuthn | credentialId, attestationObject, clientDataJSON | 🔒 interno; la clave privada nunca viaja | El servidor guarda solo la clave pública, ligada al usuario y al RP ID. |
+| F09 | Relying Party → Política del autenticador | Política local del relying party | tipo de autenticador y métodos de fallback | interno | No hay fallback a contraseña ni a OTP por SMS. |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético de una aserción (valores ficticios; la clave privada nunca viaja):
@@ -378,6 +389,7 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Sesión nueva al autenticar | `identificador nuevo tras la aserción` | Sesión de aplicación | [OWASP Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) · sección «Renew the Session ID After Any Privilege Level Change»: la aplicación debe renovar el identificador de sesión tras cualquier cambio de nivel de privilegio, en particular durante la autenticación, y destruir el identificador anterior; es obligatorio para prevenir la fijación de sesión (contrastada con la hoja de Session Management de OWASP leída el 2026-12-22) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V09 |
 | Campos del evento de decisión | `identificadores, decisión, motivo y versión de la política` | Registro protegido | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AU-3: el registro debe permitir establecer qué ocurrió, cuándo, dónde, la fuente, el resultado y la identidad asociada. Cobertura parcial: no nombra `correlation_id`, `reason_code`, la versión de política ni `auth_method`; este último es un campo propio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V10 |
 | Respuesta de error genérica | `sin detalle de la validación` | Relying Party | [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) · sección «Authentication Responses»: en cualquier mecanismo de autenticación la aplicación debe responder con un mensaje de error genérico, ya sea que el identificador o la contraseña sean incorrectos, que la cuenta no exista o que esté bloqueada o deshabilitada, para no crear un factor de discrepancia que permita enumerar usuarios. Cobertura parcial: no menciona aserciones WebAuthn; extender el mensaje único a los rechazos por origen, desafío o contador es criterio del patrón (contrastada con la hoja de Authentication de OWASP leída el 2026-12-22) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V11 |
+| Sin fallback a contraseña | `prohibido` | Relying party | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V12 |
 <!-- /atlas:parametros -->
 
 ### Qué respalda cada cita y qué falta
@@ -416,6 +428,7 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 | Sesión nueva al autenticar | `identificador nuevo tras la aserción` | emitir un identificador de sesión nuevo al autenticar y destruir el anterior | Un identificador impuesto antes de autenticar pasa a ser una sesión autenticada. | Pérdida de datos de la sesión anónima al renovarla; se migran los necesarios. | V09 |
 | Campos del evento de decisión | `identificadores, decisión, motivo y versión de la política` | cada decisión lleva timestamp, correlation_id, subject_ref, decision, reason_code, policy_version y auth_method | No se puede demostrar cómo se autenticó una sesión. | Más volumen de registro; se acota con la exclusión de tokens y credenciales. | V10 |
 | Respuesta de error genérica | `sin detalle de la validación` | el cliente recibe un único mensaje de autenticación fallida; el motivo detallado va al registro | La respuesta dice a quien prueba aserciones ajenas qué comprobación falló (origen, desafío, contador, verificación). | Un usuario legítimo no sabe por qué falla y depende del soporte. | V11 |
+| Sin fallback a contraseña | `prohibido` | la passkey no convive con un fallback a contraseña, OTP por SMS o pregunta de recuperación | El atacante degrada el flujo y roba el factor que sí se puede pescar (T-PA-010). | Quien pierde el autenticador no entra hasta recuperar la passkey por un canal ya revisado. | V12 |
 <!-- /atlas:riesgos -->
 
 ### Ingeniería: componentes, artefactos y pruebas

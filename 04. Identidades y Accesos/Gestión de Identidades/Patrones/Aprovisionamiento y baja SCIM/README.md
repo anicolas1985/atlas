@@ -99,6 +99,7 @@ Operaciones SCIM; en la baja también se cierran sesiones y tokens.
 flowchart LR
  subgraph IAM["Orquestador IAM<br/>&nbsp;"]
   B["🛡️ Orquestador IAM<br/>origen, orden, idempotencia"]
+  REC["⏱ Reloj de reconciliación"]
  end
  subgraph APP["Aplicaciones (SCIM)<br/>&nbsp;"]
   C[("⚙️ Aplicación SCIM<br/>cuenta y sesiones")]
@@ -110,12 +111,16 @@ flowchart LR
  B -->|"F02 · cambio en la cuenta por SCIM 🔒"| C
  C -->|"F07 · bloquear sesiones y tokens en la baja"| SES
  B -.->|"F04 · decisión y correlación"| L
+ B -->|"F08 · programar reconciliación"| REC
+ REC -->|"F09 · cuentas fuera de la fuente"| B
  style IAM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
  style APP fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
  style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#d97706,stroke-width:1.6px
+ linkStyle 3 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 4 stroke:#2563eb,stroke-width:1.6px
 ```
 
 **Qué viaja en estos flujos**
@@ -125,8 +130,10 @@ flowchart LR
 | F02 | Orquestador IAM → Aplicación SCIM | HTTPS SCIM PATCH sobre el usuario | op, path, value, externalId | 🔒 confidencial (identidad de persona) | El proveedor SCIM autentica al cliente y verifica el recurso; el orquestador confirma la baja y la revocación de sesiones. |
 | F07 | Aplicación SCIM → Sesiones y tokens activos | Revocación | subject, sesiones | 🔒 interno | La baja se verifica por aplicación |
 | F04 | Orquestador IAM → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+| F08 | Orquestador IAM → Reloj de reconciliación | Agenda interna | periodo y fuente de identidad | interno | La reconciliación corre aunque no llegue un evento de baja. |
+| F09 | Reloj de reconciliación → Orquestador IAM | Resultado de la comparación | cuentas presentes en el destino y ausentes en la fuente | interno | Una cuenta que la fuente ya no tiene se confirma dada de baja. |
 
-_Zonas: 🟨 Gobierno y decisión · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟨 Gobierno y decisión · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F09 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
@@ -142,6 +149,7 @@ sequenceDiagram
  participant n_B as 🛡️ Orquestador IAM<br/>origen, orden, idempotencia
  participant n_REG as 📋 Reglas de ciclo de vida<br/>entrada · cambio · baja
  participant n_APR as ✅ Aprobación de cambios sensibles
+ participant n_REC as ⏱ Reloj de reconciliación
  participant n_C as ⚙️ Aplicación SCIM<br/>cuenta y sesiones
  participant n_SES as 🔌 Sesiones y tokens activos
  participant n_L as 🗄️ Registro protegido
@@ -160,6 +168,8 @@ sequenceDiagram
  n_B->>n_C: F02 · cambio en la cuenta por SCIM 🔒
  n_C->>n_SES: F07 · bloquear sesiones y tokens en la baja
  n_B-->>n_L: F04 · decisión y correlación
+ n_B->>n_REC: F08 · programar reconciliación
+ n_REC->>n_B: F09 · cuentas fuera de la fuente
  end
 ```
 <!-- /atlas:secuencia -->
@@ -318,13 +328,13 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | F06 | E · Elevación de privilegios | El solicitante de un cambio sensible lo aprueba él mismo o se aplica sin aprobación | La aprobación la da un rol distinto al solicitante | Aprobación de cambios sensibles | [V10](Validacion.md#v10) | escrito en parte, no ejecutado |
 | F02 | S · Suplantación | Una petición SCIM falsa o con un token robado o vencido crea, modifica o da de baja cuentas | Autenticar al cliente SCIM con un token de vida limitada | Autenticación del cliente SCIM | [V07](Validacion.md#v07) | escrito en parte, no ejecutado |
 | F02 | I · Divulgación de información | Los datos de la persona viajan sin cifrar hacia la aplicación | TLS obligatorio en la comunicación SCIM | Canal cifrado en SCIM | [V08](Validacion.md#v08) | escrito en parte, no ejecutado |
-| F02 | E · Elevación de privilegios | Se declara completa una baja que la aplicación no aplicó | Confirmar la baja leyendo el recurso en la aplicación | Confirmación de la baja | [V04](Validacion.md#v04) | escrito en parte, no ejecutado |
 | F02 | D · Denegación de servicio | La aplicación responde con error a la baja y nadie se entera | Reintento acotado y alerta cuando se agotan | Reintentos acotados y alerta ante fallo | [V09](Validacion.md#v09) | escrito en parte, no ejecutado |
-| F02 | E · Elevación de privilegios | Una cuenta sin persona activa sobrevive porque la baja falló o nunca se envió | Reconciliación periódica con la fuente autoritativa | Reconciliación obligatoria | [V02](Validacion.md#v02) | escrito en parte, no ejecutado |
 | F07 | E · Elevación de privilegios | La cuenta se deshabilita pero las sesiones y los tokens siguen abiertos | Revocar sesiones y tokens como paso explícito y verificado | Revocación de sesiones separada | [V03](Validacion.md#v03) | escrito en parte, no ejecutado |
 | F03 | I · Divulgación de información | La respuesta revela por qué falló la validación | Mensaje genérico al origen; motivo detallado solo en el registro | Respuesta de error genérica | [V12](Validacion.md#v12) | escrito en parte, no ejecutado |
 | F04 | R · Repudio | No se puede demostrar cuándo se dio de baja a una persona y en qué aplicaciones | Evento correlacionado por decisión con los campos mínimos | Campos del evento de decisión | [V11](Validacion.md#v11) | escrito en parte, no ejecutado |
 | F04 | I · Divulgación de información | El registro guarda credenciales o tokens | Excluir credenciales, tokens y contenido de sesión | Datos excluidos del registro | [V05](Validacion.md#v05) | escrito en parte, no ejecutado |
+| F08 | E · Elevación de privilegios | Una cuenta sin persona activa sobrevive porque la baja falló o nunca se envió | Reconciliación periódica con la fuente autoritativa | Reconciliación obligatoria | [V02](Validacion.md#v02) | escrito en parte, no ejecutado |
+| F09 | E · Elevación de privilegios | Se declara completa una baja que la aplicación no aplicó | Confirmar la baja leyendo el recurso en la aplicación | Confirmación de la baja | [V04](Validacion.md#v04) | escrito en parte, no ejecutado |
 <!-- /atlas:stride -->
 
 **Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** F01 (evento de la fuente), F06 (aprobación), F02 (SCIM), F07 (sesiones), F03 (resultado) y F04 (registro) tienen filas. F05 queda declarado en «Flujos sin análisis STRIDE».
@@ -353,6 +363,8 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | F07 | Aplicación SCIM → Sesiones y tokens activos | Revocación | subject, sesiones | 🔒 interno | La baja se verifica por aplicación |
 | F03 | Orquestador IAM → Fuente autoritativa de personas | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Orquestador IAM → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+| F08 | Orquestador IAM → Reloj de reconciliación | Agenda interna | periodo y fuente de identidad | interno | La reconciliación corre aunque no llegue un evento de baja. |
+| F09 | Reloj de reconciliación → Orquestador IAM | Resultado de la comparación | cuentas presentes en el destino y ausentes en la fuente | interno | Una cuenta que la fuente ya no tiene se confirma dada de baja. |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético de un evento de baja (valores ficticios):
