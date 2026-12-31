@@ -108,6 +108,8 @@ flowchart LR
  subgraph DES["Entornos de despliegue<br/>&nbsp;"]
   C[("⚙️ Entorno de despliegue<br/>solo el digest decidido")]
   APR["✅ Aprobación por riesgo"]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
   L[("🗄️ Registro protegido")]
  end
  POL -->|"F07 · solicitar aprobación si el riesgo lo exige"| APR
@@ -115,6 +117,7 @@ flowchart LR
  B -.->|"F04 · decisión y correlación"| L
  style PIP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
  style DES fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#d97706,stroke-width:1.6px
@@ -128,7 +131,7 @@ flowchart LR
 | F02 | Pipeline y motor de política → Entorno de despliegue | API de despliegue por digest | release_id, digest, decision, policy_version | 🔒 confidencial | El desplegador verifica que el digest promovido coincide con el evaluado. |
 | F04 | Pipeline y motor de política → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

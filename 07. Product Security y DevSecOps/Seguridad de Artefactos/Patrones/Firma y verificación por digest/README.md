@@ -103,6 +103,8 @@ flowchart LR
  subgraph ADM["Admisión de despliegue<br/>&nbsp;"]
   C[("⚙️ Admisión de despliegue<br/>solo lo verificado")]
   POL{{"⚖️ Política de firmantes aceptados"}}
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
   L[("🗄️ Registro protegido")]
  end
  C -->|"F07 · ¿firmante aceptado?"| POL
@@ -110,6 +112,7 @@ flowchart LR
  B -.->|"F04 · decisión y correlación"| L
  style REG fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
  style ADM fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#d97706,stroke-width:1.6px
@@ -123,7 +126,7 @@ flowchart LR
 | F02 | Registro y verificador de firma → Admisión de despliegue | Solicitud de despliegue por digest | image_ref, signature_ref | 🔒 confidencial | La admisión verifica digest y política de firma antes de admitir. |
 | F04 | Registro y verificador de firma → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

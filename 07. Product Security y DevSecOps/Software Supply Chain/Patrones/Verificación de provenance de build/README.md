@@ -99,6 +99,8 @@ flowchart LR
  end
  subgraph CTR["Control de despliegue<br/>&nbsp;"]
   C[("⚙️ Control de despliegue<br/>solo digest comprobado")]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
   L[("🗄️ Registro protegido")]
  end
  B -->|"F06 · contrastar con lo esperado"| POL
@@ -106,6 +108,7 @@ flowchart LR
  B -.->|"F04 · decisión y correlación"| L
  style VER fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
  style CTR fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#d97706,stroke-width:1.6px
@@ -119,7 +122,7 @@ flowchart LR
 | F02 | Registro y verificador de provenance → Control de despliegue | Decisión de promoción por digest | artifact_digest, provenance_ref, decision | 🔒 interno | El desplegador solo usa un digest comprobado y no confía en etiquetas mutables. |
 | F04 | Registro y verificador de provenance → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🧪 Aislado / recuperación · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🧪 Aislado / recuperación · 🟧 Borde · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

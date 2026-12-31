@@ -107,6 +107,8 @@ flowchart LR
  subgraph GAT["Control de entrega<br/>&nbsp;"]
   C[("⚙️ Backlog y gate<br/>decisión contextual")]
   EXC[/"📝 Excepción con vencimiento"/]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
   L[("🗄️ Registro protegido")]
  end
  B -->|"F02 · SBOM y hallazgos"| C
@@ -116,6 +118,7 @@ flowchart LR
  style COD fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
  style CI fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
  style GAT fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#2563eb,stroke-width:1.6px
@@ -131,7 +134,7 @@ flowchart LR
 | F03 | Generador SBOM y SCA → Repositorio y lockfile | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Generador SBOM y SCA → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟨 Gobierno y decisión. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F08 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟨 Gobierno y decisión · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F08 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
