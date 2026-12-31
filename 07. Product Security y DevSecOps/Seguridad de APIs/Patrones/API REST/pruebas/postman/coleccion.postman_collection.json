@@ -2,7 +2,7 @@
   "info": {
     "name": "API REST · casos de prueba",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Generada desde casos.json; no editar a mano. Solo para un laboratorio autorizado y datos sintéticos.\nEstado: casos escritos, no ejecutados contra ningún entorno real.\n\nV02 · Token inválido (Parcial (requiere Runner o SIEM)):\n  1. Comprobar en la telemetría autorizada que las decisiones de rechazo carecen de operación en backend.\nV03 · Objeto de otro tenant (Parcial (requiere Runner o SIEM)):\n  1. Correlacionar la decisión y revisar el filtro por tenant aplicado al recurso.\nV05 · Cuota por sujeto (Parcial (requiere Runner o SIEM)):\n  1. En el Runner de Postman (o con `newman -n`), fijar iteraciones = cuota por minuto + 10 y sin pausa entre ellas.\n  2. Esperado: al menos una respuesta 429; en la última iteración la colección verifica que se vio un 429.\n  3. Revisar en el SIEM el conteo por sujeto.\n  4. Comparar solicitudes aceptadas y rechazadas por sujeto y ventana con la política aprobada.\nV06 · Ruta no publicada (Parcial (requiere Runner o SIEM)):\n  1. Correlacionar con inventario y telemetría de ingreso del backend para confirmar la decisión de routing.\nV07 · Pérdida de telemetría (Manual (guía en la colección y aquí)):\n  1. Interrumpir la fuente F10 (Gateway o Backend) en el laboratorio.\n  2. Medir el tiempo hasta la alerta de pérdida de cobertura en el SIEM y compararlo con el objetivo definido.\n  3. Restablecer la fuente y registrar la evidencia.\nV08 · Clave JWKS desconocida (Parcial (requiere Runner o SIEM)):\n  1. Cortar el acceso del gateway al JWKS en el laboratorio.\n  2. Presentar un token con un kid ausente de la caché y, si el token trae jku, con un origen distinto del JWKS preconfigurado.\n  3. Esperado: 401; el gateway no descarga ni acepta esa clave ni refresca sin límite.\nV09 · PDP no disponible (Manual (guía en la colección y aquí)):\n  1. Dejar no disponible el PDP en el laboratorio.\n  2. Pedir un objeto propio con un token válido.\n  3. Esperado: no se concede acceso protegido salvo un modo de degradación autorizado y evaluado.\nV10 · Acceso directo al backend (Manual (guía en la colección y aquí)):\n  1. Desde una red externa del laboratorio, intentar conectar al backend sin pasar por el Gateway.\n  2. Esperado: no alcanzable (sin respuesta o rechazo de red).\n  3. Guardar la evidencia de conectividad autorizada.\nV11 · Flujo de autorización del cliente (Manual (guía en la colección y aquí)):\n  1. Con un cliente de laboratorio, solicitar el flujo implícito y el de contraseña.\n  2. Pedir un authorization code sin code_challenge.\n  3. Usar una redirect_uri que no está registrada.\n  4. Esperado: el Authorization Server rechaza las tres solicitudes.\nV12 · Tiempo y tamaño de la solicitud (Parcial (requiere Runner o SIEM)):\n  1. Presentar un token vencido por más que la tolerancia de reloj configurada.\n  2. Enviar una solicitud que tarda más que el timeout.\n  3. Esperado: 401 y corte por timeout. El rechazo por tamaño de encabezados (431) lo comprueba la colección con un encabezado de 8300 bytes, mayor que max_request_header_bytes (8192).\nV14 · Base de datos y transporte interno (Manual (guía en la colección y aquí)):\n  1. Con el rol de la aplicación, intentar una operación de definición de esquema.\n  2. Intentar conectar sin verificar el certificado del par.\n  3. Esperado: ambas operaciones se rechazan.\nV15 · Retención de eventos (Manual (guía en la colección y aquí)):\n  1. Consultar la configuración de retención del colector.\n  2. Esperado: coincide con el plazo definido en config.yaml.\nV16 · Límites de entrada y listado (Manual (guía en la colección y aquí)):\n  1. Confirmar en openapi.yaml que GET /v1/resources/{resource_id} no tiene requestBody ni parámetro de página.\n  2. Confirmar en config.yaml max_request_body_bytes y max_page_size.\n  3. Si se agrega una operación con cuerpo o listado, probar ahí el 413 y el tope de página. No inventar ese estímulo sobre este GET.\nV17 · Endurecimiento de la respuesta (Parcial (requiere Runner o SIEM)):\n  1. Provocar un error interno en un entorno de laboratorio (la colección solo cubre el error por entrada inválida).\n  2. Revisar que el error no muestra trazas, rutas internas ni versiones y que el detalle queda en el registro con el request_id.\n  3. Esperado: 405 para el método (automatizado); cabeceras de seguridad presentes (automatizado); error genérico.\nV18 · Inventario y versiones retiradas (Parcial (requiere Runner o SIEM)):\n  1. Comparar el inventario publicado con las rutas que expone el gateway.\n  2. Esperado: no hay rutas expuestas fuera del inventario, y /v0 está marcada como retirada.\nV19 · Scope insuficiente y objeto restringido (Parcial (requiere Runner o SIEM)):\n  1. Repetir con una identidad del mismo tenant a la que la política de objeto niega ese recurso.\n  2. Esperado: la decisión del backend coincide con la matriz y no devuelve id ni name.\nV20 · Exclusiones de telemetría (Manual (guía en la colección y aquí)):\n  1. Revisar en laboratorio los campos emitidos por gateway, backend y colector.\n  2. Los eventos excluyen las credenciales y los campos prohibidos por la política aprobada.\nV21 · Parametrización de consultas (Manual (guía en la colección y aquí)):\n  1. Revisar la vía de acceso a datos y la vinculación de parámetros en el servicio.\n  2. Las consultas enlazan sus parámetros y preservan el filtro por tenant.\nV22 · Vigencia del token emitido (Manual (guía en la colección y aquí)):\n  1. Revisar la política efectiva del emisor y las marcas de tiempo de tokens sintéticos.\n  2. La vigencia observada coincide con la aprobada para el consumidor.\nV23 · Vigencia y rotación de caché JWKS (Manual (guía en la colección y aquí)):\n  1. Revisar la política efectiva de caché y observar una rotación autorizada.\n  2. La edad de la caché y el reemplazo de claves respetan la política aprobada.\nV24 · Código de autorización interceptado o redirigido (Parcial (requiere Runner o SIEM)):\n  1. Obtener con un cliente de laboratorio tres authorization codes nuevos: dos emitidos con code_challenge S256 y uno emitido sin code_challenge. Cada code se canjea una sola vez.\n  2. Canjear el primero con un code_verifier incorrecto y el segundo sin code_verifier; canjear el tercero presentando cualquier code_verifier.\n  3. Pedir la autorización con una redirect_uri igual a la registrada más un sufijo de ruta.\n  4. Esperado: los tres canjes dan 400 invalid_grant y la solicitud con la redirect_uri modificada no produce una redirección hacia ella. Las pruebas pytest de V24 comprueban esto con variables LAB_AS_* (ver pruebas/lab)."
+    "description": "Generada desde casos.json; no editar a mano. Solo para un laboratorio autorizado y datos sintéticos.\nEstado: casos escritos, no ejecutados contra ningún entorno real.\n\nV02 · Token inválido (Parcial (requiere Runner o SIEM)):\n  1. Comprobar en la telemetría autorizada que las decisiones de rechazo carecen de operación en backend.\nV03 · Objeto de otro tenant (Parcial (requiere Runner o SIEM)):\n  1. Correlacionar la decisión y revisar el filtro por tenant aplicado al recurso.\nV05 · Cuota por sujeto (Parcial (requiere Runner o SIEM)):\n  1. En el Runner de Postman (o con `newman -n`), fijar iteraciones = cuota por minuto + 10 y sin pausa entre ellas.\n  2. Esperado: al menos una respuesta 429; en la última iteración la colección verifica que se vio un 429.\n  3. Revisar en el SIEM el conteo por sujeto.\n  4. Comparar solicitudes aceptadas y rechazadas por sujeto y ventana con la política aprobada.\nV06 · Ruta no publicada (Parcial (requiere Runner o SIEM)):\n  1. Correlacionar con inventario y telemetría de ingreso del backend para confirmar la decisión de routing.\nV07 · Pérdida de telemetría (Manual (guía en la colección y aquí)):\n  1. Interrumpir la fuente F10 (Gateway o Backend) en el laboratorio.\n  2. Medir el tiempo hasta la alerta de pérdida de cobertura en el SIEM y compararlo con el objetivo definido.\n  3. Restablecer la fuente y registrar la evidencia.\nV08 · Clave JWKS desconocida (Parcial (requiere Runner o SIEM)):\n  1. Cortar el acceso del gateway al JWKS en el laboratorio.\n  2. Presentar un token con un kid ausente de la caché y, si el token trae jku, con un origen distinto del JWKS preconfigurado.\n  3. Esperado: 401; el gateway no descarga ni acepta esa clave ni refresca sin límite.\nV09 · PDP no disponible (Manual (guía en la colección y aquí)):\n  1. Dejar no disponible el PDP en el laboratorio.\n  2. Pedir un objeto propio con un token válido.\n  3. Esperado: no se concede acceso protegido salvo un modo de degradación autorizado y evaluado.\nV10 · Acceso directo al backend (Manual (guía en la colección y aquí)):\n  1. Desde una red externa del laboratorio, intentar conectar al backend sin pasar por el Gateway.\n  2. Esperado: no alcanzable (sin respuesta o rechazo de red).\n  3. Guardar la evidencia de conectividad autorizada.\nV11 · Flujo de autorización del cliente (Manual (guía en la colección y aquí)):\n  1. Con un cliente de laboratorio, solicitar el flujo implícito y el de contraseña.\n  2. Pedir un authorization code sin code_challenge.\n  3. Usar una redirect_uri que no está registrada.\n  4. Esperado: el Authorization Server rechaza las tres solicitudes.\nV12 · Tiempo y tamaño de la solicitud (Parcial (requiere Runner o SIEM)):\n  1. Presentar un token vencido por más que la tolerancia de reloj configurada.\n  2. Enviar una solicitud que tarda más que el timeout.\n  3. Esperado: 401 y corte por timeout. El rechazo por tamaño de encabezados (431) lo comprueba la colección con un encabezado de 8300 bytes, mayor que max_request_header_bytes (8192).\nV14 · Base de datos y transporte interno (Manual (guía en la colección y aquí)):\n  1. Con el rol de la aplicación, intentar una operación de definición de esquema.\n  2. Intentar conectar sin verificar el certificado del par.\n  3. Esperado: ambas operaciones se rechazan.\nV15 · Retención de eventos (Manual (guía en la colección y aquí)):\n  1. Consultar la configuración de retención del colector.\n  2. Esperado: coincide con el plazo definido en config.yaml.\nV16 · Límites de entrada y listado (Manual (guía en la colección y aquí)):\n  1. Confirmar en openapi.yaml que GET /v1/resources/{resource_id} no tiene requestBody ni parámetro de página.\n  2. Confirmar en config.yaml max_request_body_bytes y max_page_size.\n  3. Si se agrega una operación con cuerpo o listado, probar ahí el 413 y el tope de página. No inventar ese estímulo sobre este GET.\nV17 · Endurecimiento de la respuesta (Parcial (requiere Runner o SIEM)):\n  1. Provocar un error interno en un entorno de laboratorio (la colección solo cubre el error por entrada inválida).\n  2. Revisar que el error no muestra trazas, rutas internas ni versiones y que el detalle queda en el registro con el request_id.\n  3. Esperado: 405 para el método (automatizado); cabeceras de seguridad presentes (automatizado); error genérico.\nV18 · Inventario y versiones retiradas (Parcial (requiere Runner o SIEM)):\n  1. Comparar el inventario publicado con las rutas que expone el gateway.\n  2. Esperado: no hay rutas expuestas fuera del inventario, y /v0 está marcada como retirada.\nV19 · Scope insuficiente y objeto restringido (Parcial (requiere Runner o SIEM)):\n  1. Repetir con una identidad del mismo tenant a la que la política de objeto niega ese recurso.\n  2. Esperado: la decisión del backend coincide con la matriz y no devuelve id ni name.\nV20 · Exclusiones de telemetría (Manual (guía en la colección y aquí)):\n  1. Revisar en laboratorio los campos emitidos por gateway, backend y colector.\n  2. Los eventos excluyen las credenciales y los campos prohibidos por la política aprobada.\nV21 · Parametrización de consultas (Manual (guía en la colección y aquí)):\n  1. Revisar la vía de acceso a datos y la vinculación de parámetros en el servicio.\n  2. Las consultas enlazan sus parámetros y preservan el filtro por tenant.\nV22 · Vigencia del token emitido (Manual (guía en la colección y aquí)):\n  1. Revisar la política efectiva del emisor y las marcas de tiempo de tokens sintéticos.\n  2. La vigencia observada coincide con la aprobada para el consumidor.\nV23 · Vigencia y rotación de caché JWKS (Manual (guía en la colección y aquí)):\n  1. Revisar la política efectiva de caché y observar una rotación autorizada.\n  2. La edad de la caché y el reemplazo de claves respetan la política aprobada.\nV24 · Código de autorización interceptado o redirigido (Parcial (requiere Runner o SIEM)):\n  1. Completar el entorno local (no el de ejemplo) con as_authorize_url, as_token_url, client_id y redirect_uri.\n  2. Obtener tres authorization codes nuevos y pegarlos en code_s256_a, code_s256_b y code_sin_challenge. Cada code se canjea una sola vez y no se guarda en el repositorio.\n  3. Ejecutar las cuatro peticiones de V24. Los tres canjes deben responder 400 invalid_grant y la autorización no debe redirigir a la redirect_uri con sufijo.\n  4. Revisar el registro del Authorization Server sin conservar codes ni tokens."
   },
   "item": [
     {
@@ -843,6 +843,260 @@
                 "{{recurso_a}}"
               ]
             }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V24 · Código de autorización interceptado o redirigido",
+      "item": [
+        {
+          "name": "V24 · Canje con verifier incorrecto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V24 · Canje con verifier incorrecto: responde 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"V24: error OAuth invalid_grant\", function () { pm.expect(pm.response.json().error).to.eql(\"invalid_grant\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{as_token_url}}",
+              "host": [
+                "{{as_token_url}}"
+              ],
+              "path": []
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "authorization_code",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "redirect_uri",
+                  "value": "{{redirect_uri}}",
+                  "type": "text"
+                },
+                {
+                  "key": "code",
+                  "value": "{{code_s256_a}}",
+                  "type": "text"
+                },
+                {
+                  "key": "code_verifier",
+                  "value": "verifier-incorrecto-de-laboratorio",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "V24 · Canje sin verifier",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V24 · Canje sin verifier: responde 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"V24: error OAuth invalid_grant\", function () { pm.expect(pm.response.json().error).to.eql(\"invalid_grant\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{as_token_url}}",
+              "host": [
+                "{{as_token_url}}"
+              ],
+              "path": []
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "authorization_code",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "redirect_uri",
+                  "value": "{{redirect_uri}}",
+                  "type": "text"
+                },
+                {
+                  "key": "code",
+                  "value": "{{code_s256_b}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "V24 · Canje de un code emitido sin challenge",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V24 · Canje de un code emitido sin challenge: responde 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"V24: error OAuth invalid_grant\", function () { pm.expect(pm.response.json().error).to.eql(\"invalid_grant\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{as_token_url}}",
+              "host": [
+                "{{as_token_url}}"
+              ],
+              "path": []
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "authorization_code",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "redirect_uri",
+                  "value": "{{redirect_uri}}",
+                  "type": "text"
+                },
+                {
+                  "key": "code",
+                  "value": "{{code_sin_challenge}}",
+                  "type": "text"
+                },
+                {
+                  "key": "code_verifier",
+                  "value": "verifier-presentado-sin-challenge",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "V24 · redirect_uri con sufijo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V24: no redirige a la redirect_uri con sufijo\", function () { const destino = pm.response.headers.get(\"Location\") || \"\"; const base = (pm.variables.get(\"redirect_uri\") || \"\").replace(/\\/$/, \"\"); pm.expect(destino.indexOf(base + \"/sufijo\")).to.not.eql(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{as_authorize_url}}?response_type=code&client_id={{client_id}}&redirect_uri={{redirect_uri}}/sufijo&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&state=estado-de-laboratorio",
+              "host": [
+                "{{as_authorize_url}}"
+              ],
+              "path": [],
+              "query": [
+                {
+                  "key": "response_type",
+                  "value": "code"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}"
+                },
+                {
+                  "key": "redirect_uri",
+                  "value": "{{redirect_uri}}/sufijo"
+                },
+                {
+                  "key": "code_challenge",
+                  "value": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+                },
+                {
+                  "key": "code_challenge_method",
+                  "value": "S256"
+                },
+                {
+                  "key": "state",
+                  "value": "estado-de-laboratorio"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
           }
         }
       ]

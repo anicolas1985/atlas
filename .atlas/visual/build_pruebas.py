@@ -71,6 +71,18 @@ def _tests(c, p):
         js.append('if (pm.response.code === 429) { pm.collectionVariables.set("v05_429", "1"); }')
         js.append('if (pm.info.iterationCount > 1 && pm.info.iteration === pm.info.iterationCount - 1) {'
                   ' pm.test("V05: se vio al menos un 429", function () { pm.expect(pm.collectionVariables.get("v05_429")).to.eql("1"); }); }')
+    if p.get("error_oauth"):
+        err = json.dumps(p["error_oauth"])
+        js.append(f'pm.test("{c["id"]}: error OAuth {p["error_oauth"]}", function () {{ pm.expect(pm.response.json().error).to.eql({err}); }});')
+    if p.get("no_redirige_a_sufijo_de"):
+        var = p["no_redirige_a_sufijo_de"]
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", var):
+            raise ValueError(f"variable de redirect inválida: {var}")
+        js.append(
+            f'pm.test("{c["id"]}: no redirige a la redirect_uri con sufijo", function () {{'
+            f' const destino = pm.response.headers.get("Location") || "";'
+            f' const base = (pm.variables.get("{var}") || "").replace(/\\/$/, "");'
+            f' pm.expect(destino.indexOf(base + "/sufijo")).to.not.eql(0); }});')
     return js
 
 
@@ -79,15 +91,27 @@ def _item(c, p):
     header += [{"key": k, "value": v} for k, v in p.get("cabeceras", {}).items()]
     if p.get("token"):
         header.append({"key": "Authorization", "value": "Bearer {{" + p["token"] + "}}"})
-    partes = [x for x in p["ruta"].split("/") if x]
-    req = {"method": p.get("metodo", "GET"), "header": header,
-           "url": {"raw": "{{base_url}}" + p["ruta"], "host": ["{{base_url}}"], "path": partes}}
-    if p.get("cuerpo") is not None:
+    base = "{{" + p.get("base", "base_url") + "}}"
+    partes = [x for x in (p.get("ruta") or "").split("/") if x]
+    raw = base + (p.get("ruta") or "")
+    url = {"raw": raw, "host": [base], "path": partes}
+    if p.get("query"):
+        url["query"] = [{"key": k, "value": str(v)} for k, v in p["query"].items()]
+        url["raw"] = raw + "?" + "&".join(f"{k}={v}" for k, v in p["query"].items())
+    req = {"method": p.get("metodo", "GET"), "header": header, "url": url}
+    if p.get("form") is not None:
+        req["header"].append({"key": "Content-Type", "value": "application/x-www-form-urlencoded"})
+        req["body"] = {"mode": "urlencoded",
+                       "urlencoded": [{"key": k, "value": "" if v is None else str(v), "type": "text"} for k, v in p["form"].items()]}
+    elif p.get("cuerpo") is not None:
         req["header"].append({"key": "Content-Type", "value": "application/json"})
         req["body"] = {"mode": "raw", "raw": json.dumps(p["cuerpo"], ensure_ascii=False)}
-    return {"name": f'{c["id"]} · {p["nombre"]}',
+    item = {"name": f'{c["id"]} · {p["nombre"]}',
             "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": _tests(c, p)}}],
             "request": req}
+    if p.get("seguir_redirect") is False:
+        item["protocolProfileBehavior"] = {"followRedirects": False}
+    return item
 
 
 def coleccion(datos, nombre):
@@ -105,7 +129,7 @@ def coleccion(datos, nombre):
 
 def entorno(datos, nombre):
     return {"name": nombre + " (ejemplo, valores vacíos)",
-            "values": [{"key": k, "value": "", "type": "secret" if k.startswith("token") else "default", "enabled": True}
+            "values": [{"key": k, "value": "", "type": "secret" if k.startswith(("token", "code")) else "default", "enabled": True}
                        for k in datos["variables"]],
             "_postman_variable_scope": "environment"}
 

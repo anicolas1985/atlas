@@ -68,6 +68,29 @@ class Pruebas(unittest.TestCase):
         self.assertTrue(all(v["value"] == "" for v in e["values"]))
         self.assertEqual({v["key"]: v["type"] for v in e["values"]}, {"base_url": "default", "token_a": "secret"})
 
+    def test_peticion_al_authorization_server_no_sigue_el_redirect(self):
+        datos = {"variables": {"as_token_url": "", "code_s256_a": "", "redirect_uri": ""},
+                 "casos": [{"id": "V24", "titulo": "PKCE", "preparacion": "p", "criterio": "c", "evidencia": "e", "modo": "parcial",
+                            "peticiones": [
+                                {"nombre": "canje", "base": "as_token_url", "ruta": "", "metodo": "POST", "estado": 400,
+                                 "error_oauth": "invalid_grant",
+                                 "form": {"grant_type": "authorization_code", "code": "{{code_s256_a}}"}},
+                                {"nombre": "redirect", "base": "as_authorize_url", "ruta": "", "seguir_redirect": False,
+                                 "query": {"redirect_uri": "{{redirect_uri}}/sufijo"},
+                                 "no_redirige_a_sufijo_de": "redirect_uri"}]}]}
+        items = b.coleccion(datos, "N")["item"][0]["item"]
+        canje, redir = items
+        self.assertEqual(canje["request"]["url"]["raw"], "{{as_token_url}}")
+        self.assertEqual(canje["request"]["body"]["mode"], "urlencoded")
+        js = "\n".join(canje["event"][0]["script"]["exec"])
+        self.assertIn('to.eql("invalid_grant")', js)
+        self.assertEqual(redir["protocolProfileBehavior"]["followRedirects"], False)
+        self.assertIn("{{redirect_uri}}/sufijo", redir["request"]["url"]["raw"])
+        self.assertIn('"/sufijo"', "\n".join(redir["event"][0]["script"]["exec"]))
+        entorno = {v["key"]: v["type"] for v in b.entorno(datos, "N")["values"]}
+        self.assertEqual(entorno["code_s256_a"], "secret")
+        self.assertEqual(entorno["redirect_uri"], "default")
+
 
 if __name__ == "__main__":
     unittest.main()
