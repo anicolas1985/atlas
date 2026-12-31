@@ -103,6 +103,8 @@ flowchart LR
  end
  subgraph WRK["Entorno de ejecución<br/>&nbsp;"]
   C[("⚙️ Workload<br/>recupera el secreto aparte")]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
   L[("🗄️ Registro protegido")]
  end
  B -->|"F02 · inyección en tiempo de ejecución 🔒"| C
@@ -110,6 +112,7 @@ flowchart LR
  B -.->|"F04 · decisión y correlación"| L
  style PIP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
  style WRK fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#d97706,stroke-width:1.6px
@@ -123,7 +126,7 @@ flowchart LR
 | F07 | Workload → Gestor de secretos | Lectura de secreto | secret_ref, identidad | 🔒 confidencial | Solo con identidad del workload |
 | F04 | Pipeline de configuración → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

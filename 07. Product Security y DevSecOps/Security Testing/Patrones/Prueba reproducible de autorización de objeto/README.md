@@ -105,12 +105,15 @@ flowchart LR
  end
  subgraph RES["Resultados<br/>&nbsp;"]
   C[("⚙️ Registro de resultados<br/>evidencia versionada")]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
   L[("🗄️ Registro protegido")]
  end
  B -->|"F02 · resultado de la prueba"| C
  B -.->|"F04 · decisión y correlación"| L
  style LAB fill:#f0fdfa,stroke:#0d9488,stroke-width:1.5px,color:#1f2937
  style RES fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#d97706,stroke-width:1.6px
 ```
@@ -122,7 +125,7 @@ flowchart LR
 | F02 | Aplicación de laboratorio → Registro de resultados | Resultado versionado | test_id, expected, actual, build_digest, evidence_ref | 🔒 interno | El revisor valida ambiente, datos, versión y ausencia de efecto no autorizado. |
 | F04 | Aplicación de laboratorio → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🧪 Aislado / recuperación · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🧪 Aislado / recuperación · 🟪 Datos · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

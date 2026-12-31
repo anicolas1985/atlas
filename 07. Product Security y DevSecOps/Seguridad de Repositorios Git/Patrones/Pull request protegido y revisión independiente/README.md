@@ -102,12 +102,15 @@ flowchart LR
  end
  subgraph RAM["Rama protegida<br/>&nbsp;"]
   C[("⚙️ Rama protegida<br/>solo cambios revisados")]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
   L[("🗄️ Registro protegido")]
  end
  B -->|"F02 · fusión autorizada"| C
  B -.->|"F04 · decisión y correlación"| L
  style GIT fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
  style RAM fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#d97706,stroke-width:1.6px
 ```
@@ -119,7 +122,7 @@ flowchart LR
 | F02 | Servicio Git → Rama protegida | Fusión autorizada | target_branch, commit, review_ref, checks | 🔒 interno | El repositorio verifica una revisión válida y que no haya evasión no autorizada. |
 | F04 | Servicio Git → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟪 Datos · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

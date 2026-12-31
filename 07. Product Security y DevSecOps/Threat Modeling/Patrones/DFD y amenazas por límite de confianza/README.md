@@ -107,6 +107,8 @@ flowchart LR
  subgraph MIT["Registro de mitigaciones<br/>&nbsp;"]
   C[("⚙️ Registro de mitigaciones<br/>control y prueba")]
   BAK[("📋 Backlog de controles")]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
   L[("🗄️ Registro protegido")]
  end
  B -->|"F02 · amenaza y control"| C
@@ -114,6 +116,7 @@ flowchart LR
  B -.->|"F04 · decisión y correlación"| L
  style REV fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
  style MIT fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#d97706,stroke-width:1.6px
@@ -127,7 +130,7 @@ flowchart LR
 | F07 | Registro de mitigaciones → Backlog de controles | Alta de tarea | amenaza, dueño, plazo | 🔒 interno | Cada mitigación tiene dueño |
 | F04 | Revisión de amenazas → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟨 Gobierno y decisión · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟨 Gobierno y decisión · 🟪 Datos · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
