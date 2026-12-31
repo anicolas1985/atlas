@@ -34,6 +34,11 @@
           "id": "SBX",
           "nombre": "🧪 Sandbox de análisis",
           "forma": "decision"
+        },
+        {
+          "id": "APR",
+          "nombre": "📋 Registro de digests aprobados",
+          "forma": "doc"
         }
       ]
     },
@@ -47,6 +52,18 @@
           "nombre": "⚙️ Runtime de inferencia<br/>solo artefacto aprobado",
           "forma": "datos"
         },
+        {
+          "id": "RED",
+          "nombre": "🌐 Lista de orígenes permitidos",
+          "forma": "doc"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Observabilidad segregada",
+      "tipo": "observabilidad",
+      "nodos": [
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -67,7 +84,17 @@
       "clasificacion": "🔒 interno",
       "validacion": "Se verifica el publicador y el hash",
       "confidencial": false,
-      "sin_stride": "El flujo ocurre dentro de la zona del registro de terceros, que ya es no confiable: el registro entrega su propia firma y su propio hash, sin secretos ni credenciales del verificador. La identidad que declara el publicador solo se puede comprobar al cruzar al verificador, así que la suplantación del publicador se analiza en F01 (V06)."
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un publicador suplantado entrega un modelo firmado con su propia clave",
+          "mitigacion": "Verificar la firma contra una identidad de publicador fijada de antemano",
+          "parametros": [
+            "Firma del publicador verificada"
+          ],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F01",
@@ -79,25 +106,22 @@
       "campos": "model_id, version, digest, format, license_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El verificador comprueba origen, firma, digest y formato, y evalúa riesgos antes de cargar.",
+      "stride": [],
+      "confidencial": false,
+      "sin_stride": "La descarga solo trae el artefacto. Su firma, su digest y su formato se analizan en F05 y F06, donde se comprueban."
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "FMT",
+      "etiqueta": "validar formato sin código",
+      "vista": "ver",
+      "interfaz": "Análisis de formato",
+      "campos": "extensión, contenido",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se rechaza pickle y formatos ejecutables",
+      "confidencial": false,
       "stride": [
-        {
-          "categoria": "S",
-          "amenaza": "Un publicador suplantado entrega un modelo firmado con su propia clave",
-          "mitigacion": "Verificar la firma contra una identidad de publicador fijada de antemano",
-          "parametros": [
-            "Firma del publicador verificada"
-          ],
-          "caso": "V06"
-        },
-        {
-          "categoria": "T",
-          "amenaza": "El modelo descargado no coincide con el aprobado, y el origen comprometido publica un hash que coincide con lo alterado",
-          "mitigacion": "Comparar el digest con el aprobado de antemano, registrado fuera del origen",
-          "parametros": [
-            "Digest aprobado registrado"
-          ],
-          "caso": "V01"
-        },
         {
           "categoria": "E",
           "amenaza": "Un formato ejecuta código al deserializarse",
@@ -116,21 +140,7 @@
           ],
           "caso": "V08"
         }
-      ],
-      "confidencial": false
-    },
-    {
-      "id": "F06",
-      "de": "B",
-      "a": "FMT",
-      "etiqueta": "validar formato sin código",
-      "vista": "ver",
-      "interfaz": "Análisis de formato",
-      "campos": "extensión, contenido",
-      "clasificacion": "🔒 interno",
-      "validacion": "Se rechaza pickle y formatos ejecutables",
-      "confidencial": false,
-      "sin_stride": "El flujo ocurre dentro del verificador, entre dos componentes de la misma zona, sobre el artefacto que ya cruzó en F01; no lleva identidad, secretos ni datos sensibles y no es administrativo. La amenaza de un formato disfrazado se analiza en F01 (V08)."
+      ]
     },
     {
       "id": "F07",
@@ -166,24 +176,6 @@
       "clasificacion": "🔒 interno",
       "validacion": "El runtime carga solo el artefacto permitido en un entorno acotado; un formato seguro no garantiza un modelo benigno.",
       "stride": [
-        {
-          "categoria": "I",
-          "amenaza": "El modelo envía datos de entrada al exterior",
-          "mitigacion": "Red restringida en el entorno de evaluación y de ejecución",
-          "parametros": [
-            "Red restringida"
-          ],
-          "caso": "V03"
-        },
-        {
-          "categoria": "S",
-          "amenaza": "Se carga un modelo de un origen no aprobado",
-          "mitigacion": "Orígenes permitidos explícitos",
-          "parametros": [
-            "Orígenes permitidos explícitos"
-          ],
-          "caso": "V05"
-        },
         {
           "categoria": "T",
           "amenaza": "El artefacto cambia entre la verificación y la carga",
@@ -251,6 +243,61 @@
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "B",
+      "a": "APR",
+      "etiqueta": "¿digest aprobado?",
+      "vista": "ver",
+      "interfaz": "Consulta al registro",
+      "campos": "digest del artefacto",
+      "clasificacion": "interno",
+      "confidencial": false,
+      "validacion": "Solo se carga un digest que alguien aprobó.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El modelo descargado no coincide con el aprobado, y el origen comprometido publica un hash que coincide con lo alterado",
+          "mitigacion": "Comparar el digest con el aprobado de antemano, registrado fuera del origen",
+          "parametros": [
+            "Digest aprobado registrado"
+          ],
+          "caso": "V01"
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "de": "C",
+      "a": "RED",
+      "etiqueta": "¿origen permitido?",
+      "vista": "car",
+      "interfaz": "Lista local de orígenes",
+      "campos": "origen de la descarga",
+      "clasificacion": "interno",
+      "confidencial": false,
+      "validacion": "La carga no sale a un origen fuera de la lista.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Se carga un modelo de un origen no aprobado",
+          "mitigacion": "Orígenes permitidos explícitos",
+          "parametros": [
+            "Orígenes permitidos explícitos"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El modelo envía datos de entrada al exterior",
+          "mitigacion": "Red restringida en el entorno de evaluación y de ejecución",
+          "parametros": [
+            "Red restringida"
+          ],
+          "caso": "V03"
+        }
+      ]
     }
   ],
   "vistas": [

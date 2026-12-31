@@ -98,6 +98,7 @@ flowchart LR
  end
  subgraph SRV["Servidor MCP<br/>&nbsp;"]
   B["🧰 Servidor MCP<br/>solo lectura, recurso acotado"]
+  CAT[/"🧰 Catálogo de herramientas<br/>solo lectura"/]
   VAL{{"📐 Validación de argumentos"}}
   LIS[/"📋 Lista de rutas permitidas"/]
  end
@@ -105,12 +106,14 @@ flowchart LR
  B -->|"F06 · validar argumentos"| VAL
  B -->|"F07 · consultar rutas permitidas"| LIS
  B -->|"F03 · contenido o rechazo 🔒"| A
+ B -->|"F09 · ¿cambió la definición?"| CAT
  style CLI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
  style SRV fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#2563eb,stroke-width:1.6px
  linkStyle 3 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 4 stroke:#2563eb,stroke-width:1.6px
 ```
 
 **Qué viaja en estos flujos**
@@ -121,6 +124,7 @@ flowchart LR
 | F06 | Servidor MCP → Validación de argumentos | Validación | ruta, parámetros | 🔒 interno | Se rechaza una ruta fuera de la lista |
 | F07 | Servidor MCP → Lista de rutas permitidas | Consulta de lista | ruta | 🔒 interno | Denegar por defecto |
 | F03 | Servidor MCP → Cliente MCP | Respuesta del mismo proceso autorizado | contenido acotado marcado como dato, correlation_id, decisión | 🔒 dato no confiable | El contenido no se interpreta como instrucción; tamaño acotado; un error no se toma como autorización. |
+| F09 | Servidor MCP → Catálogo de herramientas | Comparación con la definición fijada | hash de la definición de la herramienta | interno | Si la definición cambió desde que se fijó, se rechaza. |
 
 **4. Se lee solo lo permitido**
 
@@ -151,7 +155,7 @@ flowchart LR
 | F02 | Servidor MCP → Repositorio permitido | API de lectura del recurso con identidad delegada | resource_id, acción de lectura, identidad delegada del servidor | 🔒 identidad | El repositorio aplica su propia ACL; el servidor no reenvía el token del cliente. |
 | F04 | Servidor MCP → Registro protegido | Canal de auditoría autorizado | timestamp (UTC), request_id, client_id, herramienta, referencia del recurso, decisión, reason_code, policy_version | evento sin secretos | Nunca el contenido del documento ni tokens; verificar cobertura e integridad. |
 
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟧 Borde · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F08 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟧 Borde · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F09 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
@@ -185,6 +189,7 @@ sequenceDiagram
  n_B->>n_VAL: F06 · validar argumentos
  n_B->>n_LIS: F07 · consultar rutas permitidas
  n_B->>n_A: F03 · contenido o rechazo 🔒
+ n_B->>n_CAT: F09 · ¿cambió la definición?
  end
  rect rgb(245,243,255)
  Note over n_B,n_L: 4. Se lee solo lo permitido
@@ -355,32 +360,29 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |
 |---|---|---|---|---|---|---|
 | F08 | E · Elevación de privilegios | Un token pedido sin indicar el recurso sirve en otros servidores y permite reutilizarlo fuera de este | El cliente pide el token con el recurso de este servidor y el servidor de autorización lo restringe a esa audiencia | Audiencia del token | [V11](Validacion.md#v11) | escrito, no ejecutado |
-| F05 | T · Manipulación | La descripción o el esquema de una herramienta cambia después de la aprobación y el modelo recibe instrucciones nuevas (herramienta envenenada) | Reaprobar antes de usar una herramienta cuya definición cambió | Cambio de definición de herramientas | [V09](Validacion.md#v09) | escrito en parte, no ejecutado |
 | F01 | S · Suplantación | Un servidor no autorizado se hace pasar por el esperado | Lista explícita de servidores en el cliente | Lista de servidores | [V04](Validacion.md#v04) | escrito en parte, no ejecutado |
 | F01 | S · Suplantación | Se presenta al servidor un token emitido para otro recurso y el servidor lo acepta | El servidor acepta solo tokens emitidos para él (audiencia) y responde 401 al resto | Audiencia del token | [V11](Validacion.md#v11) | escrito, no ejecutado |
-| F01 | T · Manipulación | resource_id manipulado para salir de la carpeta (../ o su forma codificada) | Validar el recurso contra la carpeta aprobada y rechazar recorridos | Alcance del recurso | [V02](Validacion.md#v02) | escrito, no ejecutado |
-| F01 | T · Manipulación | Argumentos con tipos, longitudes o campos no previstos por el esquema de la herramienta | Validar los argumentos contra el esquema de la herramienta y rechazar lo que no lo cumpla | Validación de argumentos | [V12](Validacion.md#v12) | escrito, no ejecutado |
 | F01 | E · Elevación de privilegios | Llamada a una herramienta de escritura o de ejecución | Solo herramientas de solo lectura expuestas | Alcance de las herramientas | [V03](Validacion.md#v03) | escrito, no ejecutado |
 | F01 | D · Denegación de servicio | Un cliente manipulado repite llamadas hasta vaciar el repositorio o agotar el servidor | Cuota de llamadas por cliente | Cuota por cliente | [V10](Validacion.md#v10) | escrito en parte, no ejecutado |
+| F06 | T · Manipulación | Argumentos con tipos, longitudes o campos no previstos por el esquema de la herramienta | Validar los argumentos contra el esquema de la herramienta y rechazar lo que no lo cumpla | Validación de argumentos | [V12](Validacion.md#v12) | escrito, no ejecutado |
+| F07 | T · Manipulación | resource_id manipulado para salir de la carpeta (../ o su forma codificada) | Validar el recurso contra la carpeta aprobada y rechazar recorridos | Alcance del recurso | [V02](Validacion.md#v02) | escrito, no ejecutado |
 | F02 | E · Elevación de privilegios | Confused deputy: el servidor usa el token del cliente o una identidad más amplia | Identidad delegada propia, sin reenvío del token del cliente | Reenvío del token del cliente; Identidad del servidor | [V05](Validacion.md#v05) | escrito en parte, no ejecutado |
 | F03 | T · Manipulación | Contenido del repositorio que da órdenes al modelo (inyección indirecta) | Marcar y acotar el contenido como dato; solo lectura limita el daño | Contenido como dato no confiable | [V06](Validacion.md#v06) | escrito en parte, no ejecutado |
 | F03 | D · Denegación de servicio | Respuesta enorme o lenta agota recursos o el contexto del modelo | Tamaño máximo y timeout | Tamaño máximo de respuesta; Timeout de la solicitud | [V07](Validacion.md#v07) | escrito en parte, no ejecutado |
 | F04 | R · Repudio | Lecturas sin atribución: no se puede decir quién leyó qué | Cada evento lleva client_id, herramienta, referencia del recurso y decisión | Campos del evento de decisión | [V13](Validacion.md#v13) | escrito en parte, no ejecutado |
 | F04 | I · Divulgación de información | El registro guarda el contenido de los documentos o los tokens | Excluir el contenido y los tokens del evento | Datos excluidos de la telemetría | [V08](Validacion.md#v08) | escrito en parte, no ejecutado |
+| F09 | T · Manipulación | La descripción o el esquema de una herramienta cambia después de la aprobación y el modelo recibe instrucciones nuevas (herramienta envenenada) | Reaprobar antes de usar una herramienta cuya definición cambió | Cambio de definición de herramientas | [V09](Validacion.md#v09) | escrito en parte, no ejecutado |
 <!-- /atlas:stride -->
 
-**Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** F08 (pedido del token) lleva identidad y cruza de la zona del cliente a la de emisión; F05 (descubrimiento) trae al cliente la descripción de las herramientas que el modelo va a leer; F01 (llamada) cruza del cliente al servidor con identidad; F02 (lectura) lleva la identidad del servidor al repositorio; F03 (respuesta) devuelve contenido no confiable al cliente; F04 (evento) lleva datos hacia el registro. F06 y F07 quedan declarados en «Flujos sin análisis STRIDE».
+**Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** Ocho de los nueve flujos llevan análisis STRIDE. F06 (validación de argumentos, V12) y F07 (lista de rutas, V02) llevan ahora las filas que antes se apilaban en F01. F09 compara la definición de la herramienta con la fijada (V09), que es donde cambia entre el listado y la llamada. F05 solo lista las herramientas y se declara «sin análisis».
 
-**Filas que comparten parámetro.** «Audiencia del token» (V11) respalda F08 E (el servidor de autorización restringe lo que emite) y F01 S (el servidor valida lo que recibe): la primera es una condición de la emisión, que este patrón solo puede pedir; la segunda es la comprobación que el servidor sí hace. «Reenvío del token del cliente» e «Identidad del servidor» (V05) respaldan juntos la fila E de F02. «Datos excluidos de la telemetría» (V08) respalda ahora la fila I de F04; antes respaldaba la fila R, que pasa a «Campos del evento de decisión» (V13). F08 es un flujo nuevo, agregado porque V05 pedía rechazar tokens de otra audiencia pero ningún flujo ni parámetro decía de dónde sale el token ni qué audiencia lleva.
+**Filas que comparten parámetro.** «Audiencia del token» (V11) respalda F08 E (el servidor de autorización restringe lo que emite) y F01 S (el servidor valida lo que recibe): la primera es una condición de la emisión, que este patrón solo puede pedir; la segunda es la comprobación que el servidor sí hace. «Reenvío del token del cliente» e «Identidad del servidor» (V05) respaldan juntos la fila E de F02.
 
 ### Flujos sin análisis STRIDE
 
 | Flujo | Razón declarada en `arquitectura.json` | Riesgo residual |
 |---|---|---|
-| F06 · servidor a la validación de argumentos | Ambos extremos están en la zona «Servidor MCP»; no cruza un límite de confianza ni lleva secretos. Las amenazas sobre los argumentos y el recurso se analizan en F01 (V02 y V12) | La validación vale lo que vale el esquema de cada herramienta; el patrón no parametriza ese esquema |
-| F07 · servidor a la lista de rutas permitidas | Ambos extremos están en la zona «Servidor MCP» (la lista es configuración del servidor) y el flujo es una consulta de solo lectura sin identidad ni secretos. La amenaza sobre el recurso pedido se analiza en F01 (V02) | Quien edite la lista amplía el perímetro; el canal de administración de la lista no se modela ni se parametriza |
-
-En esta ola el nodo «Lista de rutas permitidas» (LIS) pasó de la zona «Recursos permitidos» a la zona «Servidor MCP», porque es política del servidor y no un recurso del usuario. No cambia ningún ID.
+| F05 · listar herramientas | Es lectura de metadatos. El riesgo de que la definición cambie entre el listado y la llamada se analiza en F09. | Lo que el modelo lee del listado se trata como contenido no confiable (V06); el patrón no valida su texto |
 
 ## Detalle de interfaces y datos
 
@@ -397,6 +399,7 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | F02 | Servidor MCP → Repositorio permitido | API de lectura del recurso con identidad delegada | resource_id, acción de lectura, identidad delegada del servidor | 🔒 identidad | El repositorio aplica su propia ACL; el servidor no reenvía el token del cliente. |
 | F03 | Servidor MCP → Cliente MCP | Respuesta del mismo proceso autorizado | contenido acotado marcado como dato, correlation_id, decisión | 🔒 dato no confiable | El contenido no se interpreta como instrucción; tamaño acotado; un error no se toma como autorización. |
 | F04 | Servidor MCP → Registro protegido | Canal de auditoría autorizado | timestamp (UTC), request_id, client_id, herramienta, referencia del recurso, decisión, reason_code, policy_version | evento sin secretos | Nunca el contenido del documento ni tokens; verificar cobertura e integridad. |
+| F09 | Servidor MCP → Catálogo de herramientas | Comparación con la definición fijada | hash de la definición de la herramienta | interno | Si la definición cambió desde que se fijó, se rechaza. |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético de llamada a una herramienta (los valores son ficticios):
@@ -534,8 +537,8 @@ Ninguna de estas diferencias es un defecto del servidor de ATLAS: es un servidor
 - **El modelo sigue siendo manipulable:** marcar el contenido como dato reduce, no elimina, el riesgo de inyección de instrucciones; la hoja de OWASP dice que no está claro que existan métodos infalibles de prevención. Por eso las herramientas son de solo lectura y no hay acciones sensibles (V06 solo verifica el marcado del lado del servidor).
 - **Identidad de servicio, no del usuario:** el servidor lee con su propia identidad. La hoja de OWASP sobre agencia excesiva aconseja ejecutar las acciones en el contexto del usuario concreto; aquí cualquier cliente aceptado puede leer toda la carpeta aprobada. El patrón no cubre el aislamiento entre usuarios dentro de esa carpeta ni la autenticación del usuario final del asistente.
 - **Emisión del token:** el patrón exige validar la audiencia en el servidor y pedir el token con el recurso; que el servidor de autorización la restrinja de verdad, la validez de la firma y el emisor del token quedan fuera (federación y OAuth son otro patrón).
-- **Esquema de cada herramienta:** F06 queda sin análisis STRIDE y la calidad de la validación depende de ese esquema, que no se parametriza.
-- **Lista de rutas permitidas:** F07 queda sin análisis STRIDE; el canal que edita la lista no está modelado.
+- **Esquema de cada herramienta:** la calidad de la validación de F06 depende de ese esquema, que no se parametriza.
+- **Lista de rutas permitidas:** el canal que edita la lista que consulta F07 no está modelado.
 - **Estados HTTP de laboratorio:** los 403 de V02 y el 400 de V03 son una convención de este patrón; la página Tools de la especificación MCP (versión 2025-06-18, leída el 2026-12-23) usa -32602 en su ejemplo de error de protocolo por herramienta desconocida y no menciona un estado HTTP para ese error (no se revisó la sección de transporte) (ver `Validacion.md`).
 - **Especificación en evolución:** el protocolo MCP cambia; las cláusulas se leyeron en la versión 2026-07-28. Hay que contrastarlas con la versión vigente cuando cambie.
 - **Un valor sin respaldo:** «Cambio de definición de herramientas» sigue como hipótesis declarada (V09): la especificación leída no pide reaprobar.

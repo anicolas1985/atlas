@@ -75,17 +75,20 @@ flowchart LR
   B["🛡️ Broker de permisos y aprobación<br/>herramienta, alcance, aprobación"]
   POL{{"⚖️ Política por acción y datos"}}
   APR["✅ Aprobación humana<br/>para acciones de riesgo"]
+  REG[/"🧰 Registro de herramientas"/]
  end
  USU -.->|"F05 · identidad y permisos del usuario 🔒"| B
  B -->|"F06 · ¿se permite esta acción?"| POL
  B -->|"F07 · acción de riesgo: aprobación"| APR
  APR -.->|"F08 · decisión de la persona aprobadora"| B
+ B -->|"F09 · ¿herramienta registrada?"| REG
  style AGE fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
  style BRO fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#0891b2,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#2563eb,stroke-width:1.6px
  linkStyle 3 stroke:#0891b2,stroke-width:1.6px
+ linkStyle 4 stroke:#2563eb,stroke-width:1.6px
 ```
 
 **Qué viaja en estos flujos**
@@ -96,6 +99,7 @@ flowchart LR
 | F06 | Broker de permisos y aprobación → Política por acción y datos | Evaluación de política | acción, parámetros, datos | 🔒 interno | Denegar por defecto |
 | F07 | Broker de permisos y aprobación → Aprobación humana | Solicitud de aprobación | acción, impacto | 🔒 interno | Aprueba una persona, no el agente |
 | F08 | Aprobación humana → Broker de permisos y aprobación | Decisión de aprobación | approval_id, request_digest, approver_ref, decisión, expires_at | 🔒 interno | El broker acepta la aprobación solo si coincide con el digest de la acción, no se usó antes, no venció y la firma una persona distinta de quien pidió la acción. |
+| F09 | Broker de permisos y aprobación → Registro de herramientas | Consulta al registro | herramienta y versión | interno | Solo se invoca una herramienta de la lista. |
 
 **3. Se ejecuta con credencial acotada**
 
@@ -136,7 +140,7 @@ flowchart LR
 | F03 | Broker de permisos y aprobación → Agente de IA | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Broker de permisos y aprobación → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F08 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F09 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
@@ -153,6 +157,7 @@ sequenceDiagram
  participant n_B as 🛡️ Broker de permisos y aprobación<br/>herramienta, alcance, aprobación
  participant n_POL as ⚖️ Política por acción y datos
  participant n_APR as ✅ Aprobación humana<br/>para acciones de riesgo
+ participant n_REG as 🧰 Registro de herramientas
  participant n_C as ⚙️ API de negocio<br/>autorización propia
  participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
@@ -160,11 +165,12 @@ sequenceDiagram
  n_A->>n_B: F01 · solicitud de herramienta
  end
  rect rgb(236,253,245)
- Note over n_USU,n_APR: 2. El broker autoriza por acción
+ Note over n_USU,n_REG: 2. El broker autoriza por acción
  n_USU-->>n_B: F05 · identidad y permisos del usuario 🔒
  n_B->>n_POL: F06 · ¿se permite esta acción?
  n_B->>n_APR: F07 · acción de riesgo: aprobación
  n_APR-->>n_B: F08 · decisión de la persona aprobadora
+ n_B->>n_REG: F09 · ¿herramienta registrada?
  end
  rect rgb(255,244,229)
  Note over n_A,n_L: 3. Se ejecuta con credencial acotada
@@ -345,7 +351,6 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 <!-- atlas:stride -->
 | Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |
 |---|---|---|---|---|---|---|
-| F01 | E · Elevación de privilegios | El agente invoca una herramienta destructiva inducida por un texto | Lista de herramientas permitidas | Lista de herramientas permitidas | [V01](Validacion.md#v01) | escrito en parte, no ejecutado |
 | F01 | D · Denegación de servicio | El agente entra en un bucle de acciones | Límite de pasos | Límite de pasos | [V02](Validacion.md#v02) | escrito en parte, no ejecutado |
 | F01 | T · Manipulación | El agente pide una herramienta permitida con argumentos que apuntan a otros recursos o a campos no previstos | Validar los argumentos contra un esquema estricto y contra el alcance de la persona | Validación de argumentos | [V07](Validacion.md#v07) | escrito en parte, no ejecutado |
 | F05 | E · Elevación de privilegios | El agente actúa con más permisos que la persona que delega | Permisos efectivos como intersección entre los del agente y los de la persona | Identidad delegada sin ampliar permisos | [V08](Validacion.md#v08) | escrito en parte, no ejecutado |
@@ -359,6 +364,7 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | F04 | I · Divulgación de información | El registro guarda credenciales o tokens | Excluir credenciales y tokens | Datos excluidos del registro | [V04](Validacion.md#v04) | escrito en parte, no ejecutado |
 | F08 | E · Elevación de privilegios | La aprobación se reutiliza para otra acción, se repite o se usa después de vencida | Aprobación ligada al digest de la acción, de un solo uso y con vencimiento | Aprobación ligada a la acción | [V05](Validacion.md#v05) | escrito en parte, no ejecutado |
 | F08 | S · Suplantación | Quien pidió la acción, o el propio agente, se hace pasar por la persona aprobadora | Aprobador distinto del solicitante, identificado por el contexto de delegación | Aprobador distinto del solicitante | [V06](Validacion.md#v06) | escrito en parte, no ejecutado |
+| F09 | E · Elevación de privilegios | El agente invoca una herramienta destructiva inducida por un texto | Lista de herramientas permitidas | Lista de herramientas permitidas | [V01](Validacion.md#v01) | escrito en parte, no ejecutado |
 <!-- /atlas:stride -->
 
 **Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** Los ocho flujos llevan análisis STRIDE y ninguno se declara «sin análisis»: F01 cruza de la zona no confiable al broker con la solicitud; F05 lleva la identidad de la persona que delega; F06 lleva la acción y los datos a la política; F07 y F08 son el canal administrativo de la aprobación; F02 lleva identidad y cruza hacia la API de negocio; F03 devuelve el resultado al agente no confiable; F04 lleva datos al registro.
@@ -380,6 +386,7 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | F03 | Broker de permisos y aprobación → Agente de IA | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Broker de permisos y aprobación → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 | F08 | Aprobación humana → Broker de permisos y aprobación | Decisión de aprobación | approval_id, request_digest, approver_ref, decisión, expires_at | 🔒 interno | El broker acepta la aprobación solo si coincide con el digest de la acción, no se usó antes, no venció y la firma una persona distinta de quien pidió la acción. |
+| F09 | Broker de permisos y aprobación → Registro de herramientas | Consulta al registro | herramienta y versión | interno | Solo se invoca una herramienta de la lista. |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético (valores ficticios):

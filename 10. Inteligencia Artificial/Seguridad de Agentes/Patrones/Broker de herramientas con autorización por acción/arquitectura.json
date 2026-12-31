@@ -33,6 +33,11 @@
         {
           "id": "APR",
           "nombre": "✅ Aprobación humana<br/>para acciones de riesgo"
+        },
+        {
+          "id": "REG",
+          "nombre": "🧰 Registro de herramientas",
+          "forma": "doc"
         }
       ]
     },
@@ -73,15 +78,6 @@
       "clasificacion": "🔒 interno",
       "validacion": "El broker valida usuario delegado, herramienta, alcance, argumentos y presupuesto; no confía en el texto del modelo.",
       "stride": [
-        {
-          "categoria": "E",
-          "amenaza": "El agente invoca una herramienta destructiva inducida por un texto",
-          "mitigacion": "Lista de herramientas permitidas",
-          "parametros": [
-            "Lista de herramientas permitidas"
-          ],
-          "caso": "V01"
-        },
         {
           "categoria": "D",
           "amenaza": "El agente entra en un bucle de acciones",
@@ -302,6 +298,29 @@
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "B",
+      "a": "REG",
+      "etiqueta": "¿herramienta registrada?",
+      "vista": "aut",
+      "interfaz": "Consulta al registro",
+      "campos": "herramienta y versión",
+      "clasificacion": "interno",
+      "confidencial": false,
+      "validacion": "Solo se invoca una herramienta de la lista.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "El agente invoca una herramienta destructiva inducida por un texto",
+          "mitigacion": "Lista de herramientas permitidas",
+          "parametros": [
+            "Lista de herramientas permitidas"
+          ],
+          "caso": "V01"
+        }
+      ]
     }
   ],
   "vistas": [

@@ -79,12 +79,15 @@ flowchart LR
   B["🛡 Verificador y sandbox<br/>origen, firma, digest y formato"]
   FMT[/"📄 Formato seguro<br/>safetensors, sin código"/]
   SBX{{"🧪 Sandbox de análisis"}}
+  APR[/"📋 Registro de digests aprobados"/]
  end
  B -->|"F06 · validar formato sin código"| FMT
  B -->|"F07 · probar en aislamiento"| SBX
+ B -->|"F08 · ¿digest aprobado?"| APR
  style VER fill:#f0fdfa,stroke:#0d9488,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
 ```
 
 **Qué viaja en estos flujos**
@@ -93,6 +96,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | F06 | Verificador y sandbox → Formato seguro | Análisis de formato | extensión, contenido | 🔒 interno | Se rechaza pickle y formatos ejecutables |
 | F07 | Verificador y sandbox → Sandbox de análisis | Ejecución en sandbox | modelo, entradas de prueba | 🔒 interno | El sandbox no tiene red ni secretos |
+| F08 | Verificador y sandbox → Registro de digests aprobados | Consulta al registro | digest del artefacto | interno | Solo se carga un digest que alguien aprobó. |
 
 **3. Solo se carga lo verificado**
 
@@ -106,14 +110,20 @@ flowchart LR
  end
  subgraph RUN["Runtime de inferencia<br/>&nbsp;"]
   C[("⚙️ Runtime de inferencia<br/>solo artefacto aprobado")]
+  RED[/"🌐 Lista de orígenes permitidos"/]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
   L[("🗄️ Registro protegido")]
  end
  B -->|"F02 · promoción del artefacto"| C
  B -.->|"F04 · decisión y correlación"| L
+ C -->|"F09 · ¿origen permitido?"| RED
  style VER fill:#f0fdfa,stroke:#0d9488,stroke-width:1.5px,color:#1f2937
  style RUN fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#d97706,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
 ```
 
 **Qué viaja en estos flujos**
@@ -122,8 +132,9 @@ flowchart LR
 |---|---|---|---|---|---|
 | F02 | Verificador y sandbox → Runtime de inferencia | Promoción de artefacto identificado | model_ref, verified_digest, approval_ref | 🔒 interno | El runtime carga solo el artefacto permitido en un entorno acotado; un formato seguro no garantiza un modelo benigno. |
 | F04 | Verificador y sandbox → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+| F09 | Runtime de inferencia → Lista de orígenes permitidos | Lista local de orígenes | origen de la descarga | interno | La carga no sale a un origen fuera de la lista. |
 
-_Zonas: 🟫 Terceros · 🧪 Aislado / recuperación · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟫 Terceros · 🧪 Aislado / recuperación · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F09 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
@@ -140,7 +151,9 @@ sequenceDiagram
  participant n_B as 🛡 Verificador y sandbox<br/>origen, firma, digest y formato
  participant n_FMT as 📄 Formato seguro<br/>safetensors, sin código
  participant n_SBX as 🧪 Sandbox de análisis
+ participant n_APR as 📋 Registro de digests aprobados
  participant n_C as ⚙️ Runtime de inferencia<br/>solo artefacto aprobado
+ participant n_RED as 🌐 Lista de orígenes permitidos
  participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
  Note over n_A,n_B: 1. Se descarga el modelo con su firma
@@ -149,14 +162,16 @@ sequenceDiagram
  n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over n_B,n_SBX: 2. Se verifica antes de cargarlo
+ Note over n_B,n_APR: 2. Se verifica antes de cargarlo
  n_B->>n_FMT: F06 · validar formato sin código
  n_B->>n_SBX: F07 · probar en aislamiento
+ n_B->>n_APR: F08 · ¿digest aprobado?
  end
  rect rgb(255,244,229)
  Note over n_B,n_L: 3. Solo se carga lo verificado
  n_B->>n_C: F02 · promoción del artefacto
  n_B-->>n_L: F04 · decisión y correlación
+ n_C->>n_RED: F09 · ¿origen permitido?
  end
 ```
 <!-- /atlas:secuencia -->
@@ -322,29 +337,28 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 <!-- atlas:stride -->
 | Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |
 |---|---|---|---|---|---|---|
-| F01 | S · Suplantación | Un publicador suplantado entrega un modelo firmado con su propia clave | Verificar la firma contra una identidad de publicador fijada de antemano | Firma del publicador verificada | [V06](Validacion.md#v06) | escrito en parte, no ejecutado |
-| F01 | T · Manipulación | El modelo descargado no coincide con el aprobado, y el origen comprometido publica un hash que coincide con lo alterado | Comparar el digest con el aprobado de antemano, registrado fuera del origen | Digest aprobado registrado | [V01](Validacion.md#v01) | escrito en parte, no ejecutado |
-| F01 | E · Elevación de privilegios | Un formato ejecuta código al deserializarse | Rechazar formatos con deserialización insegura | Deserialización insegura denegada | [V02](Validacion.md#v02) | escrito en parte, no ejecutado |
-| F01 | E · Elevación de privilegios | Un archivo con extensión de formato seguro contiene un formato que ejecuta código al cargarlo | Identificar el formato por su contenido y rechazar lo que no sea un formato permitido | Formato verificado por contenido | [V08](Validacion.md#v08) | escrito en parte, no ejecutado |
+| F05 | S · Suplantación | Un publicador suplantado entrega un modelo firmado con su propia clave | Verificar la firma contra una identidad de publicador fijada de antemano | Firma del publicador verificada | [V06](Validacion.md#v06) | escrito en parte, no ejecutado |
+| F06 | E · Elevación de privilegios | Un formato ejecuta código al deserializarse | Rechazar formatos con deserialización insegura | Deserialización insegura denegada | [V02](Validacion.md#v02) | escrito en parte, no ejecutado |
+| F06 | E · Elevación de privilegios | Un archivo con extensión de formato seguro contiene un formato que ejecuta código al cargarlo | Identificar el formato por su contenido y rechazar lo que no sea un formato permitido | Formato verificado por contenido | [V08](Validacion.md#v08) | escrito en parte, no ejecutado |
 | F07 | I · Divulgación de información | El modelo analizado se conecta al exterior o lee credenciales del verificador durante el análisis | Sandbox sin red y sin secretos montados | Sandbox sin red ni secretos | [V07](Validacion.md#v07) | escrito en parte, no ejecutado |
-| F02 | I · Divulgación de información | El modelo envía datos de entrada al exterior | Red restringida en el entorno de evaluación y de ejecución | Red restringida | [V03](Validacion.md#v03) | escrito en parte, no ejecutado |
-| F02 | S · Suplantación | Se carga un modelo de un origen no aprobado | Orígenes permitidos explícitos | Orígenes permitidos explícitos | [V05](Validacion.md#v05) | escrito en parte, no ejecutado |
 | F02 | T · Manipulación | El artefacto cambia entre la verificación y la carga | El runtime carga solo el digest verificado | Carga por digest verificado | [V09](Validacion.md#v09) | escrito en parte, no ejecutado |
 | F03 | I · Divulgación de información | La respuesta revela por qué falló la validación | Mensaje genérico al origen; motivo detallado solo en el registro | Respuesta de rechazo genérica | [V11](Validacion.md#v11) | escrito en parte, no ejecutado |
 | F04 | R · Repudio | No se puede demostrar qué decisión se tomó y por qué | Evento correlacionado por decisión con los campos mínimos | Campos del evento de decisión | [V10](Validacion.md#v10) | escrito en parte, no ejecutado |
 | F04 | I · Divulgación de información | El registro guarda credenciales o tokens | Excluir credenciales y tokens | Datos excluidos del registro | [V04](Validacion.md#v04) | escrito en parte, no ejecutado |
+| F08 | T · Manipulación | El modelo descargado no coincide con el aprobado, y el origen comprometido publica un hash que coincide con lo alterado | Comparar el digest con el aprobado de antemano, registrado fuera del origen | Digest aprobado registrado | [V01](Validacion.md#v01) | escrito en parte, no ejecutado |
+| F09 | S · Suplantación | Se carga un modelo de un origen no aprobado | Orígenes permitidos explícitos | Orígenes permitidos explícitos | [V05](Validacion.md#v05) | escrito en parte, no ejecutado |
+| F09 | I · Divulgación de información | El modelo envía datos de entrada al exterior | Red restringida en el entorno de evaluación y de ejecución | Red restringida | [V03](Validacion.md#v03) | escrito en parte, no ejecutado |
 <!-- /atlas:stride -->
 
-**Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** Cinco flujos llevan análisis STRIDE y dos se declaran «sin análisis» con su razón (campo `sin_stride` de `arquitectura.json`). F01 cruza de la zona del registro de terceros, no confiable, al verificador, y allí se analizan la suplantación del publicador (V06), el digest (V01) y los formatos que ejecutan código (V02 y V08). F07 no cruza una zona (el verificador y el sandbox están en la zona del verificador), pero se analiza porque ahí corre un artefacto no confiable. F02 promueve el artefacto al runtime; F03 devuelve la respuesta al origen; F04 lleva datos al registro. F05 (el registro entrega su firma y su hash) ocurre dentro de la zona del registro y F06 (validación de formato) dentro del verificador, sin identidad ni secretos que cruzar: sus amenazas se analizan en F01. Riesgo residual de esas dos declaraciones: si en una implementación real F05 o F06 se separaran en componentes con otra identidad, habría que volver a analizarlos.
+**Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** Siete de los nueve flujos llevan análisis STRIDE. F05 (firma y hash del publicador) y F06 (formato sin código) llevan ahora las filas que antes se apilaban en F01. F08 consulta el registro de digests aprobados y F09 la lista de orígenes permitidos de la carga. F01 solo trae el artefacto y se declara «sin análisis» con su razón (campo `sin_stride` de `arquitectura.json`).
 
-**Filas que comparten parámetro.** «Firma del publicador verificada» (V06) y «Formato verificado por contenido» (V08) respaldan ahora filas de F01 (antes de F05 y F06). «Orígenes permitidos explícitos» (V05) respalda ahora F02 S; antes la fila de F01 T y la de F02 S apuntaban a V01. F01 T pasa a «Digest aprobado registrado» (V01). «Respuesta de rechazo genérica» (V11) respalda F03 I; antes lo hacía «Datos excluidos del registro», que ahora solo respalda la fila I de F04. «Campos del evento de decisión» (V10) respalda F04 R.
+**Filas que comparten parámetro.** La firma del publicador (V06) y el digest aprobado (V01) respaldan F05 y F08. El formato por contenido (V08) y la deserialización insegura (V02) respaldan F06. Los orígenes permitidos (V05) y la red restringida (V03) respaldan F09. «Respuesta de rechazo genérica» (V11) respalda F03 I y «Datos excluidos del registro» (V04), la fila I de F04.
 
 ### Flujos sin análisis STRIDE
 
 | Flujo | Razón declarada en `arquitectura.json` | Riesgo residual |
 |---|---|---|
-| F05 · descargar con hash y firma | El flujo ocurre dentro de la zona del registro de terceros, que ya es no confiable: el registro entrega su propia firma y su propio hash, sin secretos ni credenciales del verificador. La identidad que declara el publicador solo se puede comprobar al cruzar al verificador, así que la suplantación del publicador se analiza en F01 (V06). | Si en una implementación real la firma y el hash se entregaran por un canal distinto del artefacto, hay que volver a analizar el flujo; hoy el registro es una sola zona no confiable |
-| F06 · validar formato sin código | El flujo ocurre dentro del verificador, entre dos componentes de la misma zona, sobre el artefacto que ya cruzó en F01; no lleva identidad, secretos ni datos sensibles y no es administrativo. La amenaza de un formato disfrazado se analiza en F01 (V08). | La comprobación del formato solo vale lo que valga el lector de formatos; el patrón no parametriza qué formatos acepta |
+| F01 · descarga del artefacto | La descarga solo trae el artefacto. Su firma, su digest y su formato se analizan en F05 y F06, donde se comprueban. | Si la descarga y la verificación se separaran en componentes con otra identidad, F01 habría que analizarlo de nuevo |
 
 ## Detalle de interfaces y datos
 
@@ -360,6 +374,8 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | F02 | Verificador y sandbox → Runtime de inferencia | Promoción de artefacto identificado | model_ref, verified_digest, approval_ref | 🔒 interno | El runtime carga solo el artefacto permitido en un entorno acotado; un formato seguro no garantiza un modelo benigno. |
 | F03 | Verificador y sandbox → Registro de modelos | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Verificador y sandbox → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+| F08 | Verificador y sandbox → Registro de digests aprobados | Consulta al registro | digest del artefacto | interno | Solo se carga un digest que alguien aprobó. |
+| F09 | Runtime de inferencia → Lista de orígenes permitidos | Lista local de orígenes | origen de la descarga | interno | La carga no sale a un origen fuera de la lista. |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético (valores ficticios):

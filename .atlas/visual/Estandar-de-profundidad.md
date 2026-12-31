@@ -1,6 +1,6 @@
 # Estándar de profundidad de un patrón (nivel A, referencia: API REST)
 
-> Propuesta, pendiente de aprobación del dueño de ATLAS. La precisión de cómo se mantiene la referencia está en [ADR-011](../decisiones/ADR-011-referencia-api-rest.md), también propuesto. Define qué debe tener un patrón para considerarse «completo» y se mide con `medir_profundidad.py`. Complementa a `Estandar-de-diagramas.md`, que define la forma de la página.
+> Propuesta, pendiente de aprobación del dueño de ATLAS. La precisión de cómo se mantiene la referencia está en [ADR-011](../decisiones/ADR-011-referencia-api-rest.md), aprobado. Define qué debe tener un patrón para considerarse «completo» y se mide con `medir_profundidad.py`. Complementa a `Estandar-de-diagramas.md`, que define la forma de la página.
 
 ## Por qué existe
 

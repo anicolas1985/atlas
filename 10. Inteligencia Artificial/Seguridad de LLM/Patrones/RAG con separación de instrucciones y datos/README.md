@@ -136,6 +136,8 @@ flowchart LR
  end
  subgraph MOD["Modelo y consumidor<br/>&nbsp;"]
   C[("⚙️ Modelo y consumidor<br/>salida validada")]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
   L[("🗄️ Registro protegido")]
  end
  B -->|"F02 · salida validada"| C
@@ -144,6 +146,7 @@ flowchart LR
  B -.->|"F04 · decisión y correlación"| L
  style ORQ fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
  style MOD fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#2563eb,stroke-width:1.6px
@@ -159,7 +162,7 @@ flowchart LR
 | F11 | Validación de salida → Orquestador y validador | Entrega de la salida aprobada | respuesta aprobada, source_refs, validation | 🔒 interno | Solo la respuesta que aprobó la validación de salida (F08) sigue hacia el consumidor (F02) y hacia el usuario (F03). |
 | F04 | Orquestador y validador → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F11 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F11 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
