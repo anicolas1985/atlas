@@ -77,6 +77,7 @@ flowchart LR
  subgraph IDP["Proveedor OIDC<br/>&nbsp;"]
   TOK["🎟️ Endpoint de token"]
   JW[/"📜 JWKS<br/>claves públicas"/]
+  REG[/"📒 Registro de clientes"/]
  end
  subgraph RPZ["Relying Party<br/>&nbsp;"]
   B["🛡️ Relying Party<br/>emisor, cliente, token"]
@@ -84,12 +85,14 @@ flowchart LR
  A -->|"F01 · código de autorización con PKCE 🔒"| B
  B -->|"F07 · canje de código + code_verifier 🔒"| TOK
  B -.->|"F08 · obtener claves de firma"| JW
+ B -->|"F09 · redirect registrada"| REG
  style USU fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
  style IDP fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
  style RPZ fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#0891b2,stroke-width:1.6px
+ linkStyle 3 stroke:#2563eb,stroke-width:1.6px
 ```
 
 **Qué viaja en estos flujos**
@@ -99,6 +102,7 @@ flowchart LR
 | F01 | Usuario en cliente OIDC → Relying Party | HTTPS, flujo de código con PKCE | code, state, nonce, code_verifier | 🔒 interno; el código es de un solo uso | La aplicación verifica el state, canjea el código con el verificador PKCE y valida firma, emisor, audiencia, expiración y nonce del token de identidad. |
 | F07 | Relying Party → Endpoint de token | Token request | code, code_verifier, client_id | 🔒 confidencial | El código es de un solo uso y expira |
 | F08 | Relying Party → JWKS | Descubrimiento | kid, JWKS | 🔒 interno | Se acepta solo el emisor configurado |
+| F09 | Relying Party → Registro de clientes | Consulta del cliente registrado | client_id y redirect_uri | interno | La redirect_uri del pedido coincide exactamente con la registrada. |
 
 **3. Se abre la sesión local**
 
@@ -113,6 +117,8 @@ flowchart LR
  subgraph RPZ["Relying Party<br/>&nbsp;"]
   B["🛡️ Relying Party<br/>emisor, cliente, token"]
   C[("⚙️ Sesión local<br/>sesión del servidor")]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
   L[("🗄️ Registro protegido")]
  end
  B -->|"F02 · sesión local vinculada 🔒"| C
@@ -120,6 +126,7 @@ flowchart LR
  B -.->|"F04 · decisión y correlación"| L
  style USU fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
  style RPZ fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#d97706,stroke-width:1.6px
@@ -133,7 +140,7 @@ flowchart LR
 | F03 | Relying Party → Usuario en cliente OIDC | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Relying Party → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F08 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F09 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
@@ -149,6 +156,7 @@ sequenceDiagram
  participant n_AUT as 🔑 Endpoint de autorización
  participant n_TOK as 🎟️ Endpoint de token
  participant n_JW as 📜 JWKS<br/>claves públicas
+ participant n_REG as 📒 Registro de clientes
  participant n_B as 🛡️ Relying Party<br/>emisor, cliente, token
  participant n_C as ⚙️ Sesión local<br/>sesión del servidor
  participant n_L as 🗄️ Registro protegido
@@ -162,6 +170,7 @@ sequenceDiagram
  n_A->>n_B: F01 · código de autorización con PKCE 🔒
  n_B->>n_TOK: F07 · canje de código + code_verifier 🔒
  n_B-->>n_JW: F08 · obtener claves de firma
+ n_B->>n_REG: F09 · redirect registrada
  end
  rect rgb(255,244,229)
  Note over n_A,n_L: 3. Se abre la sesión local
@@ -328,7 +337,6 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | F06 | S · Suplantación | Un emisor controlado por el atacante o distinto del de la solicitud devuelve la respuesta y la RP envía el código al token endpoint equivocado (confusión de emisor) | La RP guarda el emisor de cada solicitud y aborta si el emisor de la respuesta no coincide | Emisor de la respuesta igual al de la solicitud | [V08](Validacion.md#v08) | escrito en parte, no ejecutado |
 | F06 | T · Manipulación | Una respuesta con un state ajeno o repetido inicia la sesión de otra persona (CSRF de inicio de sesión) | State de un solo uso ligado a la sesión del navegador y nonce ligado a la solicitud | State y nonce ligados a la sesión | [V07](Validacion.md#v07) | escrito en parte, no ejecutado |
 | F01 | S · Suplantación | Un emisor controlado por el atacante emite un token válido | Lista explícita de emisores permitidos | Lista explícita de emisores | [V01](Validacion.md#v01) | escrito en parte, no ejecutado |
-| F01 | T · Manipulación | Redirección a una dirección manipulada para robar el código | Coincidencia exacta de la dirección de retorno | Dirección de retorno exacta | [V02](Validacion.md#v02) | escrito en parte, no ejecutado |
 | F01 | S · Suplantación | Código interceptado y canjeado por un tercero | PKCE con S256 | PKCE con S256 | [V03](Validacion.md#v03) | escrito en parte, no ejecutado |
 | F01 | S · Suplantación | Un token de identidad vencido, de otra audiencia, de otro emisor, con otro nonce o con firma ajena se acepta | La RP valida firma, emisor, audiencia del cliente registrado en ese emisor, vencimiento con tolerancia acotada y nonce | Validación del token de identidad; Tolerancia de reloj | [V04](Validacion.md#v04) | escrito en parte, no ejecutado |
 | F07 | S · Suplantación | Un código ya canjeado, o capturado y retenido, se canjea de nuevo | El emisor acepta el código una sola vez y con vida corta; la RP no lo reutiliza | Código de autorización de un solo uso | [V09](Validacion.md#v09) | escrito en parte, no ejecutado |
@@ -337,6 +345,7 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | F03 | I · Divulgación de información | La respuesta revela por qué falló la validación | Mensaje genérico al origen; motivo detallado solo en el registro | Respuesta de error genérica | [V11](Validacion.md#v11) | escrito en parte, no ejecutado |
 | F04 | R · Repudio | No se puede demostrar con qué emisor y sujeto se abrió cada sesión | Evento correlacionado por decisión con los campos mínimos | Campos del evento de decisión | [V12](Validacion.md#v12) | escrito en parte, no ejecutado |
 | F04 | I · Divulgación de información | El registro guarda credenciales o tokens | Excluir credenciales y tokens | Datos excluidos del registro | [V06](Validacion.md#v06) | escrito en parte, no ejecutado |
+| F09 | T · Manipulación | Redirección a una dirección manipulada para robar el código | Coincidencia exacta de la dirección de retorno | Dirección de retorno exacta | [V02](Validacion.md#v02) | escrito en parte, no ejecutado |
 <!-- /atlas:stride -->
 
 **Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** F05 (persona al endpoint de autorización), F06 (respuesta del emisor), F01 (persona a la RP), F07 (RP al token endpoint), F08 (RP al JWKS) y F03 (respuesta a la persona) cruzan zonas y llevan identidad. F02 (RP a la sesión local) y F04 (RP al registro) tienen ambos extremos en la zona «Relying Party» y se analizan porque tocan identidad (vínculo de cuenta) y datos sensibles (registro). Ningún flujo queda sin análisis STRIDE.
@@ -358,6 +367,7 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | F02 | Relying Party → Sesión local | Sesión del lado del servidor | subject, issuer, session_ref | 🔒 confidencial (sesión) | La aplicación vincula la cuenta por emisor y sujeto; no usa el correo mutable como única identidad. |
 | F03 | Relying Party → Usuario en cliente OIDC | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Relying Party → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+| F09 | Relying Party → Registro de clientes | Consulta del cliente registrado | client_id y redirect_uri | interno | La redirect_uri del pedido coincide exactamente con la registrada. |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético de una respuesta de autorización (valores ficticios):

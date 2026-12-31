@@ -28,6 +28,11 @@
           "id": "JW",
           "nombre": "📜 JWKS<br/>claves públicas",
           "forma": "doc"
+        },
+        {
+          "id": "REG",
+          "nombre": "📒 Registro de clientes",
+          "forma": "doc"
         }
       ]
     },
@@ -44,7 +49,14 @@
           "id": "C",
           "nombre": "⚙️ Sesión local<br/>sesión del servidor",
           "forma": "datos"
-        },
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Observabilidad segregada",
+      "tipo": "observabilidad",
+      "nodos": [
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -128,15 +140,6 @@
             "Lista explícita de emisores"
           ],
           "caso": "V01"
-        },
-        {
-          "categoria": "T",
-          "amenaza": "Redirección a una dirección manipulada para robar el código",
-          "mitigacion": "Coincidencia exacta de la dirección de retorno",
-          "parametros": [
-            "Dirección de retorno exacta"
-          ],
-          "caso": "V02"
         },
         {
           "categoria": "S",
@@ -285,6 +288,29 @@
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "B",
+      "a": "REG",
+      "etiqueta": "redirect registrada",
+      "vista": "tok",
+      "interfaz": "Consulta del cliente registrado",
+      "campos": "client_id y redirect_uri",
+      "clasificacion": "interno",
+      "confidencial": false,
+      "validacion": "La redirect_uri del pedido coincide exactamente con la registrada.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Redirección a una dirección manipulada para robar el código",
+          "mitigacion": "Coincidencia exacta de la dirección de retorno",
+          "parametros": [
+            "Dirección de retorno exacta"
+          ],
+          "caso": "V02"
+        }
+      ]
     }
   ],
   "vistas": [

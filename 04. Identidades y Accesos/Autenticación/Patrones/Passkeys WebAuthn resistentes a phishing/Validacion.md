@@ -18,6 +18,7 @@ Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecut
 | <a id="v09"></a>V09 | Iniciar una sesión anónima, autenticar y comparar los identificadores | El identificador cambia y el anterior deja de servir | Respuesta del servidor | Parcial (requiere Runner o SIEM) |
 | <a id="v10"></a>V10 | Provocar una autenticación aceptada y otra rechazada | Cada evento lleva los campos mínimos, incluido auth_method | Muestra de eventos | Parcial (requiere Runner o SIEM) |
 | <a id="v11"></a>V11 | Provocar un rechazo por origen, otro por desafío y otro por contador | La respuesta es el mismo mensaje en los tres y el motivo queda en el registro | Respuesta y registro del servidor | Parcial (requiere Runner o SIEM) |
+| <a id="v12"></a>V12 | Pedir autenticación cuando el autenticador de passkey no está disponible. | No se ofrece contraseña, SMS ni pregunta de recuperación. | Pantalla o respuesta del relying party, sin secreto. | Manual (guía en la colección y aquí) |
 <!-- /atlas:casos -->
 
 No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.
