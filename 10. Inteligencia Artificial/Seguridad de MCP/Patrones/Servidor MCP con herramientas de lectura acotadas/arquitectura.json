@@ -100,17 +100,8 @@
       "validacion": "Solo herramientas de lectura; si la definición de una herramienta cambia, el cliente exige reaprobación antes de usarla.",
       "clasificacion": "🔒 interno",
       "confidencial": false,
-      "stride": [
-        {
-          "categoria": "T",
-          "amenaza": "La descripción o el esquema de una herramienta cambia después de la aprobación y el modelo recibe instrucciones nuevas (herramienta envenenada)",
-          "mitigacion": "Reaprobar antes de usar una herramienta cuya definición cambió",
-          "parametros": [
-            "Cambio de definición de herramientas"
-          ],
-          "caso": "V09"
-        }
-      ]
+      "stride": [],
+      "sin_stride": "Es lectura de metadatos. El riesgo de que la definición cambie entre el listado y la llamada se analiza en F09."
     },
     {
       "id": "F01",
@@ -140,24 +131,6 @@
             "Audiencia del token"
           ],
           "caso": "V11"
-        },
-        {
-          "categoria": "T",
-          "amenaza": "resource_id manipulado para salir de la carpeta (../ o su forma codificada)",
-          "mitigacion": "Validar el recurso contra la carpeta aprobada y rechazar recorridos",
-          "parametros": [
-            "Alcance del recurso"
-          ],
-          "caso": "V02"
-        },
-        {
-          "categoria": "T",
-          "amenaza": "Argumentos con tipos, longitudes o campos no previstos por el esquema de la herramienta",
-          "mitigacion": "Validar los argumentos contra el esquema de la herramienta y rechazar lo que no lo cumpla",
-          "parametros": [
-            "Validación de argumentos"
-          ],
-          "caso": "V12"
         },
         {
           "categoria": "E",
@@ -191,7 +164,17 @@
       "validacion": "Se rechaza una ruta fuera de la lista",
       "clasificacion": "🔒 interno",
       "confidencial": false,
-      "sin_stride": "Ambos extremos están en la zona «Servidor MCP» y el flujo no cruza un límite de confianza ni lleva secretos: es la validación interna que F01 aplica a los argumentos. Las amenazas sobre los argumentos y el recurso se analizan en F01 (V02 y V12). Riesgo residual: la validación vale lo que vale el esquema de cada herramienta; el patrón no parametriza ese esquema."
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Argumentos con tipos, longitudes o campos no previstos por el esquema de la herramienta",
+          "mitigacion": "Validar los argumentos contra el esquema de la herramienta y rechazar lo que no lo cumpla",
+          "parametros": [
+            "Validación de argumentos"
+          ],
+          "caso": "V12"
+        }
+      ]
     },
     {
       "id": "F07",
@@ -204,7 +187,17 @@
       "validacion": "Denegar por defecto",
       "clasificacion": "🔒 interno",
       "confidencial": false,
-      "sin_stride": "Ambos extremos están en la zona «Servidor MCP» (la lista de rutas es configuración del servidor, no un recurso del usuario) y el flujo es una consulta de solo lectura sin identidad ni secretos. La amenaza sobre el recurso pedido se analiza en F01 (V02). Riesgo residual: quien edite la lista amplía el perímetro; el canal de administración de la lista no se modela ni se parametriza."
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "resource_id manipulado para salir de la carpeta (../ o su forma codificada)",
+          "mitigacion": "Validar el recurso contra la carpeta aprobada y rechazar recorridos",
+          "parametros": [
+            "Alcance del recurso"
+          ],
+          "caso": "V02"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -295,6 +288,29 @@
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "B",
+      "a": "CAT",
+      "etiqueta": "¿cambió la definición?",
+      "vista": "inv",
+      "interfaz": "Comparación con la definición fijada",
+      "campos": "hash de la definición de la herramienta",
+      "clasificacion": "interno",
+      "confidencial": false,
+      "validacion": "Si la definición cambió desde que se fijó, se rechaza.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "La descripción o el esquema de una herramienta cambia después de la aprobación y el modelo recibe instrucciones nuevas (herramienta envenenada)",
+          "mitigacion": "Reaprobar antes de usar una herramienta cuya definición cambió",
+          "parametros": [
+            "Cambio de definición de herramientas"
+          ],
+          "caso": "V09"
+        }
+      ]
     }
   ],
   "vistas": [

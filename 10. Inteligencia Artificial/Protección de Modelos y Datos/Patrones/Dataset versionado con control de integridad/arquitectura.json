@@ -34,6 +34,11 @@
           "id": "CAL",
           "nombre": "📊 Controles de calidad<br/>y anomalías",
           "forma": "decision"
+        },
+        {
+          "id": "ACL",
+          "nombre": "🔐 Lista de acceso al dataset",
+          "forma": "doc"
         }
       ]
     },
@@ -47,6 +52,18 @@
           "nombre": "⚙️ Entrenamiento o inferencia<br/>versión exacta",
           "forma": "datos"
         },
+        {
+          "id": "RET",
+          "nombre": "🗓 Retención por propósito",
+          "forma": "doc"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Observabilidad segregada",
+      "tipo": "observabilidad",
+      "nodos": [
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -100,15 +117,6 @@
           "caso": "V02"
         },
         {
-          "categoria": "E",
-          "amenaza": "Acceso al dataset sin autorización",
-          "mitigacion": "Lista de acceso obligatoria",
-          "parametros": [
-            "Lista de control de acceso obligatoria"
-          ],
-          "caso": "V01"
-        },
-        {
           "categoria": "T",
           "amenaza": "El manifiesto declara un digest que no corresponde al contenido entregado",
           "mitigacion": "El pipeline recalcula el digest sobre lo que recibe",
@@ -125,15 +133,6 @@
             "Clasificación en el manifiesto"
           ],
           "caso": "V10"
-        },
-        {
-          "categoria": "T",
-          "amenaza": "Datos envenenados o alterados pasan a la versión aprobada",
-          "mitigacion": "Controles de calidad y anomalías antes de aprobar",
-          "parametros": [
-            "Controles de calidad y anomalías"
-          ],
-          "caso": "V08"
         }
       ],
       "confidencial": true
@@ -149,7 +148,17 @@
       "clasificacion": "🔒 interno",
       "validacion": "Cada transformación deja traza",
       "confidencial": false,
-      "sin_stride": "El flujo ocurre dentro del pipeline, entre dos componentes de la misma zona, con clasificación interna: lleva origen y transformaciones, sin identidad, secretos ni datos sensibles, y no es administrativo. El riesgo de no poder rastrear un dato envenenado se analiza en F02, donde el dataset aprobado llega al entrenamiento y hace falta su linaje (V07)."
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede rastrear de dónde vino un dato envenenado ni qué transformaciones lo tocaron",
+          "mitigacion": "Linaje registrado en cada transformación",
+          "parametros": [
+            "Procedencia y linaje registrados"
+          ],
+          "caso": "V07"
+        }
+      ]
     },
     {
       "id": "F07",
@@ -162,7 +171,17 @@
       "clasificacion": "🔒 interno",
       "validacion": "Una anomalía detiene la versión",
       "confidencial": false,
-      "sin_stride": "El flujo ocurre dentro del pipeline, con clasificación interna: lleva estadísticas de distribución y valores atípicos, sin identidad ni secretos, y no es administrativo. La amenaza de datos envenenados que pasan a la versión aprobada se analiza en F01, donde el contenido no confiable entra al pipeline (V08)."
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Datos envenenados o alterados pasan a la versión aprobada",
+          "mitigacion": "Controles de calidad y anomalías antes de aprobar",
+          "parametros": [
+            "Controles de calidad y anomalías"
+          ],
+          "caso": "V08"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -177,30 +196,12 @@
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "No se puede rastrear de dónde vino un dato envenenado ni qué transformaciones lo tocaron",
-          "mitigacion": "Linaje registrado en cada transformación",
-          "parametros": [
-            "Procedencia y linaje registrados"
-          ],
-          "caso": "V07"
-        },
-        {
-          "categoria": "R",
           "amenaza": "No se sabe qué datos produjeron qué modelo",
           "mitigacion": "Registrar la versión y el digest usados por ejecución",
           "parametros": [
             "Versión registrada por ejecución"
           ],
           "caso": "V09"
-        },
-        {
-          "categoria": "I",
-          "amenaza": "Los datos se conservan más allá de su propósito",
-          "mitigacion": "Retención por propósito",
-          "parametros": [
-            "Retención definida por propósito"
-          ],
-          "caso": "V03"
         },
         {
           "categoria": "T",
@@ -269,6 +270,52 @@
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "B",
+      "a": "ACL",
+      "etiqueta": "¿quién puede leer?",
+      "vista": "ing",
+      "interfaz": "Lista de control de acceso",
+      "campos": "identidad y dataset",
+      "clasificacion": "interno",
+      "confidencial": false,
+      "validacion": "El dataset no se abre sin una lista de acceso.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Acceso al dataset sin autorización",
+          "mitigacion": "Lista de acceso obligatoria",
+          "parametros": [
+            "Lista de control de acceso obligatoria"
+          ],
+          "caso": "V01"
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "de": "B",
+      "a": "RET",
+      "etiqueta": "plazo de retención",
+      "vista": "uso",
+      "interfaz": "Política de retención",
+      "campos": "propósito y plazo",
+      "clasificacion": "interno",
+      "confidencial": false,
+      "validacion": "El dataset tiene un plazo definido por su propósito.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Los datos se conservan más allá de su propósito",
+          "mitigacion": "Retención por propósito",
+          "parametros": [
+            "Retención definida por propósito"
+          ],
+          "caso": "V03"
+        }
+      ]
     }
   ],
   "vistas": [

@@ -1,6 +1,6 @@
 # ADR-011 · Cómo se mantiene la referencia API REST
 
-**Estado** — Propuesto (2026-12-31). La pide el dueño junto con el [PR #44](https://github.com/anicolas1985/atlas/pull/44). No cierra las filas abiertas de [ADR-009](ADR-009-decisiones-abiertas.md).
+**Estado** — Aprobado (2026-12-31) por el dueño. Lo pidió junto con el [PR #44](https://github.com/anicolas1985/atlas/pull/44). No cierra las filas abiertas de [ADR-009](ADR-009-decisiones-abiertas.md).
 
 ## Contexto
 

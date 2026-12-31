@@ -49,15 +49,18 @@ flowchart LR
  subgraph PIP["Pipeline de preparación<br/>&nbsp;"]
   B["🛡️ Pipeline de preparación<br/>autorización, integridad, procedencia"]
   VER[("🏷️ Versión y hash del dataset")]
+  ACL[/"🔐 Lista de acceso al dataset"/]
  end
  A -->|"F05 · versionar y calcular hash"| VER
  A -->|"F01 · manifiesto del dataset 🔒"| B
  B -->|"F03 · resultado"| A
+ B -->|"F08 · ¿quién puede leer?"| ACL
  style DUE fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
  style PIP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 3 stroke:#2563eb,stroke-width:1.6px
 ```
 
 **Qué viaja en estos flujos**
@@ -67,6 +70,7 @@ flowchart LR
 | F05 | Dueño de datos → Versión y hash del dataset | Registro de versión | dataset_id, versión, sha256 | 🔒 interno | Sin hash no se acepta |
 | F01 | Dueño de datos → Pipeline de preparación | Manifiesto de dataset y lectura autorizada | dataset_id, version, digest, purpose, classification | 🔒 confidencial | El pipeline comprueba autorización, integridad, procedencia, minimización y esquema. |
 | F03 | Pipeline de preparación → Dueño de datos | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+| F08 | Pipeline de preparación → Lista de acceso al dataset | Lista de control de acceso | identidad y dataset | interno | El dataset no se abre sin una lista de acceso. |
 
 **2. El pipeline prepara y valida**
 
@@ -106,14 +110,20 @@ flowchart LR
  end
  subgraph USO["Entrenamiento o inferencia<br/>&nbsp;"]
   C[("⚙️ Entrenamiento o inferencia<br/>versión exacta")]
+  RET[/"🗓 Retención por propósito"/]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
   L[("🗄️ Registro protegido")]
  end
  B -->|"F02 · dataset aprobado 🔒"| C
  B -.->|"F04 · decisión y correlación"| L
+ B -->|"F09 · plazo de retención"| RET
  style PIP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
  style USO fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#d97706,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
 ```
 
 **Qué viaja en estos flujos**
@@ -122,8 +132,9 @@ flowchart LR
 |---|---|---|---|---|---|
 | F02 | Pipeline de preparación → Entrenamiento o inferencia | Dataset aprobado y versión de ejecución | dataset_ref, run_id, model_ref, digest | 🔒 confidencial | El entrenamiento verifica la versión exacta; el consumidor limita el acceso y monitorea los usos. |
 | F04 | Pipeline de preparación → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+| F09 | Pipeline de preparación → Retención por propósito | Política de retención | propósito y plazo | interno | El dataset tiene un plazo definido por su propósito. |
 
-_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F09 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
@@ -140,13 +151,16 @@ sequenceDiagram
  participant n_VER as 🏷️ Versión y hash del dataset
  participant n_PRO as 🧬 Procedencia y linaje
  participant n_CAL as 📊 Controles de calidad<br/>y anomalías
+ participant n_ACL as 🔐 Lista de acceso al dataset
  participant n_C as ⚙️ Entrenamiento o inferencia<br/>versión exacta
+ participant n_RET as 🗓 Retención por propósito
  participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over n_A,n_VER: 1. El dueño entrega una versión del dataset
+ Note over n_A,n_ACL: 1. El dueño entrega una versión del dataset
  n_A->>n_VER: F05 · versionar y calcular hash
  n_A->>n_B: F01 · manifiesto del dataset 🔒
  n_B->>n_A: F03 · resultado
+ n_B->>n_ACL: F08 · ¿quién puede leer?
  end
  rect rgb(236,253,245)
  Note over n_B,n_CAL: 2. El pipeline prepara y valida
@@ -157,6 +171,7 @@ sequenceDiagram
  Note over n_B,n_L: 3. Solo se usan versiones aprobadas
  n_B->>n_C: F02 · dataset aprobado 🔒
  n_B-->>n_L: F04 · decisión y correlación
+ n_B->>n_RET: F09 · plazo de retención
  end
 ```
 <!-- /atlas:secuencia -->
@@ -329,29 +344,26 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 |---|---|---|---|---|---|---|
 | F05 | T · Manipulación | Se publica de nuevo el identificador de una versión con otro contenido | Versiones inmutables: un cambio es una versión nueva con otro digest | Versiones inmutables | [V05](Validacion.md#v05) | escrito en parte, no ejecutado |
 | F01 | T · Manipulación | Alteración del dataset tras la aprobación | Verificar el digest antes de usarlo | Versión fijada del dataset | [V02](Validacion.md#v02) | escrito en parte, no ejecutado |
-| F01 | E · Elevación de privilegios | Acceso al dataset sin autorización | Lista de acceso obligatoria | Lista de control de acceso obligatoria | [V01](Validacion.md#v01) | escrito en parte, no ejecutado |
 | F01 | T · Manipulación | El manifiesto declara un digest que no corresponde al contenido entregado | El pipeline recalcula el digest sobre lo que recibe | Digest recalculado en el pipeline | [V06](Validacion.md#v06) | escrito en parte, no ejecutado |
 | F01 | I · Divulgación de información | Un dataset con datos sensibles entra sin clasificación y se lee con la misma lista que uno público | Clasificación obligatoria en el manifiesto | Clasificación en el manifiesto | [V10](Validacion.md#v10) | escrito en parte, no ejecutado |
-| F01 | T · Manipulación | Datos envenenados o alterados pasan a la versión aprobada | Controles de calidad y anomalías antes de aprobar | Controles de calidad y anomalías | [V08](Validacion.md#v08) | escrito en parte, no ejecutado |
-| F02 | R · Repudio | No se puede rastrear de dónde vino un dato envenenado ni qué transformaciones lo tocaron | Linaje registrado en cada transformación | Procedencia y linaje registrados | [V07](Validacion.md#v07) | escrito en parte, no ejecutado |
+| F06 | R · Repudio | No se puede rastrear de dónde vino un dato envenenado ni qué transformaciones lo tocaron | Linaje registrado en cada transformación | Procedencia y linaje registrados | [V07](Validacion.md#v07) | escrito en parte, no ejecutado |
+| F07 | T · Manipulación | Datos envenenados o alterados pasan a la versión aprobada | Controles de calidad y anomalías antes de aprobar | Controles de calidad y anomalías | [V08](Validacion.md#v08) | escrito en parte, no ejecutado |
 | F02 | R · Repudio | No se sabe qué datos produjeron qué modelo | Registrar la versión y el digest usados por ejecución | Versión registrada por ejecución | [V09](Validacion.md#v09) | escrito en parte, no ejecutado |
-| F02 | I · Divulgación de información | Los datos se conservan más allá de su propósito | Retención por propósito | Retención definida por propósito | [V03](Validacion.md#v03) | escrito en parte, no ejecutado |
 | F02 | T · Manipulación | El entrenamiento usa un dataset distinto del aprobado | Verificar la versión exacta y su digest antes de empezar | Versión fijada del dataset | [V02](Validacion.md#v02) | escrito en parte, no ejecutado |
 | F03 | I · Divulgación de información | La respuesta revela por qué falló la validación | Mensaje genérico al origen; motivo detallado solo en el registro | Respuesta de rechazo genérica | [V12](Validacion.md#v12) | escrito en parte, no ejecutado |
 | F04 | R · Repudio | No se puede demostrar qué decisión se tomó y por qué | Evento correlacionado por decisión con los campos mínimos | Campos del evento de decisión | [V11](Validacion.md#v11) | escrito en parte, no ejecutado |
 | F04 | I · Divulgación de información | El registro guarda credenciales o tokens | Excluir credenciales y tokens | Datos excluidos del registro | [V04](Validacion.md#v04) | escrito en parte, no ejecutado |
+| F08 | E · Elevación de privilegios | Acceso al dataset sin autorización | Lista de acceso obligatoria | Lista de control de acceso obligatoria | [V01](Validacion.md#v01) | escrito en parte, no ejecutado |
+| F09 | I · Divulgación de información | Los datos se conservan más allá de su propósito | Retención por propósito | Retención definida por propósito | [V03](Validacion.md#v03) | escrito en parte, no ejecutado |
 <!-- /atlas:stride -->
 
-**Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** Cinco flujos llevan análisis STRIDE y dos se declaran «sin análisis» con su razón (campo `sin_stride` de `arquitectura.json`). F05 y F01 cruzan de la zona del dueño, no confiable, al pipeline: el nodo de versión y hash está en el pipeline porque es el pipeline quien impone la inmutabilidad y recalcula el digest (F01 lleva además datos confidenciales y la amenaza de datos envenenados que pasan a la versión aprobada, V08). F02 lleva el dataset aprobado al entrenamiento y allí se analiza la falta de linaje (V07). F03 devuelve la respuesta al dueño; F04 lleva datos al registro. F06 (linaje) y F07 (controles de calidad) ocurren dentro del pipeline, con clasificación interna y sin identidad ni secretos: se declaran sin análisis y sus amenazas se analizan en F02 y F01. Riesgo residual: el control de calidad (V08) y el linaje (V07) dependen de lo que el pipeline sepa detectar y registrar, y no se analizan como flujos propios.
+**Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** Los nueve flujos llevan análisis STRIDE. F06 (linaje) y F07 (controles de calidad) ocurren dentro del pipeline y llevan ahora las filas V07 y V08. F08 consulta la lista de acceso al dataset (V01) y F09 fija el plazo de retención por propósito (V03). F05 y F01 cruzan de la zona del dueño, no confiable, al pipeline.
 
-**Filas que comparten parámetro.** «Versión fijada del dataset» (V02) respalda F01 T (alteración tras la aprobación) y F02 T (el entrenamiento usa otro dataset). «Versión registrada por ejecución» (V09) respalda ahora F02 R; antes lo hacía «Versión fijada del dataset». «Respuesta de rechazo genérica» (V12) respalda F03 I; antes lo hacía «Datos excluidos del registro», que ahora solo respalda la fila I de F04. «Campos del evento de decisión» (V11) respalda F04 R.
+**Filas que comparten parámetro.** «Versión fijada del dataset» (V02) respalda F01 T (alteración tras la aprobación) y F02 T (el entrenamiento usa otro dataset). «Procedencia y linaje registrados» (V07) respalda F06 y «Controles de calidad y anomalías» (V08), F07. «Versión registrada por ejecución» (V09) respalda F02 R. «Respuesta de rechazo genérica» (V12) respalda F03 I y «Datos excluidos del registro» (V04), la fila I de F04.
 
 ### Flujos sin análisis STRIDE
 
-| Flujo | Razón declarada en `arquitectura.json` | Riesgo residual |
-|---|---|---|
-| F06 · registrar linaje | El flujo ocurre dentro del pipeline, entre dos componentes de la misma zona, con clasificación interna: lleva origen y transformaciones, sin identidad, secretos ni datos sensibles, y no es administrativo. El riesgo de no poder rastrear un dato envenenado se analiza en F02, donde el dataset aprobado llega al entrenamiento y hace falta su linaje (V07). | El linaje solo cubre lo que el pipeline registra; una transformación fuera del pipeline no deja traza |
-| F07 · controles de calidad | El flujo ocurre dentro del pipeline, con clasificación interna: lleva estadísticas de distribución y valores atípicos, sin identidad ni secretos, y no es administrativo. La amenaza de datos envenenados que pasan a la versión aprobada se analiza en F01, donde el contenido no confiable entra al pipeline (V08). | Los controles de calidad detectan lo que saben detectar; el patrón no define umbrales ni técnicas |
+Ninguno. Los nueve flujos llevan análisis STRIDE.
 
 ## Detalle de interfaces y datos
 
@@ -367,6 +379,8 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | F02 | Pipeline de preparación → Entrenamiento o inferencia | Dataset aprobado y versión de ejecución | dataset_ref, run_id, model_ref, digest | 🔒 confidencial | El entrenamiento verifica la versión exacta; el consumidor limita el acceso y monitorea los usos. |
 | F03 | Pipeline de preparación → Dueño de datos | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Pipeline de preparación → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+| F08 | Pipeline de preparación → Lista de acceso al dataset | Lista de control de acceso | identidad y dataset | interno | El dataset no se abre sin una lista de acceso. |
+| F09 | Pipeline de preparación → Retención por propósito | Política de retención | propósito y plazo | interno | El dataset tiene un plazo definido por su propósito. |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético (valores ficticios):
