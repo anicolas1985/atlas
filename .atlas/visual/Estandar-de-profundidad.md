@@ -23,7 +23,7 @@ Los umbrales se fijaron **por debajo** de API REST a propósito: es un caso hech
 
 ### Qué fija la referencia, además del umbral
 
-Estas capas son el detalle de [ADR-011](../decisiones/ADR-011-referencia-api-rest.md): el mismo nivel semántico en cada patrón, con la información de ese patrón, no la de API REST. No suben los números de la tabla. Exigirlas rellenando conteos, o copiando amenazas de la referencia, no cumple el estándar.
+Estas capas son el detalle de [ADR-011](../decisiones/ADR-011-referencia-api-rest.md): el mismo nivel semántico en cada patrón, con las amenazas y los controles de su ficha OSA (`osa/patterns/sp-0NN.md`, [opensecurityarchitecture.org](https://www.opensecurityarchitecture.org/)), no con la información de API REST. No suben los números de la tabla. Exigirlas rellenando conteos, copiando amenazas de la referencia o pegando el texto de OSA no cumple el estándar.
 
 1. Cada fila STRIDE cita el caso cuyos parámetros incluyen los de esa fila. Si el caso no observa esa mitigación, la fila se parte. Un caso vecino no sirve de prueba.
 2. Si la interfaz es HTTP, el contrato formal nombra los estados que afirman los casos parciales o automatizados. Un caso sigue en manual cuando el estímulo no es una petición reproducible: red, base, SIEM, revisión de código o configuración del emisor. API REST no tiene cuerpo ni listado, así que V16 no inventa un 413 sobre el GET.
