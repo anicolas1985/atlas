@@ -424,6 +424,30 @@
       "recomendado": "el servicio recurso toma la identidad del servicio solo del token validado o del canal autenticado con el Gateway; ignora cualquier cabecera de identidad enviada por el llamador y no acepta conexiones que eviten al Gateway",
       "riesgo_laxo": "Un llamador que evita al Gateway o forja una cabecera se hace pasar por otro servicio.",
       "riesgo_estricto": "Exige autenticar el enlace Gateway a recurso (mTLS interno o equivalente), con su gestión de certificados."
+    },
+    {
+      "nombre": "CA de clientes",
+      "valor": "preconfigurada",
+      "componente": "Gateway",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "el Gateway confía solo en la CA que emite los certificados de los servicios cliente; el nombre de la CA lo fija quien opera la PKI",
+      "riesgo_laxo": "Cualquier certificado que otra CA haya emitido completa el mTLS y el servicio queda suplantado (T-IS-003).",
+      "riesgo_estricto": "Rotar la CA obliga a reemitir los certificados de todos los clientes antes de retirar la anterior."
+    },
+    {
+      "nombre": "Atribución del cliente",
+      "valor": "client_id en el evento",
+      "componente": "Telemetría y SIEM",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "cada evento del gateway y del recurso lleva el client_id del servicio, nunca la credencial",
+      "riesgo_laxo": "Una llamada anómala no se puede atribuir a un servicio. La detección en sí es del dominio 11.",
+      "riesgo_estricto": "Más campos por evento. client_id no es un secreto, pero identifica al servicio."
     }
   ]
 }
