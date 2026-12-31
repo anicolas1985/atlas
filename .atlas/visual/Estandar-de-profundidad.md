@@ -1,10 +1,10 @@
 # Estándar de profundidad de un patrón (nivel A, referencia: API REST)
 
-> Propuesta, pendiente de aprobación del dueño de ATLAS. Define qué debe tener un patrón para considerarse «completo» y se mide con `medir_profundidad.py`. Complementa a `Estandar-de-diagramas.md`, que define la forma de la página.
+> Propuesta, pendiente de aprobación del dueño de ATLAS. La precisión de cómo se mantiene la referencia está en [ADR-011](../decisiones/ADR-011-referencia-api-rest.md), también propuesto. Define qué debe tener un patrón para considerarse «completo» y se mide con `medir_profundidad.py`. Complementa a `Estandar-de-diagramas.md`, que define la forma de la página.
 
 ## Por qué existe
 
-Los 94 patrones comparten la misma estructura de página y la misma fuente (`arquitectura.json`), pero no la misma profundidad. `API REST` es el único con nivel A. La brecha está sobre todo en la **parametría y los casos de prueba**, no en el diagrama.
+Los 94 patrones comparten la misma estructura de página y la misma fuente (`arquitectura.json`), pero no la misma profundidad. `API REST` es la referencia del nivel A. El umbral numérico está debajo de esa referencia a propósito: cumplirlo no repite su contrato ni su trazabilidad.
 
 ## Qué tiene el nivel A (lo que aporta API REST)
 
@@ -20,6 +20,15 @@ Los 94 patrones comparten la misma estructura de página y la misma fuente (`arq
 | Trazabilidad | Flujo ⇄ amenaza STRIDE ⇄ parámetro ⇄ caso, validada al generar | `build_diagramas.py` |
 
 Los umbrales se fijaron **por debajo** de API REST a propósito: es un caso hecho a mano para un protocolo rico, y el umbral debe poder alcanzarse en patrones más simples sin inventar relleno.
+
+### Qué fija la referencia, además del umbral
+
+Estas dos reglas corren en `pruebas/test_politica_config.py` de API REST y quedan registradas en [ADR-011](../decisiones/ADR-011-referencia-api-rest.md). No suben los números de la tabla y no se aplican todavía a los otros 93: exigirlas en bloque, sin mirar cada caso, empujaría a rellenar.
+
+1. Cada fila STRIDE cita el caso cuyos parámetros incluyen los de esa fila. Si el caso no observa esa mitigación, la fila se parte. Un caso vecino no sirve de prueba.
+2. Si la interfaz es HTTP, el contrato formal nombra los estados que afirman los casos parciales o automatizados. Un caso sigue en manual cuando el estímulo no es una petición reproducible: red, base, SIEM, revisión de código o configuración del emisor. API REST no tiene cuerpo ni listado, así que V16 no inventa un 413 sobre el GET.
+
+La referencia, medida el 2026-12-31: 5 zonas, 9 nodos, 11 flujos, 31 parámetros, 24 casos, 54 % parcial o automatizado. El puntaje de rigor es 8,5 (3 hipótesis de laboratorio y 11 casos manuales). Las pruebas de comportamiento siguen escritas y sin ejecución contra un entorno.
 
 ### Flujos «sin análisis STRIDE» declarados
 
@@ -37,9 +46,11 @@ Subir de nivel no es agregar filas. Cada parámetro y cada caso nuevo debe deriv
 
 ## Estado medido (94 patrones)
 
-- Nivel A: 1 (`API REST`). Nivel B: 93.
-- Cumplen el umbral de zonas 46/94, de componentes 16/94, de flujos 2/94, de parámetros 3/94, de casos 1/94 y de ejecución automatizada o parcial 5/94.
-- Mediana actual: 7 componentes, 7 flujos, 3 zonas. Los casos son 455 manuales, 6 parciales y 20 automatizados en total.
+Medido el 2026-12-31 con `python3 .atlas/visual/medir_profundidad.py`. El censo citado por ADR-002 (1 nivel A, al 2026-12-21) quedó atrás; manda el script.
+
+- Nivel A: 47. Nivel B: 47.
+- Cumplen el umbral de zonas 72/94, de componentes 63/94, de flujos 53/94, de parámetros 74/94, de casos 75/94 y de ejecución automatizada o parcial 82/94.
+- API REST sigue siendo la referencia, no la mediana. Pasar a nivel A no la iguala.
 
 Reproducir: `python3 .atlas/visual/medir_profundidad.py` (resumen) o `--md ruta.md` (tabla por patrón con sus brechas).
 

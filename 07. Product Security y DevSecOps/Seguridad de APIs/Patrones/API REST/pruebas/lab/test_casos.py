@@ -1,17 +1,20 @@
-"""Casos de Validacion.md con parte automatizable (V01–V06, V12, V13, V17 y V24) contra un LABORATORIO AUTORIZADO.
+"""Casos de Validacion.md con parte automatizable contra un LABORATORIO AUTORIZADO.
 
-Estado: escritos, NO ejecutados contra ningún entorno. Usan solo la biblioteca estándar.
-Sin las variables de entorno, cada caso se omite (skip) en lugar de fallar.
-Los casos V07–V11 y V14–V23 son manuales o dependen de la infraestructura: ver Validacion.md.
+Cubre V01–V06, V08, V12, V13, V17–V19 y V24. Estado: escritos, NO ejecutados contra ningún entorno.
+Usan solo la biblioteca estándar. Sin las variables de entorno, cada caso se omite (skip) en lugar de fallar.
+V07, V09–V11, V14–V16 y V20–V23 siguen en manual o dependen de la infraestructura: ver Validacion.md.
+V16 no tiene estímulo HTTP: este contrato no declara cuerpo ni listado.
 
 Variables:
   LAB_BASE_URL          p. ej. https://api.lab.example.invalid   (solo laboratorio autorizado)
   LAB_RESOURCE_A        id de un objeto del tenant A               (p. ej. r-123)
   LAB_RESOURCE_B        id de un objeto del tenant B
-  LAB_TOKEN_A           token válido del usuario del tenant A
+  LAB_TOKEN_A           token válido del usuario del tenant A, con scope resources:read
   LAB_TOKEN_EXPIRED     token vencido
   LAB_TOKEN_BAD_AUD     token con audiencia distinta
   LAB_TOKEN_BAD_ALG     token firmado con un algoritmo no permitido
+  LAB_TOKEN_UNKNOWN_KID token cuyo kid no está en el JWKS de confianza
+  LAB_TOKEN_SIN_SCOPE   token válido sin el scope resources:read
   LAB_RATE_LIMIT        cuota por minuto configurada en el laboratorio (default 60)
 Solo para V24 (Authorization Server de laboratorio; los codes son de un solo uso y se obtienen con un cliente de laboratorio):
   LAB_AS_AUTHORIZE_URL  authorization endpoint
@@ -122,6 +125,13 @@ def test_v06_ruta_no_publicada_da_404():
     assert get("/v1/ruta-no-publicada", os.environ["LAB_TOKEN_A"])[0] == 404
 
 
+def test_v08_kid_desconocido_da_401_sin_datos():
+    _necesita("LAB_BASE_URL", "LAB_RESOURCE_A", "LAB_TOKEN_UNKNOWN_KID")
+    estado, cuerpo = get(f"/v1/resources/{os.environ['LAB_RESOURCE_A']}", os.environ["LAB_TOKEN_UNKNOWN_KID"])
+    assert estado == 401 and not ({"id", "name"} & set(cuerpo))
+    # además: con el JWKS caído, el gateway no acepta una clave de origen arbitrario (paso manual de V08)
+
+
 def test_v12_encabezados_sobredimensionados_dan_431():
     _necesita("LAB_BASE_URL", "LAB_RESOURCE_A", "LAB_TOKEN_A")
     # 8300 bytes: mayor que max_request_header_bytes (8192) de config.yaml
@@ -151,6 +161,21 @@ def test_v17_respuesta_correcta_trae_las_cabeceras_de_seguridad_de_config():
     estado, cab, _ = solicitar(f"/v1/resources/{os.environ['LAB_RESOURCE_A']}", token=os.environ["LAB_TOKEN_A"])
     assert estado == 200
     assert {"strict-transport-security", "x-content-type-options", "cache-control"} <= set(cab)
+
+
+def test_v18_version_retirada_da_410_sin_traza():
+    _necesita("LAB_BASE_URL", "LAB_RESOURCE_A", "LAB_TOKEN_A")
+    estado, _, cuerpo = solicitar(f"/v0/resources/{os.environ['LAB_RESOURCE_A']}", token=os.environ["LAB_TOKEN_A"])
+    assert estado == 410
+    assert not [x for x in ("Traceback", "Exception", "stacktrace", "/usr/", "/app/") if x in cuerpo]
+    # además: el inventario publicado coincide con las rutas expuestas (paso manual de V18)
+
+
+def test_v19_scope_insuficiente_da_403_sin_datos():
+    _necesita("LAB_BASE_URL", "LAB_RESOURCE_A", "LAB_TOKEN_SIN_SCOPE")
+    estado, cuerpo = get(f"/v1/resources/{os.environ['LAB_RESOURCE_A']}", os.environ["LAB_TOKEN_SIN_SCOPE"])
+    assert estado == 403 and not ({"id", "name"} & set(cuerpo))
+    # además: la restricción de un objeto dentro del mismo tenant se correlaciona con la matriz (paso manual de V19)
 
 
 def test_v17_error_por_entrada_invalida_es_generico():
@@ -217,9 +242,8 @@ def test_v24_redirect_uri_con_sufijo_no_recibe_redireccion():  # RFC 9700 2.1 y 
 
 @pytest.mark.parametrize("caso,requisito", [
     ("V07", "interrumpir la fuente F10 y comprobar la alerta de pérdida de cobertura en el SIEM"),
-    ("V08", "presentar un kid desconocido con el JWKS indisponible (requiere cortar el JWKS en el laboratorio)"),
     ("V09", "dejar no disponible el PDP y comprobar que no se concede acceso (requiere control del PDP)"),
     ("V10", "intentar llegar al backend desde una red externa del laboratorio (prueba de conectividad autorizada)"),
 ])
-def test_v07_a_v10_requieren_control_de_la_infraestructura(caso, requisito):
+def test_v07_v09_y_v10_requieren_control_de_la_infraestructura(caso, requisito):
     pytest.skip(f"{caso}: manual o dependiente de la infraestructura del laboratorio: {requisito}")

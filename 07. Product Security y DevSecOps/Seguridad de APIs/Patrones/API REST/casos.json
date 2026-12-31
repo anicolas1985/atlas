@@ -9,7 +9,16 @@
     "token_expirado": "token vencido",
     "token_aud_incorrecta": "token con audiencia distinta",
     "token_alg_no_permitido": "token firmado con un algoritmo no permitido",
-    "token_firma_invalida": "token con la firma alterada"
+    "token_firma_invalida": "token con la firma alterada",
+    "token_kid_desconocido": "token cuyo kid no está en el JWKS de confianza",
+    "token_sin_scope": "token válido sin el scope resources:read",
+    "as_authorize_url": "authorization endpoint del laboratorio",
+    "as_token_url": "token endpoint del laboratorio",
+    "client_id": "client_id del cliente de laboratorio",
+    "redirect_uri": "redirect_uri registrada, sin sufijo",
+    "code_s256_a": "authorization code de un solo uso emitido con code_challenge S256",
+    "code_s256_b": "otro authorization code de un solo uso emitido con S256",
+    "code_sin_challenge": "authorization code de un solo uso emitido sin code_challenge"
   },
   "casos": [
     {
@@ -203,18 +212,29 @@
     {
       "id": "V08",
       "titulo": "Clave JWKS desconocida",
-      "preparacion": "kid desconocido con JWKS indisponible",
-      "criterio": "Rechazo sin aceptar clave de origen arbitrario",
-      "evidencia": "Evento de gateway",
-      "modo": "manual",
+      "preparacion": "Presentar un token cuyo kid no está en el conjunto verificable. Aparte, cortar el JWKS y comprobar que no se acepta una clave de origen arbitrario.",
+      "criterio": "401 sin id ni name. Con el JWKS caído, el gateway no acepta una clave anunciada por el token.",
+      "evidencia": "401 automatizado. El rechazo con JWKS indisponible y sin origen arbitrario se revisa en el evento del gateway.",
+      "modo": "parcial",
       "parametros": [
         "Clave JWKS desconocida"
       ],
-      "peticiones": [],
+      "peticiones": [
+        {
+          "nombre": "kid desconocido",
+          "ruta": "/v1/resources/{{recurso_a}}",
+          "token": "token_kid_desconocido",
+          "estado": 401,
+          "sin_claves": [
+            "id",
+            "name"
+          ]
+        }
+      ],
       "pasos_manuales": [
-        "Cortar el acceso del Gateway al JWKS en el laboratorio.",
-        "Presentar un token con un kid que no esté en la caché.",
-        "Esperado: rechazo; el Gateway no acepta claves de origen arbitrario ni refresca sin límite."
+        "Cortar el acceso del gateway al JWKS en el laboratorio.",
+        "Presentar un token con un kid ausente de la caché y, si el token trae jku, con un origen distinto del JWKS preconfigurado.",
+        "Esperado: 401; el gateway no descarga ni acepta esa clave ni refresca sin límite."
       ]
     },
     {
@@ -375,9 +395,9 @@
     {
       "id": "V16",
       "titulo": "Límites de entrada y listado",
-      "preparacion": "Identificar operaciones con cuerpo o listado aplicables según su contrato",
-      "criterio": "Comprobar límite de cuerpo y página solo en operaciones aplicables. El GET individual carece de listado.",
-      "evidencia": "Respuestas y eventos del Gateway",
+      "preparacion": "Este contrato no tiene cuerpo ni listado. El límite de cuerpo y el de página están en config.yaml para el día en que se agregue una operación que los use.",
+      "criterio": "No hay estímulo HTTP aplicable sobre el GET individual. config.yaml fija max_request_body_bytes y max_page_size, y el OpenAPI no declara requestBody ni un parámetro de página.",
+      "evidencia": "Revisión del contrato y de config.yaml. pruebas/test_politica_config.py comprueba que los límites existen y que el GET no tiene cuerpo.",
       "modo": "manual",
       "parametros": [
         "Tamaño máximo del cuerpo",
@@ -385,8 +405,9 @@
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Identificar por contrato las operaciones con cuerpo y los listados.",
-        "Verificar límites para las operaciones identificadas o justificar su exclusión."
+        "Confirmar en openapi.yaml que GET /v1/resources/{resource_id} no tiene requestBody ni parámetro de página.",
+        "Confirmar en config.yaml max_request_body_bytes y max_page_size.",
+        "Si se agrega una operación con cuerpo o listado, probar ahí el 413 y el tope de página. No inventar ese estímulo sobre este GET."
       ]
     },
     {
@@ -443,33 +464,57 @@
     {
       "id": "V18",
       "titulo": "Inventario y versiones retiradas",
-      "preparacion": "Llamar a una versión retirada y comparar el inventario con lo expuesto",
-      "criterio": "410 en la versión retirada; el inventario coincide con lo expuesto",
-      "evidencia": "Inventario y respuesta",
-      "modo": "manual",
+      "preparacion": "Llamar a la versión retirada /v0 y comparar el inventario con lo expuesto.",
+      "criterio": "410 en /v0/resources/{id}, sin detalles internos. El inventario coincide con lo expuesto.",
+      "evidencia": "410 automatizado. La comparación del inventario con las rutas expuestas es manual.",
+      "modo": "parcial",
       "parametros": [
         "Inventario de APIs",
         "Retiro de versiones"
       ],
-      "peticiones": [],
+      "peticiones": [
+        {
+          "nombre": "Versión retirada",
+          "ruta": "/v0/resources/{{recurso_a}}",
+          "token": "token_a",
+          "estado": 410,
+          "cuerpo_sin_texto": [
+            "Traceback",
+            "Exception",
+            "stacktrace",
+            "/usr/",
+            "/app/"
+          ]
+        }
+      ],
       "pasos_manuales": [
-        "Llamar a una versión de la API marcada como retirada.",
-        "Comparar el inventario con lo que expone el Gateway.",
-        "Esperado: la versión retirada responde 410; no hay APIs expuestas fuera del inventario."
+        "Comparar el inventario publicado con las rutas que expone el gateway.",
+        "Esperado: no hay rutas expuestas fuera del inventario, y /v0 está marcada como retirada."
       ]
     },
     {
       "id": "V19",
       "titulo": "Scope insuficiente y objeto restringido",
-      "preparacion": "Usar identidades sintéticas con token válido y permisos limitados según la matriz aprobada.",
-      "criterio": "403 con scope insuficiente. Para restricción dentro del tenant, verificar la decisión definida por la política de objeto.",
-      "evidencia": "Resultado correlacionado con matriz de permisos, decisión de gateway y decisión de backend.",
-      "modo": "manual",
+      "preparacion": "Token válido sin el scope resources:read. Aparte, una identidad del mismo tenant sin permiso sobre ese objeto.",
+      "criterio": "403 sin id ni name cuando falta el scope. La restricción dentro del tenant sigue la política de objeto.",
+      "evidencia": "403 automatizado para el scope. La decisión de objeto dentro del tenant se correlaciona con la matriz de permisos.",
+      "modo": "parcial",
       "parametros": [],
-      "peticiones": [],
+      "peticiones": [
+        {
+          "nombre": "Scope insuficiente",
+          "ruta": "/v1/resources/{{recurso_a}}",
+          "token": "token_sin_scope",
+          "estado": 403,
+          "sin_claves": [
+            "id",
+            "name"
+          ]
+        }
+      ],
       "pasos_manuales": [
-        "Usar identidades sintéticas con token válido y permisos limitados según la matriz aprobada.",
-        "403 con scope insuficiente. Para restricción dentro del tenant, verificar la decisión definida por la política de objeto."
+        "Repetir con una identidad del mismo tenant a la que la política de objeto niega ese recurso.",
+        "Esperado: la decisión del backend coincide con la matriz y no devuelve id ni name."
       ]
     },
     {
@@ -541,18 +586,79 @@
       "titulo": "Código de autorización interceptado o redirigido",
       "preparacion": "Con un cliente de laboratorio registrado: canjear un code con code_verifier incorrecto o ausente, canjear un code emitido sin code_challenge presentando un code_verifier, y solicitar la autorización con una redirect_uri que solo difiere de la registrada por un sufijo.",
       "criterio": "El token endpoint rechaza los tres canjes con invalid_grant (400); el authorization endpoint no redirige a la redirect_uri modificada.",
-      "evidencia": "Estado y error OAuth de cada respuesta del Authorization Server y su registro, sin conservar codes ni tokens.",
+      "evidencia": "Las cuatro peticiones están en la colección de Postman y en pytest. El registro del Authorization Server se revisa aparte, sin conservar codes ni tokens.",
       "modo": "parcial",
       "parametros": [
         "Método PKCE",
         "Redirect URI"
       ],
-      "peticiones": [],
+      "peticiones": [
+        {
+          "nombre": "Canje con verifier incorrecto",
+          "base": "as_token_url",
+          "ruta": "",
+          "metodo": "POST",
+          "estado": 400,
+          "error_oauth": "invalid_grant",
+          "form": {
+            "grant_type": "authorization_code",
+            "client_id": "{{client_id}}",
+            "redirect_uri": "{{redirect_uri}}",
+            "code": "{{code_s256_a}}",
+            "code_verifier": "verifier-incorrecto-de-laboratorio"
+          }
+        },
+        {
+          "nombre": "Canje sin verifier",
+          "base": "as_token_url",
+          "ruta": "",
+          "metodo": "POST",
+          "estado": 400,
+          "error_oauth": "invalid_grant",
+          "form": {
+            "grant_type": "authorization_code",
+            "client_id": "{{client_id}}",
+            "redirect_uri": "{{redirect_uri}}",
+            "code": "{{code_s256_b}}"
+          }
+        },
+        {
+          "nombre": "Canje de un code emitido sin challenge",
+          "base": "as_token_url",
+          "ruta": "",
+          "metodo": "POST",
+          "estado": 400,
+          "error_oauth": "invalid_grant",
+          "form": {
+            "grant_type": "authorization_code",
+            "client_id": "{{client_id}}",
+            "redirect_uri": "{{redirect_uri}}",
+            "code": "{{code_sin_challenge}}",
+            "code_verifier": "verifier-presentado-sin-challenge"
+          }
+        },
+        {
+          "nombre": "redirect_uri con sufijo",
+          "base": "as_authorize_url",
+          "ruta": "",
+          "metodo": "GET",
+          "seguir_redirect": false,
+          "query": {
+            "response_type": "code",
+            "client_id": "{{client_id}}",
+            "redirect_uri": "{{redirect_uri}}/sufijo",
+            "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+            "code_challenge_method": "S256",
+            "state": "estado-de-laboratorio"
+          },
+          "no_redirige_a_sufijo_de": "redirect_uri"
+        }
+      ],
       "pasos_manuales": [
-        "Obtener con un cliente de laboratorio tres authorization codes nuevos: dos emitidos con code_challenge S256 y uno emitido sin code_challenge. Cada code se canjea una sola vez.",
-        "Canjear el primero con un code_verifier incorrecto y el segundo sin code_verifier; canjear el tercero presentando cualquier code_verifier.",
-        "Pedir la autorización con una redirect_uri igual a la registrada más un sufijo de ruta.",
-        "Esperado: los tres canjes dan 400 invalid_grant y la solicitud con la redirect_uri modificada no produce una redirección hacia ella. Las pruebas pytest de V24 comprueban esto con variables LAB_AS_* (ver pruebas/lab)."
+        "Completar el entorno local (no el de ejemplo) con as_authorize_url, as_token_url, client_id y redirect_uri.",
+        "Obtener tres authorization codes nuevos y pegarlos en code_s256_a, code_s256_b y code_sin_challenge. Cada code se canjea una sola vez y no se guarda en el repositorio.",
+        "Ejecutar las cuatro peticiones de V24. Los tres canjes deben responder 400 invalid_grant y la autorización no debe redirigir a la redirect_uri con sufijo.",
+        "Revisar el registro del Authorization Server sin conservar codes ni tokens."
       ]
     }
   ]

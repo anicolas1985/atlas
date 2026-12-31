@@ -116,13 +116,21 @@
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "Robo del access token en tránsito o en el cliente",
-          "mitigacion": "TLS verificado y vigencia corta del token",
+          "amenaza": "Robo del access token en tránsito por no verificar al par",
+          "mitigacion": "TLS 1.3 con verificación del certificado del par",
           "parametros": [
-            "TLS preferido y verificación de pares",
+            "TLS preferido y verificación de pares"
+          ],
+          "caso": "V14"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Un access token robado sigue siendo válido demasiado tiempo",
+          "mitigacion": "Vigencia corta del access token, definida por la capacidad de revocar",
+          "parametros": [
             "Vigencia del access token"
           ],
-          "caso": "V02"
+          "caso": "V22"
         }
       ]
     },
@@ -140,13 +148,21 @@
       "stride": [
         {
           "categoria": "D",
-          "amenaza": "Saturación volumétrica o ráfagas de un solo sujeto",
-          "mitigacion": "WAF opcional y cuota por sujeto",
+          "amenaza": "Ráfagas de un solo sujeto que agotan la cuota",
+          "mitigacion": "Cuota por sujeto",
           "parametros": [
-            "Cuota por sujeto",
-            "Timeout de solicitud"
+            "Cuota por sujeto"
           ],
           "caso": "V05"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Solicitudes lentas que retienen recursos del gateway",
+          "mitigacion": "Timeout de solicitud acotado",
+          "parametros": [
+            "Timeout de solicitud"
+          ],
+          "caso": "V12"
         },
         {
           "categoria": "T",
@@ -203,13 +219,21 @@
         {
           "categoria": "S",
           "amenaza": "Token falsificado, vencido o emitido para otra API",
-          "mitigacion": "Algoritmos permitidos, iss y aud verificados, tolerancia de reloj acotada",
+          "mitigacion": "Lista de algoritmos permitidos e iss y aud verificados",
           "parametros": [
             "Algoritmos permitidos",
-            "Emisor y audiencia",
-            "Tolerancia de reloj"
+            "Emisor y audiencia"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Se acepta un token ya vencido por un desfase de reloj amplio",
+          "mitigacion": "Tolerancia de reloj de pocos segundos",
+          "parametros": [
+            "Tolerancia de reloj"
+          ],
+          "caso": "V12"
         }
       ]
     },
@@ -231,10 +255,18 @@
           "amenaza": "Clave pública falsa (jku arbitrario o kid desconocido)",
           "mitigacion": "JWKS preconfigurado; rechazar claves no verificables",
           "parametros": [
-            "Clave JWKS desconocida",
-            "Caché del JWKS"
+            "Clave JWKS desconocida"
           ],
           "caso": "V08"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Una clave rotada o retirada sigue aceptándose por la caché",
+          "mitigacion": "Caché del JWKS acotada y rotación observada",
+          "parametros": [
+            "Caché del JWKS"
+          ],
+          "caso": "V23"
         }
       ]
     },
@@ -308,14 +340,30 @@
       "stride": [
         {
           "categoria": "T",
-          "amenaza": "Inyección o filtro de tenant omitido en la consulta",
-          "mitigacion": "Consultas parametrizadas, filtro por tenant y rol de solo lectura",
+          "amenaza": "Inyección al concatenar tenant_id o resource_id en la consulta",
+          "mitigacion": "Consultas parametrizadas",
           "parametros": [
-            "Consultas parametrizadas",
-            "Filtro por tenant",
-            "Rol de la base"
+            "Consultas parametrizadas"
+          ],
+          "caso": "V21"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La consulta omite el filtro por tenant y devuelve un objeto ajeno",
+          "mitigacion": "Filtro por tenant obligatorio; el efecto visible es un 404 uniforme",
+          "parametros": [
+            "Filtro por tenant"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "El rol de la base puede modificar el esquema o escribir",
+          "mitigacion": "Rol de solo lectura del recurso",
+          "parametros": [
+            "Rol de la base"
+          ],
+          "caso": "V14"
         }
       ]
     },
@@ -357,13 +405,28 @@
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "Decisiones sin rastro o fuga de secretos hacia el SIEM",
-          "mitigacion": "Eventos sin token ni payload y cobertura vigilada",
+          "amenaza": "El evento del gateway lleva token, code_verifier o payload",
+          "mitigacion": "Excluir credenciales y payload de la telemetría",
           "parametros": [
-            "Datos excluidos de la telemetría",
+            "Datos excluidos de la telemetría"
+          ],
+          "caso": "V20"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "La fuente deja de emitir y la pérdida no se detecta",
+          "mitigacion": "Alerta de pérdida de cobertura de la telemetría",
+          "parametros": [],
+          "caso": "V07"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "La retención no coincide con la política y no se puede investigar, o se conserva de más",
+          "mitigacion": "Retención de eventos igual al plazo definido",
+          "parametros": [
             "Retención de eventos"
           ],
-          "caso": "V07"
+          "caso": "V15"
         }
       ]
     },
@@ -382,13 +445,21 @@
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "Decisiones de objeto sin rastro",
-          "mitigacion": "Evento del backend con la decisión, sin payload",
+          "amenaza": "El evento del backend lleva el payload de la decisión o credenciales",
+          "mitigacion": "Evento del backend con la decisión y sin payload",
           "parametros": [
-            "Datos excluidos de la telemetría",
+            "Datos excluidos de la telemetría"
+          ],
+          "caso": "V20"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "La retención del evento de objeto no coincide con la política",
+          "mitigacion": "El mismo plazo de retención que el evento del gateway",
+          "parametros": [
             "Retención de eventos"
           ],
-          "caso": "V07"
+          "caso": "V15"
         }
       ]
     }
