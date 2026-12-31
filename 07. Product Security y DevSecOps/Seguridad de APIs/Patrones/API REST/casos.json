@@ -9,7 +9,9 @@
     "token_expirado": "token vencido",
     "token_aud_incorrecta": "token con audiencia distinta",
     "token_alg_no_permitido": "token firmado con un algoritmo no permitido",
-    "token_firma_invalida": "token con la firma alterada"
+    "token_firma_invalida": "token con la firma alterada",
+    "token_kid_desconocido": "token cuyo kid no está en el JWKS de confianza",
+    "token_sin_scope": "token válido sin el scope resources:read"
   },
   "casos": [
     {
@@ -203,18 +205,29 @@
     {
       "id": "V08",
       "titulo": "Clave JWKS desconocida",
-      "preparacion": "kid desconocido con JWKS indisponible",
-      "criterio": "Rechazo sin aceptar clave de origen arbitrario",
-      "evidencia": "Evento de gateway",
-      "modo": "manual",
+      "preparacion": "Presentar un token cuyo kid no está en el conjunto verificable. Aparte, cortar el JWKS y comprobar que no se acepta una clave de origen arbitrario.",
+      "criterio": "401 sin id ni name. Con el JWKS caído, el gateway no acepta una clave anunciada por el token.",
+      "evidencia": "401 automatizado. El rechazo con JWKS indisponible y sin origen arbitrario se revisa en el evento del gateway.",
+      "modo": "parcial",
       "parametros": [
         "Clave JWKS desconocida"
       ],
-      "peticiones": [],
+      "peticiones": [
+        {
+          "nombre": "kid desconocido",
+          "ruta": "/v1/resources/{{recurso_a}}",
+          "token": "token_kid_desconocido",
+          "estado": 401,
+          "sin_claves": [
+            "id",
+            "name"
+          ]
+        }
+      ],
       "pasos_manuales": [
-        "Cortar el acceso del Gateway al JWKS en el laboratorio.",
-        "Presentar un token con un kid que no esté en la caché.",
-        "Esperado: rechazo; el Gateway no acepta claves de origen arbitrario ni refresca sin límite."
+        "Cortar el acceso del gateway al JWKS en el laboratorio.",
+        "Presentar un token con un kid ausente de la caché y, si el token trae jku, con un origen distinto del JWKS preconfigurado.",
+        "Esperado: 401; el gateway no descarga ni acepta esa clave ni refresca sin límite."
       ]
     },
     {
@@ -375,9 +388,9 @@
     {
       "id": "V16",
       "titulo": "Límites de entrada y listado",
-      "preparacion": "Identificar operaciones con cuerpo o listado aplicables según su contrato",
-      "criterio": "Comprobar límite de cuerpo y página solo en operaciones aplicables. El GET individual carece de listado.",
-      "evidencia": "Respuestas y eventos del Gateway",
+      "preparacion": "Este contrato no tiene cuerpo ni listado. El límite de cuerpo y el de página están en config.yaml para el día en que se agregue una operación que los use.",
+      "criterio": "No hay estímulo HTTP aplicable sobre el GET individual. config.yaml fija max_request_body_bytes y max_page_size, y el OpenAPI no declara requestBody ni un parámetro de página.",
+      "evidencia": "Revisión del contrato y de config.yaml. pruebas/test_politica_config.py comprueba que los límites existen y que el GET no tiene cuerpo.",
       "modo": "manual",
       "parametros": [
         "Tamaño máximo del cuerpo",
@@ -385,8 +398,9 @@
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Identificar por contrato las operaciones con cuerpo y los listados.",
-        "Verificar límites para las operaciones identificadas o justificar su exclusión."
+        "Confirmar en openapi.yaml que GET /v1/resources/{resource_id} no tiene requestBody ni parámetro de página.",
+        "Confirmar en config.yaml max_request_body_bytes y max_page_size.",
+        "Si se agrega una operación con cuerpo o listado, probar ahí el 413 y el tope de página. No inventar ese estímulo sobre este GET."
       ]
     },
     {
@@ -443,33 +457,57 @@
     {
       "id": "V18",
       "titulo": "Inventario y versiones retiradas",
-      "preparacion": "Llamar a una versión retirada y comparar el inventario con lo expuesto",
-      "criterio": "410 en la versión retirada; el inventario coincide con lo expuesto",
-      "evidencia": "Inventario y respuesta",
-      "modo": "manual",
+      "preparacion": "Llamar a la versión retirada /v0 y comparar el inventario con lo expuesto.",
+      "criterio": "410 en /v0/resources/{id}, sin detalles internos. El inventario coincide con lo expuesto.",
+      "evidencia": "410 automatizado. La comparación del inventario con las rutas expuestas es manual.",
+      "modo": "parcial",
       "parametros": [
         "Inventario de APIs",
         "Retiro de versiones"
       ],
-      "peticiones": [],
+      "peticiones": [
+        {
+          "nombre": "Versión retirada",
+          "ruta": "/v0/resources/{{recurso_a}}",
+          "token": "token_a",
+          "estado": 410,
+          "cuerpo_sin_texto": [
+            "Traceback",
+            "Exception",
+            "stacktrace",
+            "/usr/",
+            "/app/"
+          ]
+        }
+      ],
       "pasos_manuales": [
-        "Llamar a una versión de la API marcada como retirada.",
-        "Comparar el inventario con lo que expone el Gateway.",
-        "Esperado: la versión retirada responde 410; no hay APIs expuestas fuera del inventario."
+        "Comparar el inventario publicado con las rutas que expone el gateway.",
+        "Esperado: no hay rutas expuestas fuera del inventario, y /v0 está marcada como retirada."
       ]
     },
     {
       "id": "V19",
       "titulo": "Scope insuficiente y objeto restringido",
-      "preparacion": "Usar identidades sintéticas con token válido y permisos limitados según la matriz aprobada.",
-      "criterio": "403 con scope insuficiente. Para restricción dentro del tenant, verificar la decisión definida por la política de objeto.",
-      "evidencia": "Resultado correlacionado con matriz de permisos, decisión de gateway y decisión de backend.",
-      "modo": "manual",
+      "preparacion": "Token válido sin el scope resources:read. Aparte, una identidad del mismo tenant sin permiso sobre ese objeto.",
+      "criterio": "403 sin id ni name cuando falta el scope. La restricción dentro del tenant sigue la política de objeto.",
+      "evidencia": "403 automatizado para el scope. La decisión de objeto dentro del tenant se correlaciona con la matriz de permisos.",
+      "modo": "parcial",
       "parametros": [],
-      "peticiones": [],
+      "peticiones": [
+        {
+          "nombre": "Scope insuficiente",
+          "ruta": "/v1/resources/{{recurso_a}}",
+          "token": "token_sin_scope",
+          "estado": 403,
+          "sin_claves": [
+            "id",
+            "name"
+          ]
+        }
+      ],
       "pasos_manuales": [
-        "Usar identidades sintéticas con token válido y permisos limitados según la matriz aprobada.",
-        "403 con scope insuficiente. Para restricción dentro del tenant, verificar la decisión definida por la política de objeto."
+        "Repetir con una identidad del mismo tenant a la que la política de objeto niega ese recurso.",
+        "Esperado: la decisión del backend coincide con la matriz y no devuelve id ni name."
       ]
     },
     {

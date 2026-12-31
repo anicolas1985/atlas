@@ -18,8 +18,8 @@
 |---|---|
 | Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
-| Versión | 0.3 (borrador) |
-| Última revisión | 2026-12-02, propuesta generada sin revisión humana |
+| Versión | 0.4 (borrador) |
+| Última revisión | 2026-12-31, cada fila STRIDE cita el caso que observa esa mitigación y el OpenAPI nombra los estados que esos casos afirman; sin revisión humana |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
 | Alcance | API REST de lectura de recursos por tenant, con OAuth 2.0 (authorization code + PKCE) y JWT |
@@ -340,21 +340,30 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |
 |---|---|---|---|---|---|---|
 | F01 | S · Suplantación | Interceptar o redirigir el código de autorización hacia un destino del atacante | PKCE S256 y redirect URI exacta | Método PKCE; Redirect URI | [V24](Validacion.md#v24) | escrito en parte, no ejecutado |
-| F02 | I · Divulgación de información | Robo del access token en tránsito o en el cliente | TLS verificado y vigencia corta del token | TLS preferido y verificación de pares; Vigencia del access token | [V02](Validacion.md#v02) | escrito en parte, no ejecutado |
-| F03 | D · Denegación de servicio | Saturación volumétrica o ráfagas de un solo sujeto | WAF opcional y cuota por sujeto | Cuota por sujeto; Timeout de solicitud | [V05](Validacion.md#v05) | escrito en parte, no ejecutado |
+| F02 | I · Divulgación de información | Robo del access token en tránsito por no verificar al par | TLS 1.3 con verificación del certificado del par | TLS preferido y verificación de pares | [V14](Validacion.md#v14) | guía manual, no ejecutado |
+| F02 | I · Divulgación de información | Un access token robado sigue siendo válido demasiado tiempo | Vigencia corta del access token, definida por la capacidad de revocar | Vigencia del access token | [V22](Validacion.md#v22) | guía manual, no ejecutado |
+| F03 | D · Denegación de servicio | Ráfagas de un solo sujeto que agotan la cuota | Cuota por sujeto | Cuota por sujeto | [V05](Validacion.md#v05) | escrito en parte, no ejecutado |
+| F03 | D · Denegación de servicio | Solicitudes lentas que retienen recursos del gateway | Timeout de solicitud acotado | Timeout de solicitud | [V12](Validacion.md#v12) | escrito en parte, no ejecutado |
 | F03 | T · Manipulación | Método o ruta no previstos que llegan al backend | Solo rutas del catálogo; el resto da 404 | — | [V06](Validacion.md#v06) | escrito en parte, no ejecutado |
 | F03 | D · Denegación de servicio | Cuerpos o páginas enormes que agotan el servicio | Límite de tamaño de cuerpo y de página | Tamaño máximo del cuerpo; Tamaño máximo de página | [V16](Validacion.md#v16) | guía manual, no ejecutado |
 | F03 | I · Divulgación de información | Mensajes de error o cabeceras que revelan la implementación | Errores genéricos, métodos limitados y cabeceras de seguridad | Métodos HTTP permitidos; Cabeceras de seguridad; Detalle de errores | [V17](Validacion.md#v17) | escrito en parte, no ejecutado |
-| F03 | E · Elevación de privilegios | APIs o versiones olvidadas siguen expuestas | Inventario de APIs y retiro de versiones | Inventario de APIs; Retiro de versiones | [V18](Validacion.md#v18) | guía manual, no ejecutado |
-| F04 | S · Suplantación | Token falsificado, vencido o emitido para otra API | Algoritmos permitidos, iss y aud verificados, tolerancia de reloj acotada | Algoritmos permitidos; Emisor y audiencia; Tolerancia de reloj | [V02](Validacion.md#v02) | escrito en parte, no ejecutado |
-| F05 | S · Suplantación | Clave pública falsa (jku arbitrario o kid desconocido) | JWKS preconfigurado; rechazar claves no verificables | Clave JWKS desconocida; Caché del JWKS | [V08](Validacion.md#v08) | guía manual, no ejecutado |
+| F03 | E · Elevación de privilegios | APIs o versiones olvidadas siguen expuestas | Inventario de APIs y retiro de versiones | Inventario de APIs; Retiro de versiones | [V18](Validacion.md#v18) | escrito en parte, no ejecutado |
+| F04 | S · Suplantación | Token falsificado, vencido o emitido para otra API | Lista de algoritmos permitidos e iss y aud verificados | Algoritmos permitidos; Emisor y audiencia | [V02](Validacion.md#v02) | escrito en parte, no ejecutado |
+| F04 | S · Suplantación | Se acepta un token ya vencido por un desfase de reloj amplio | Tolerancia de reloj de pocos segundos | Tolerancia de reloj | [V12](Validacion.md#v12) | escrito en parte, no ejecutado |
+| F05 | S · Suplantación | Clave pública falsa (jku arbitrario o kid desconocido) | JWKS preconfigurado; rechazar claves no verificables | Clave JWKS desconocida | [V08](Validacion.md#v08) | escrito en parte, no ejecutado |
+| F05 | S · Suplantación | Una clave rotada o retirada sigue aceptándose por la caché | Caché del JWKS acotada y rotación observada | Caché del JWKS | [V23](Validacion.md#v23) | guía manual, no ejecutado |
 | F06 | S · Suplantación | Llamada directa al backend que evita Gateway, token y cuota | Backend no alcanzable desde internet; canal autenticado | Acceso directo desde internet | [V10](Validacion.md#v10) | guía manual, no ejecutado |
 | F07 | E · Elevación de privilegios | Decisión permisiva cuando el PDP falla | Denegar por defecto | Decisión por defecto | [V09](Validacion.md#v09) | guía manual, no ejecutado |
 | F07 | E · Elevación de privilegios | Acceso a un objeto de otro tenant (BOLA) | Autorización por objeto con tenant de la identidad verificada | Autorización por objeto; Origen del tenant | [V03](Validacion.md#v03) | escrito en parte, no ejecutado |
-| F08 | T · Manipulación | Inyección o filtro de tenant omitido en la consulta | Consultas parametrizadas, filtro por tenant y rol de solo lectura | Consultas parametrizadas; Filtro por tenant; Rol de la base | [V03](Validacion.md#v03) | escrito en parte, no ejecutado |
+| F08 | T · Manipulación | Inyección al concatenar tenant_id o resource_id en la consulta | Consultas parametrizadas | Consultas parametrizadas | [V21](Validacion.md#v21) | guía manual, no ejecutado |
+| F08 | T · Manipulación | La consulta omite el filtro por tenant y devuelve un objeto ajeno | Filtro por tenant obligatorio; el efecto visible es un 404 uniforme | Filtro por tenant | [V03](Validacion.md#v03) | escrito en parte, no ejecutado |
+| F08 | E · Elevación de privilegios | El rol de la base puede modificar el esquema o escribir | Rol de solo lectura del recurso | Rol de la base | [V14](Validacion.md#v14) | guía manual, no ejecutado |
 | F09 | I · Divulgación de información | Exceso de datos o atributos internos en la respuesta | Allowlist de campos de respuesta | Respuesta permitida | [V04](Validacion.md#v04) | escrito, no ejecutado |
-| F10 | R · Repudio | Decisiones sin rastro o fuga de secretos hacia el SIEM | Eventos sin token ni payload y cobertura vigilada | Datos excluidos de la telemetría; Retención de eventos | [V07](Validacion.md#v07) | guía manual, no ejecutado |
-| F10 | R · Repudio | Decisiones de objeto sin rastro | Evento del backend con la decisión, sin payload | Datos excluidos de la telemetría; Retención de eventos | [V07](Validacion.md#v07) | guía manual, no ejecutado |
+| F10 | R · Repudio | El evento del gateway lleva token, code_verifier o payload | Excluir credenciales y payload de la telemetría | Datos excluidos de la telemetría | [V20](Validacion.md#v20) | guía manual, no ejecutado |
+| F10 | R · Repudio | La fuente deja de emitir y la pérdida no se detecta | Alerta de pérdida de cobertura de la telemetría | — | [V07](Validacion.md#v07) | guía manual, no ejecutado |
+| F10 | R · Repudio | La retención no coincide con la política y no se puede investigar, o se conserva de más | Retención de eventos igual al plazo definido | Retención de eventos | [V15](Validacion.md#v15) | guía manual, no ejecutado |
+| F10 | R · Repudio | El evento del backend lleva el payload de la decisión o credenciales | Evento del backend con la decisión y sin payload | Datos excluidos de la telemetría | [V20](Validacion.md#v20) | guía manual, no ejecutado |
+| F10 | R · Repudio | La retención del evento de objeto no coincide con la política | El mismo plazo de retención que el evento del gateway | Retención de eventos | [V15](Validacion.md#v15) | guía manual, no ejecutado |
 <!-- /atlas:stride -->
 
 ## Detalle de interfaces y datos
@@ -515,11 +524,11 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 <!-- atlas:ingenieria -->
 | Componente | Artefactos de ingeniería | Se verifica con |
 |---|---|---|
-| Authorization Server | [Configuración del flujo OAuth](config.yaml) | — |
-| Gateway | [Configuración del gateway](config.yaml)<br>[Contrato OpenAPI](openapi.yaml) | [Token inválido o algoritmo no permitido](Validacion.md)<br>[Cuota excedida](Validacion.md)<br>[Clave desconocida con JWKS caído](Validacion.md) |
-| Backend | [Configuración del backend](config.yaml)<br>[Contrato OpenAPI](openapi.yaml) | [Objeto de otro tenant](Validacion.md)<br>[Servicio de políticas no disponible](Validacion.md)<br>[Acceso directo desde internet](Validacion.md) |
-| Base de datos | [Configuración de la base](config.yaml) | — |
-| Telemetría y SIEM | [Campos y exclusiones de eventos](config.yaml) | [Pérdida de telemetría](Validacion.md) |
+| Authorization Server | [Configuración del flujo OAuth](config.yaml) | [Flujo OAuth rechazado](Validacion.md#v11)<br>[Vigencia del access token](Validacion.md#v22)<br>[PKCE y redirect URI](Validacion.md#v24) |
+| Gateway | [Configuración del gateway](config.yaml)<br>[Contrato OpenAPI](openapi.yaml) | [Token inválido o algoritmo no permitido](Validacion.md#v02)<br>[Cuota excedida](Validacion.md#v05)<br>[kid desconocido](Validacion.md#v08)<br>[Caché del JWKS](Validacion.md#v23) |
+| Backend | [Configuración del backend](config.yaml)<br>[Contrato OpenAPI](openapi.yaml) | [Objeto de otro tenant](Validacion.md#v03)<br>[Servicio de políticas no disponible](Validacion.md#v09)<br>[Acceso directo desde internet](Validacion.md#v10)<br>[Scope insuficiente](Validacion.md#v19) |
+| Base de datos | [Configuración de la base](config.yaml) | [Rol de solo lectura y TLS interno](Validacion.md#v14)<br>[Consultas parametrizadas](Validacion.md#v21) |
+| Telemetría y SIEM | [Campos y exclusiones de eventos](config.yaml) | [Pérdida de telemetría](Validacion.md#v07)<br>[Exclusiones de telemetría](Validacion.md#v20)<br>[Retención de eventos](Validacion.md#v15) |
 <!-- /atlas:ingenieria -->
 
 ## Amenazas y validación
@@ -528,10 +537,10 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 
 | Script | Qué hace | Estado |
 |---|---|---|
-| [`pruebas/test_politica_config.py`](pruebas/test_politica_config.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro y que cada parámetro tenga rango, riesgos y un caso que exista en `Validacion.md`. No necesita infraestructura. | Ejecutado el 2026-12-21: 52 verificaciones pasan (`pytest`, sin infraestructura). Se comprobó en una copia que la prueba falla si se cambia PKCE a `plain`, se agrega HS256 a los algoritmos o se desactiva `verify_peer`. |
-| [`pruebas/lab/test_casos.py`](pruebas/lab/test_casos.py) | Partes automatizables de V01–V06, V12, V13, V17 y V24 contra un endpoint de laboratorio y un Authorization Server de laboratorio autorizados, configurados por variables de entorno. Los casos parciales y manuales requieren la evidencia detallada en Validacion.md. | Escrito, **no ejecutado** contra ningún entorno. |
+| [`pruebas/test_politica_config.py`](pruebas/test_politica_config.py) | Política como código: `config.yaml` cumple la regla de cada parámetro, cada fila STRIDE cita un caso que cubre sus parámetros, y el OpenAPI declara los estados afirmados sin darle cuerpo al GET. No necesita infraestructura. | Se ejecuta con `pytest` en el repositorio, sin laboratorio. |
+| [`pruebas/lab/test_casos.py`](pruebas/lab/test_casos.py) | Partes automatizables de V01–V06, V08, V12, V13, V17, V18, V19 y V24 contra un endpoint y un Authorization Server de laboratorio autorizados. Lo que el caso no puede ver por HTTP queda en el paso manual. | Escrito, **no ejecutado** contra ningún entorno. |
 
-| [`pruebas/postman/`](pruebas/postman/coleccion.postman_collection.json) | Colección de Postman para V01–V06, V12, V13 y V17 (V24 no tiene colección: usa el token endpoint del Authorization Server y codes de un solo uso, ver las variables `LAB_AS_*` de `test_casos.py`) (los casos manuales y parciales incluyen instrucciones en su descripción) y un entorno de ejemplo con las variables **vacías**. Se genera desde [`casos.json`](casos.json), la misma fuente de la tabla de `Validacion.md`: no editar a mano. | Se comprobó el 2026-12-21 con `newman` contra un servidor **simulado** (no versionado): pasan 26 aserciones con un servidor conforme y fallan 10 con uno defectuoso. **No ejecutada contra ningún entorno real.** |
+| [`pruebas/postman/`](pruebas/postman/coleccion.postman_collection.json) | Colección generada desde [`casos.json`](casos.json) para las peticiones HTTP de los casos, incluidos V08 (kid desconocido), V18 (`/v0` → 410) y V19 (scope insuficiente). V24 no está en la colección: usa el token endpoint del Authorization Server. El entorno de ejemplo trae las variables **vacías**. | Generada con el patrón. **No ejecutada contra ningún entorno real.** La corrida del 2026-12-21 con `newman` fue contra un servidor simulado no versionado y no cubre las peticiones agregadas después. |
 
 Postman: importar la colección y el entorno, completar las variables solo en una copia local (`*.local.postman_environment.json` está excluido de Git) y no guardar tokens reales en el repositorio. Para V05, ejecutar con el Runner con iteraciones = cuota + 10. Desde la línea de comandos: `newman run coleccion.postman_collection.json -e <entorno local>`.
 
@@ -546,9 +555,10 @@ LAB_BASE_URL=... python3 -m pytest pruebas/lab -v       # solo laboratorio autor
 | BOLA (API1:2023) | Backend verifica objeto y tenant; consulta acotada | V03 |
 | Broken authentication (API2:2023) | Validación JWT y flujo OAuth | V02 |
 | Broken object property authorization (API3:2023) | Allowlist de respuesta | V04 |
-| Unrestricted resource consumption (API4:2023) | Cuotas y límites de procesamiento | V05 |
-| API inventory management (API9:2023) | Catálogo y versionado de rutas | V06 |
-| Pérdida de telemetría | Correlación y detección de interrupciones | V07 |
+| Unrestricted resource consumption (API4:2023) | Cuota por sujeto y timeout de solicitud | V05 y V12 |
+| API inventory management (API9:2023) | Inventario publicado y versión retirada en 410 | V18 |
+| Ruta no publicada | El gateway no entrega una ruta fuera del catálogo | V06 |
+| Pérdida de telemetría | Alerta cuando la fuente deja de emitir | V07 |
 
 [Casos detallados](Validacion.md). No probado.
 

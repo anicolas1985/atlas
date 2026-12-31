@@ -155,3 +155,28 @@ def test_toda_amenaza_stride_tiene_caso():
 def test_todo_parametro_tiene_caso_de_prueba():
     sin = [p["nombre"] for p in PARAMS if not re.fullmatch(r"V\d+", p.get("prueba", ""))]
     assert not sin, f"sin caso de prueba: {sin}"
+
+
+def test_cada_fila_stride_cita_un_caso_que_cubre_sus_parametros():
+    """La referencia no admite una fila cuya mitigación la observe otro caso."""
+    arq = json.loads((RAIZ / "arquitectura.json").read_text(encoding="utf8"))
+    por_caso = {c["id"]: set(c.get("parametros") or []) for c in CASOS}
+    mal = []
+    for f in arq["flujos"]:
+        for s in f.get("stride", []):
+            fuera = [n for n in s.get("parametros", []) if n not in por_caso[s["caso"]]]
+            if fuera:
+                mal.append(f"{f['id']} {s['caso']}: {fuera}")
+    assert not mal, "parámetros que el caso citado no cubre:\n  " + "\n  ".join(mal)
+
+
+def test_el_contrato_declara_los_estados_que_afirman_los_casos_y_no_tiene_cuerpo():
+    spec = yaml.safe_load((RAIZ / "openapi.yaml").read_text(encoding="utf8"))
+    texto = json.dumps(spec)
+    for codigo in ("400", "401", "403", "404", "405", "410", "413", "429", "431", "503"):
+        assert codigo in texto, codigo
+    recurso = spec["paths"]["/v1/resources/{resource_id}"]
+    assert "requestBody" not in recurso["get"]
+    assert "requestBody" not in json.dumps(recurso["get"].get("parameters", []))
+    assert "/v0/resources/{resource_id}" in spec["paths"]
+    assert spec["info"]["version"] == "0.4.0"
