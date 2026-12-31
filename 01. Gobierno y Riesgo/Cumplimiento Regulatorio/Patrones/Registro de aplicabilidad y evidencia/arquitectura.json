@@ -134,7 +134,8 @@
       "clasificacion": "🔒 interno",
       "validacion": "Una decisión sin fecha de revisión se rechaza",
       "sin_stride": "El evento programado viaja entre dos componentes de la misma zona («Registro de aplicabilidad»): no cruza un límite de confianza, no lleva secretos ni datos sensibles (identificador y fecha) y no es una operación administrativa, porque el alta de la fecha la controla F02 y la revisión vencida se escala en F10. Que cada decisión tenga fecha se prueba donde se registra (V06) y su escalamiento en V07. Riesgo residual: un evento programado que no se dispara deja la decisión sin revisar sin un control en este flujo; la vigilancia de cambios de las normas no la hace el registro sino una persona (V13), y ningún caso prueba el calendario real.",
-      "confidencial": false
+      "confidencial": false,
+      "stride": []
     },
     {
       "id": "F02",
@@ -475,10 +476,18 @@
           "amenaza": "Una decisión con la revisión vencida sigue figurando como vigente",
           "mitigacion": "La revisión vencida se señala y se escala; el estado pasa a «revisión vencida»",
           "parametros": [
-            "Revisión periódica",
             "Escalamiento de revisiones vencidas"
           ],
           "caso": "V07"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Las decisiones envejecen sin que nadie las revise.",
+          "mitigacion": "Revisión periódica",
+          "parametros": [
+            "Revisión periódica"
+          ],
+          "caso": "V06"
         },
         {
           "categoria": "E",

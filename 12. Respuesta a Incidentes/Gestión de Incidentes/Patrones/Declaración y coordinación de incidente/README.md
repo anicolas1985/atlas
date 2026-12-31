@@ -374,7 +374,8 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |
 |---|---|---|---|---|---|---|
 | F01 | D · Denegación de servicio | Severidad inconsistente y respuesta tardía | Matriz de severidad aprobada | Matriz de severidad aprobada | [V01](Validacion.md#v01) | escrito en parte, no ejecutado |
-| F01 | E · Elevación de privilegios | Acciones sin autoridad definida | Matriz de severidad y mando único | Matriz de severidad aprobada; Mando único por incidente | [V01](Validacion.md#v01) | escrito en parte, no ejecutado |
+| F01 | E · Elevación de privilegios | Acciones sin autoridad definida | Matriz de severidad y mando único | Matriz de severidad aprobada | [V01](Validacion.md#v01) | escrito en parte, no ejecutado |
+| F01 | E · Elevación de privilegios | Tres personas dan órdenes contradictorias y nadie responde por el resultado. | Mando único por incidente | Mando único por incidente | [V05](Validacion.md#v05) | escrito en parte, no ejecutado |
 | F01 | S · Suplantación | Un escalamiento falso o alterado dispara o frena una declaración | Escalamiento autenticado y con evidencia | Escalamiento autenticado y con evidencia | [V07](Validacion.md#v07) | escrito en parte, no ejecutado |
 | F05 | T · Manipulación | Se declara un incidente sin criterio, o no se declara uno que lo cumple | Declaración por criterios de incidente | Declaración por criterios de incidente | [V06](Validacion.md#v06) | escrito en parte, no ejecutado |
 | F05 | T · Manipulación | Se baja la severidad sin motivo para evitar escalar o notificar | Motivo y aprobación del responsable | Reclasificación registrada y aprobada | [V09](Validacion.md#v09) | escrito en parte, no ejecutado |

@@ -73,7 +73,8 @@
       "clasificacion": "🔒 confidencial",
       "validacion": "El gestor valida emisor, audiencia y vigencia",
       "confidencial": true,
-      "sin_stride": "Ambos extremos están en la zona «Aplicación (workload)»: el flujo no cruza un límite de confianza dentro de este patrón. La emisión del token es del proveedor de identidad, fuera del alcance (la identidad de workload se trata en «Identidad de workload con SVID»); su validación se analiza en F01 (V01). Riesgo residual: un token robado se puede presentar al gestor mientras sea válido; el patrón no fija su vigencia (decisión abierta de ADR-009)."
+      "sin_stride": "Ambos extremos están en la zona «Aplicación (workload)»: el flujo no cruza un límite de confianza dentro de este patrón. La emisión del token es del proveedor de identidad, fuera del alcance (la identidad de workload se trata en «Identidad de workload con SVID»); su validación se analiza en F01 (V01). Riesgo residual: un token robado se puede presentar al gestor mientras sea válido; el patrón no fija su vigencia (decisión abierta de ADR-009).",
+      "stride": []
     },
     {
       "id": "F01",
@@ -127,7 +128,8 @@
       "clasificacion": "🔒 interno",
       "validacion": "El rol no puede exceder el mínimo definido",
       "confidencial": false,
-      "sin_stride": "Ambos extremos están en la zona «Gestor de secretos»: no cruza un límite de confianza ni lleva secretos. La amenaza de pedir más privilegios se analiza en F01 (V02) y en F02. Riesgo residual: quien edita la definición de los roles cambia lo que cada aplicación puede recibir; no hay parámetro ni caso sobre esa edición."
+      "sin_stride": "Ambos extremos están en la zona «Gestor de secretos»: no cruza un límite de confianza ni lleva secretos. La amenaza de pedir más privilegios se analiza en F01 (V02) y en F02. Riesgo residual: quien edita la definición de los roles cambia lo que cada aplicación puede recibir; no hay parámetro ni caso sobre esa edición.",
+      "stride": []
     },
     {
       "id": "F02",
@@ -172,7 +174,8 @@
       "clasificacion": "🔒 interno",
       "validacion": "El lease tiene duración máxima",
       "confidencial": false,
-      "sin_stride": "Ambos extremos están en la zona «Gestor de secretos»: no cruza un límite de confianza ni lleva secretos; lleva el identificador del lease y su duración. La amenaza de un lease que no se revoca se analiza en F02 y F08 (V04 y V10). Riesgo residual: si el registro de leases pierde su estado (reinicio, falla), una credencial puede quedar sin revocar; el patrón no parametriza su persistencia y la hoja de Secrets Management advierte que el TTL del gestor no vence la credencial si el gestor no la revoca."
+      "sin_stride": "Ambos extremos están en la zona «Gestor de secretos»: no cruza un límite de confianza ni lleva secretos; lleva el identificador del lease y su duración. La amenaza de un lease que no se revoca se analiza en F02 y F08 (V04 y V10). Riesgo residual: si el registro de leases pierde su estado (reinicio, falla), una credencial puede quedar sin revocar; el patrón no parametriza su persistencia y la hoja de Secrets Management advierte que el TTL del gestor no vence la credencial si el gestor no la revoca.",
+      "stride": []
     },
     {
       "id": "F08",
@@ -319,10 +322,18 @@
           "amenaza": "Una credencial con el lease vencido se sigue usando para conectar",
           "mitigacion": "Lease corto y revocación al vencer",
           "parametros": [
-            "Duración máxima del lease",
-            "Revocación al expirar"
+            "Duración máxima del lease"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Credenciales vencidas que siguen funcionando.",
+          "mitigacion": "Revocación al expirar",
+          "parametros": [
+            "Revocación al expirar"
+          ],
+          "caso": "V04"
         }
       ],
       "confidencial": true

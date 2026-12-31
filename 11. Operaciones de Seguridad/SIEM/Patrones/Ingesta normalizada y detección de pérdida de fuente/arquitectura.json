@@ -144,7 +144,8 @@
       "clasificacion": "🔒 interno",
       "confidencial": false,
       "validacion": "Evento inválido va a cuarentena",
-      "sin_stride": "Transformación dentro del colector, sin cruzar un límite de confianza ni tocar identidades ni secretos: el evento ya se autenticó y se le quitaron las credenciales en F01. Riesgo residual: un mapeo de campos equivocado que no invalida el evento; V08 cubre el evento inválido, no el mapeo erróneo."
+      "sin_stride": "Transformación dentro del colector, sin cruzar un límite de confianza ni tocar identidades ni secretos: el evento ya se autenticó y se le quitaron las credenciales en F01. Riesgo residual: un mapeo de campos equivocado que no invalida el evento; V08 cubre el evento inválido, no el mapeo erróneo.",
+      "stride": []
     },
     {
       "id": "F09",
@@ -163,10 +164,18 @@
           "amenaza": "La cuarentena conserva credenciales de los eventos rechazados",
           "mitigacion": "Quitar los campos con credenciales antes de guardar el evento en cuarentena",
           "parametros": [
-            "Campos con credenciales excluidos",
             "Cuarentena de eventos inválidos"
           ],
           "caso": "V08"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El SIEM se convierte en un almacén de credenciales.",
+          "mitigacion": "Campos con credenciales excluidos",
+          "parametros": [
+            "Campos con credenciales excluidos"
+          ],
+          "caso": "V03"
         }
       ]
     },
@@ -255,7 +264,8 @@
       "clasificacion": "🔒 interno",
       "confidencial": false,
       "validacion": "Sin latido en el plazo, alerta",
-      "sin_stride": "El colector anota la hora del último evento de cada fuente dentro de su misma zona; no lleva identidades ni valores de los eventos y no cambia nada. Riesgo residual: que el seguimiento falle junto con la fuente, que acota el silencio máximo (V01)."
+      "sin_stride": "El colector anota la hora del último evento de cada fuente dentro de su misma zona; no lleva identidades ni valores de los eventos y no cambia nada. Riesgo residual: que el seguimiento falle junto con la fuente, que acota el silencio máximo (V01).",
+      "stride": []
     },
     {
       "id": "F08",
@@ -301,7 +311,8 @@
       "clasificacion": "🔒 interno",
       "confidencial": false,
       "validacion": "El silencio se trata como incidente",
-      "sin_stride": "Alerta interna que pasa de la zona del colector (borde) a la del motor SIEM (aplicación), ambas bajo el mismo operador y sin salir de la organización, por lo que el cruce de zona no cambia quién emite ni quién recibe; lleva el nombre de la fuente y el tiempo de silencio, sin identidades ni secretos. Riesgo residual: que la alerta no llegue o no se atienda, que cubre V01 en parte y es operación del SOC (otra capacidad)."
+      "sin_stride": "Alerta interna que pasa de la zona del colector (borde) a la del motor SIEM (aplicación), ambas bajo el mismo operador y sin salir de la organización, por lo que el cruce de zona no cambia quién emite ni quién recibe; lleva el nombre de la fuente y el tiempo de silencio, sin identidades ni secretos. Riesgo residual: que la alerta no llegue o no se atienda, que cubre V01 en parte y es operación del SOC (otra capacidad).",
+      "stride": []
     },
     {
       "id": "F11",
@@ -314,7 +325,8 @@
       "clasificacion": "🔒 interno",
       "confidencial": false,
       "validacion": "El SOC recibe la alerta con la fuente y el tiempo de silencio.",
-      "sin_stride": "Aviso interno que pasa de la zona del motor SIEM (aplicación) a la de operación de fuentes (gobierno), ambas dentro de la organización y bajo el mismo operador, por lo que el cruce de zona no cambia quién emite ni quién recibe; lleva el nombre de la fuente y el tiempo de silencio, sin identidades, secretos ni valores de los eventos. Riesgo residual: que el SOC no atienda el aviso, que es operación del SOC (otra capacidad; dominios 02 y 12) y solo se registra aquí."
+      "sin_stride": "Aviso interno que pasa de la zona del motor SIEM (aplicación) a la de operación de fuentes (gobierno), ambas dentro de la organización y bajo el mismo operador, por lo que el cruce de zona no cambia quién emite ni quién recibe; lleva el nombre de la fuente y el tiempo de silencio, sin identidades, secretos ni valores de los eventos. Riesgo residual: que el SOC no atienda el aviso, que es operación del SOC (otra capacidad; dominios 02 y 12) y solo se registra aquí.",
+      "stride": []
     },
     {
       "id": "F03",
