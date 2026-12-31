@@ -149,12 +149,13 @@
     {
       "id": "V07",
       "titulo": "Telemetría sin secretos",
-      "preparacion": "Revisar los eventos generados por V01 a V06",
-      "criterio": "Sin token, assertion ni clave privada",
+      "preparacion": "Revisar en laboratorio un evento del gateway y uno del recurso.",
+      "criterio": "El evento no contiene token, client_assertion ni clave privada, e incluye client_id.",
       "evidencia": "Muestra de eventos del SIEM",
       "modo": "manual",
       "parametros": [
-        "Datos excluidos de la telemetría"
+        "Datos excluidos de la telemetría",
+        "Atribución del cliente"
       ],
       "peticiones": [],
       "pasos_manuales": [
@@ -281,6 +282,23 @@
         "Rotar la clave de firma en el Authorization Server de laboratorio y retirar la anterior del JWKS.",
         "Presentar un token firmado con la clave retirada. Esperado: 401 como máximo al vencer la caché (300 s en el laboratorio); anotar el tiempo observado.",
         "Revisar el registro de salida de red del Gateway. Esperado: ninguna descarga de claves desde una URL tomada del token."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Certificado de otra CA",
+      "preparacion": "En el laboratorio, presentar al Gateway un certificado de cliente emitido por una CA distinta de la preconfigurada.",
+      "criterio": "El handshake mTLS no se completa. No hay token aceptado ni llamada al recurso.",
+      "evidencia": "Registro del Gateway, sin conservar la clave ni el certificado privado.",
+      "modo": "manual",
+      "parametros": [
+        "CA de clientes"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Configurar el trust store del Gateway con una sola CA de clientes.",
+        "Intentar el mTLS con un certificado emitido por otra CA.",
+        "Esperado: el handshake falla y no se acepta la llamada."
       ]
     }
   ]

@@ -10,8 +10,8 @@
 |---|---|
 | Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
-| Versión | 0.1 (borrador) |
-| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente y revisión independiente de las citas aprobada; sin revisión humana |
+| Versión | 0.2 (borrador) |
+| Última revisión | 2026-12-31, la CA de clientes entra como ancla del mTLS y cada fila STRIDE cita el caso que la observa; sin revisión humana |
 | Dueño técnico | Por asignar |
 | Revisores | Revisión independiente de citas: aprobada el 2026-12-22 (tanda 1 de la ola 1, [informe](../../../../.atlas/decisiones/evidencia/ola-07/revisiones/2026-12-22-014226-review.md)); revisión humana pendiente |
 | Alcance | Llamadas entre servicios con identidad propia (flujo `client_credentials`), tokens JWT y, cuando hay mTLS, tokens ligados al certificado |
@@ -201,6 +201,7 @@ flowchart LR
  subgraph IAM["Identidad<br/>&nbsp;"]
   AS["🔑 Authorization Server"]
   J[/"📜 JWKS<br/>claves públicas"/]
+  CA[/"🏛️ CA de clientes<br/>ancla de confianza"/]
  end
  subgraph EDGE["Borde<br/>&nbsp;"]
   G["🚪 Gateway<br/>mTLS · token · cuota"]
@@ -209,6 +210,7 @@ flowchart LR
  CL -->|"F02 · client_credentials + autenticación 🔒"| AS
  AS -->|"F03 · token ligado al certificado 🔒"| CL
  G -.->|"F05 · claves públicas"| J
+ CA -.->|"F08 · ancla de confianza"| G
  style SEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
  style CLI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
  style IAM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
@@ -217,6 +219,7 @@ flowchart LR
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#2563eb,stroke-width:1.6px
  linkStyle 3 stroke:#0891b2,stroke-width:1.6px
+ linkStyle 4 stroke:#0891b2,stroke-width:1.6px
 ```
 
 **Qué viaja en estos flujos**
@@ -227,6 +230,7 @@ flowchart LR
 | F02 | Servicio cliente → Authorization Server | HTTPS/mTLS · OAuth 2.0 client_credentials (RFC 6749, 4.4) | grant_type=client_credentials, scope, client_assertion (JWT firmado) o certificado mTLS | 🔒 credencial del cliente | El AS autentica al cliente (private_key_jwt o mTLS) y entrega solo los scopes registrados para él. |
 | F03 | Authorization Server → Servicio cliente | HTTPS · JSON | access_token, token_type, expires_in, scope | 🔒 token confidencial | El cliente protege el token; el token queda ligado al certificado del cliente. |
 | F05 | Gateway → JWKS | HTTPS · GET del JWKS | kid, alg y claves públicas | ✅ integridad crítica | JWKS preconfigurado; rechazar kid desconocido; verificar algoritmo. |
+| F08 | CA de clientes → Gateway | Trust store del Gateway, configurado fuera de banda | certificado de la CA de clientes | interno | El Gateway solo completa mTLS con un certificado de cliente emitido por esa CA. |
 
 **2. La llamada servicio a servicio**
 
@@ -292,7 +296,7 @@ flowchart LR
 | F07 | Gateway → Colector y SIEM | Canal de telemetría autenticado | timestamp (UTC), request_id, client_id, route, status, decision, reason_code, policy_version | evento sin secretos | Nunca token, assertion ni clave privada; verificar cobertura e integridad. |
 | F07 | Servicio recurso → Colector y SIEM | Canal de telemetría autenticado | Los mismos campos, emitidos por el servicio recurso | evento sin secretos | Igual que el evento del Gateway. |
 
-_Zonas: 🟦 Identidad · 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟦 Identidad · 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F08 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
@@ -332,21 +336,25 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 <!-- atlas:stride -->
 | Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |
 |---|---|---|---|---|---|---|
-| F01 | I · Divulgación de información | Credencial en el repositorio, en la imagen o en una variable de entorno | Almacén de secretos con acceso por identidad de la carga y rotación | Almacenamiento de la credencial; Rotación de la credencial | [V08](Validacion.md#v08) | guía manual, no ejecutado |
+| F01 | I · Divulgación de información | Credencial en el repositorio, en la imagen o en una variable de entorno | Almacén de secretos con acceso por identidad de la carga | Almacenamiento de la credencial | [V08](Validacion.md#v08) | guía manual, no ejecutado |
+| F01 | I · Divulgación de información | Una credencial rotada o revocada sigue abriendo el almacén | Rotación de la credencial y rechazo de la anterior | Rotación de la credencial | [V09](Validacion.md#v09) | guía manual, no ejecutado |
 | F02 | S · Suplantación | Un servicio se hace pasar por otro cliente | Autenticación fuerte de cliente, sin secreto compartido | Autenticación del cliente | [V05](Validacion.md#v05) | guía manual, no ejecutado |
 | F02 | E · Elevación de privilegios | El cliente pide más scopes de los registrados | Scopes por cliente en lista del AS | Scopes por cliente | [V02](Validacion.md#v02) | escrito, no ejecutado |
-| F02 | S · Suplantación | Una client_assertion capturada se reutiliza para obtener otro token | Assertion de un solo uso (jti), con vencimiento y audiencia del servidor de autorización | Autenticación del cliente | [V05](Validacion.md#v05) | guía manual, no ejecutado |
-| F03 | I · Divulgación de información | Robo del token y uso desde otro servicio | Token ligado al certificado y vigencia corta | Ligadura del token al certificado; Vigencia del access token | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F03 | I · Divulgación de información | Un token robado se usa desde otro servicio | Token ligado al certificado del cliente | Ligadura del token al certificado | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F03 | I · Divulgación de información | Un token robado sigue vigente demasiado tiempo | Vigencia corta del access token | Vigencia del access token | [V03](Validacion.md#v03) | escrito, no ejecutado |
 | F04 | S · Suplantación | Token usado sin el certificado al que está ligado | Comparar la ligadura del token con el certificado de la conexión | Ligadura del token al certificado | [V04](Validacion.md#v04) | guía manual, no ejecutado |
 | F04 | D · Denegación de servicio | Un cliente con errores o comprometido agota la capacidad | Cuota por client_id | Cuota por cliente | [V06](Validacion.md#v06) | escrito en parte, no ejecutado |
 | F05 | S · Suplantación | Token firmado con un algoritmo o clave no permitidos | Lista de algoritmos y firma verificada contra el JWKS | Algoritmos permitidos | [V03](Validacion.md#v03) | escrito, no ejecutado |
 | F05 | S · Suplantación | El Gateway acepta una clave que no pertenece al emisor, o una ya retirada, para validar un token | JWKS preconfigurado, kid desconocido rechazado y caché acotada | Clave JWKS desconocida; Caché del JWKS | [V13](Validacion.md#v13) | escrito en parte, no ejecutado |
-| F06 | E · Elevación de privilegios | El servicio cliente accede a operaciones fuera de su scope | Autorización por scope en el servicio recurso | Scopes por cliente; Audiencia del token | [V02](Validacion.md#v02) | escrito, no ejecutado |
+| F06 | E · Elevación de privilegios | El servicio cliente accede a operaciones fuera de su scope | Autorización por scope en el servicio recurso | Scopes por cliente | [V02](Validacion.md#v02) | escrito, no ejecutado |
 | F06 | S · Suplantación | Un token emitido para otro recurso es aceptado | Audiencia por recurso verificada en cada llamada | Audiencia del token | [V03](Validacion.md#v03) | escrito, no ejecutado |
 | F06 | S · Suplantación | El recurso acepta una cabecera de identidad forjada o una conexión que evita al Gateway | Identidad solo del token validado o del canal autenticado con el Gateway | Identidad propagada solo por el Gateway | [V11](Validacion.md#v11) | escrito en parte, no ejecutado |
 | F06 | E · Elevación de privilegios | Una ruta o acción sin regla de autorización se permite | Decisión por defecto: denegar | Decisión por defecto | [V12](Validacion.md#v12) | escrito, no ejecutado |
-| F07 | R · Repudio | Llamadas de un servicio sin atribución | client_id en cada evento | Datos excluidos de la telemetría | [V07](Validacion.md#v07) | guía manual, no ejecutado |
-| F07 | R · Repudio | Decisiones de autorización sin rastro | Evento del recurso con la decisión, sin payload | Datos excluidos de la telemetría | [V07](Validacion.md#v07) | guía manual, no ejecutado |
+| F07 | R · Repudio | El evento del gateway lleva el token o la client_assertion | Excluir credenciales del evento | Datos excluidos de la telemetría | [V07](Validacion.md#v07) | guía manual, no ejecutado |
+| F07 | R · Repudio | Una llamada queda registrada sin el servicio que la hizo | client_id en cada evento | Atribución del cliente | [V07](Validacion.md#v07) | guía manual, no ejecutado |
+| F07 | R · Repudio | El evento del recurso lleva el token o el payload de la decisión | Evento con la decisión y sin credenciales | Datos excluidos de la telemetría | [V07](Validacion.md#v07) | guía manual, no ejecutado |
+| F07 | R · Repudio | La decisión queda registrada sin el servicio que llamó | client_id también en el evento del recurso | Atribución del cliente | [V07](Validacion.md#v07) | guía manual, no ejecutado |
+| F08 | S · Suplantación | Un certificado emitido por otra CA se presenta como un servicio cliente (T-IS-003) | CA de clientes preconfigurada; cualquier otra se rechaza en el handshake | CA de clientes | [V14](Validacion.md#v14) | guía manual, no ejecutado |
 <!-- /atlas:stride -->
 
 ## Detalle de interfaces y datos
@@ -364,6 +372,7 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | F06 | Gateway → Servicio recurso | HTTPS autenticado entre servicios | client_id (sub), scope, audiencia, request_id | 🔒 identidad | El recurso autoriza por scope y audiencia; no confía en cabeceras enviadas por el cliente. |
 | F07 | Gateway → Colector y SIEM | Canal de telemetría autenticado | timestamp (UTC), request_id, client_id, route, status, decision, reason_code, policy_version | evento sin secretos | Nunca token, assertion ni clave privada; verificar cobertura e integridad. |
 | F07 | Servicio recurso → Colector y SIEM | Canal de telemetría autenticado | Los mismos campos, emitidos por el servicio recurso | evento sin secretos | Igual que el evento del Gateway. |
+| F08 | CA de clientes → Gateway | Trust store del Gateway, configurado fuera de banda | certificado de la CA de clientes | interno | El Gateway solo completa mTLS con un certificado de cliente emitido por esa CA. |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético de solicitud de token (los valores son ficticios):
@@ -401,6 +410,8 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Clave JWKS desconocida | `JWKS preconfigurado; kid desconocido se rechaza` | Gateway | [IETF RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html) · §3.10 (el valor de kid se valida antes de buscar la clave, y seguir a ciegas un jku o x5u arbitrario puede causar SSRF: SHOULD proteger contra ello, por ejemplo con una lista de ubicaciones permitidas y sin enviar cookies; la lista es un ejemplo del RFC), §3.8 (las claves MUST pertenecer al emisor) y §3.3 (el JWT MUST rechazarse si falla alguna operación criptográfica); contrastada con el texto del RFC | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V13 |
 | Caché del JWKS | `300 s` | Gateway | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V13 |
 | Identidad propagada solo por el Gateway | `solo por el canal autenticado del Gateway` | Servicio recurso | [IETF RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html) · §4.13: «A reverse proxy MUST therefore sanitize any inbound requests to ensure the authenticity and integrity of all header values relevant for the security of the application servers.» y el enlace entre el proxy y el servidor de aplicación MUST protegerse contra escucha, inyección y repetición de mensajes; que el Gateway del patrón haga de reverse proxy es lectura del patrón; contrastada con el texto del RFC; [IETF RFC 8705](https://www.rfc-editor.org/rfc/rfc8705.html) · §6.5: cómo se comunican de forma segura los metadatos del certificado entre el intermediario y el servidor de aplicación queda fuera del alcance del RFC; contrastada con el texto del RFC | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V11 |
+| CA de clientes | `preconfigurada` | Gateway | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V14 |
+| Atribución del cliente | `client_id en el evento` | Telemetría y SIEM | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V07 |
 <!-- /atlas:parametros -->
 
 ### Parámetros sin fundamento normativo
@@ -438,6 +449,8 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 | Clave JWKS desconocida | `JWKS preconfigurado; kid desconocido se rechaza` | las claves salen de un JWKS preconfigurado del emisor; un token con un kid que no está allí se rechaza sin descargar claves de una URL tomada del token | Un token con un kid o un jku manipulados hace que el Gateway use una clave del atacante. | Una rotación de claves sin aviso rechaza tokens legítimos hasta que el Gateway refresque su JWKS. | V13 |
 | Caché del JWKS | `300 s` | acotada: lo bastante corta para que una clave retirada deje de valer pronto y lo bastante larga para no depender del emisor en cada llamada; el valor lo fija el dueño | Una clave retirada o comprometida sigue validando tokens mientras dure la caché. | Más consultas al emisor y más dependencia de su disponibilidad. | V13 |
 | Identidad propagada solo por el Gateway | `solo por el canal autenticado del Gateway` | el servicio recurso toma la identidad del servicio solo del token validado o del canal autenticado con el Gateway; ignora cualquier cabecera de identidad enviada por el llamador y no acepta conexiones que eviten al Gateway | Un llamador que evita al Gateway o forja una cabecera se hace pasar por otro servicio. | Exige autenticar el enlace Gateway a recurso (mTLS interno o equivalente), con su gestión de certificados. | V11 |
+| CA de clientes | `preconfigurada` | el Gateway confía solo en la CA que emite los certificados de los servicios cliente; el nombre de la CA lo fija quien opera la PKI | Cualquier certificado que otra CA haya emitido completa el mTLS y el servicio queda suplantado (T-IS-003). | Rotar la CA obliga a reemitir los certificados de todos los clientes antes de retirar la anterior. | V14 |
+| Atribución del cliente | `client_id en el evento` | cada evento del gateway y del recurso lleva el client_id del servicio, nunca la credencial | Una llamada anómala no se puede atribuir a un servicio. La detección en sí es del dominio 11. | Más campos por evento. client_id no es un secreto, pero identifica al servicio. | V07 |
 <!-- /atlas:riesgos -->
 
 ### Ingeniería: componentes, artefactos y pruebas
@@ -477,6 +490,10 @@ LAB_BASE_URL=... python3 -m pytest pruebas/lab -v   # solo laboratorio autorizad
 - **Token ligado al remitente:** RFC 9700 §2.2.1 recomienda (SHOULD) restringir el access token a su emisor de la solicitud, con mTLS (RFC 8705) o DPoP (RFC 9449, que el RFC 9700 nombra y no se leyó). El patrón lo exige con mTLS. Que se exija o quede como opción es decisión abierta del programa ([ADR-009](../../../../.atlas/decisiones/ADR-009-decisiones-abiertas.md)).
 - **Revocación:** un JWT autocontenido no se revoca antes de vencer; la mitigación es la vigencia corta y, con mTLS, la ligadura al certificado.
 - **Fuerza bruta contra la credencial del servicio (T-IS-008 de OSA):** el bloqueo por intentos fallidos (AC-07) pertenece al Authorization Server y queda fuera de este patrón.
+- **Inyección a lo largo de la cadena (T-IS-005):** la validación de la entrada es el patrón «Validación en servidor y consultas parametrizadas». Este no la redefine.
+- **Escucha en el enlace Gateway a recurso (T-IS-002, en ese tramo):** el patrón exige mTLS entre el cliente y el Gateway, y no define cómo se autentica el tramo siguiente. Sigue en el dominio 04.
+- **Detección de la anomalía (T-IS-010):** el evento lleva `client_id` y no lleva secretos. Detectar que esa serie es anómala es del dominio 11, no de este patrón.
+- **Reutilización de una `client_assertion`:** V05 observa al cliente no registrado o mal autenticado. No observa que la misma assertion se canjee dos veces. Queda como hueco, no como caso cubierto.
 - **Enlace Gateway a recurso:** el patrón exige que el recurso tome la identidad solo del token validado o del canal autenticado con el Gateway, y no define cómo se autentica ese enlace (mTLS interno, malla u otro). Es la parte que depende del dominio de identidad de workload (04); no se editó.
 - **Cobertura de OWASP API Security 2023:** cubre API2 (autenticación) y API4 (consumo de recursos). Toca API8 solo en cuanto el Gateway exige mTLS; no hay un parámetro de TLS propio y V04 verifica la ligadura, no la versión de TLS. No cubre autorización por función (API5), flujos de negocio (API6), SSRF (API7) ni consumo de terceros (API10); son patrones hermanos.
 - **Dependencia de PKI y de un almacén de secretos:** si fallan, el servicio no se autentica. La disponibilidad queda ligada a ellos.
@@ -503,6 +520,6 @@ LAB_BASE_URL=... python3 -m pytest pruebas/lab -v   # solo laboratorio autorizad
 - [OWASP API Security 2023, API2](https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/) y [API8](https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/); API4 para la cuota por cliente.
 - [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-3, AC-6, IA-5 (con IA-5(7)) y SC-24. Texto contrastado con el catálogo OSCAL 5.2.0. AC-3 y SC-24 no dicen «denegar por defecto» de forma literal.
 - [OWASP Cheat Sheet Series, Secrets Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html) y [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html): almacenamiento y rotación de credenciales; datos que no deben registrarse.
-- [OSA SP-005 SOA Internal Service Usage](../../../../osa/patterns/sp-005.md): amenazas T-IS-001, T-IS-003, T-IS-004, T-IS-006, T-IS-007 y T-IS-008, con AC-03, AC-04, IA-02, SC-08 y SC-09 como controles críticos. Correspondencia: T-IS-003 (suplantación de servicio) con F02 y V05; T-IS-004 (escalada por confianza heredada) con F06, V02, V11 y V12; T-IS-006 (denegación entre servicios) con F04 y V06; T-IS-007 (repetición) con V04 y la assertion de un solo uso de V05; T-IS-008 queda fuera (ver «Riesgo residual y límites»). [OSA SP-030 API Security](../../../../osa/patterns/sp-030.md): T-API-011 (robo y repetición de tokens) con IA-05 y SC-23. OSA no trata la caché del JWKS ni el kid desconocido de este patrón.
+- [OSA SP-005 SOA Internal Service Usage](../../../../osa/patterns/sp-005.md): T-IS-001 (movimiento lateral) con el almacén, V08 y V09; T-IS-003 (suplantación) con F02, V05 y con la CA de clientes, F08 y V14; T-IS-004 (confianza heredada) con F06, V02, V11 y V12; T-IS-006 (denegación entre servicios) con F04 y V06; T-IS-007 (repetición del token) con V04; T-IS-009 (flujo no autorizado) con V02 y V03. Fuera de este patrón: T-IS-002 en el tramo Gateway-recurso, T-IS-005, T-IS-008 y la detección de T-IS-010 (ver «Riesgo residual y límites»). [OSA SP-030 API Security](../../../../osa/patterns/sp-030.md): solo T-API-011 (robo y repetición del token). El resto de SP-030 pertenece a los patrones hermanos. OSA no trata la caché del JWKS ni el kid desconocido; siguen como criterio de este patrón.
 
 Mapeos orientativos; no equivalencia normativa. Current/Target/GAP corporativos no establecidos.
