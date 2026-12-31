@@ -10,8 +10,8 @@
 |---|---|
 | Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
-| Versión | 0.1 (borrador) |
-| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente (tanda 5 de la ola 1); revisión independiente aprobada (v3, 2026-12-22; [revisión](../../../../.atlas/decisiones/evidencia/ola-07/revisiones/2026-12-22-031103-review.md)); sin revisión humana |
+| Versión | 0.2 (borrador) |
+| Última revisión | 2026-12-31, el gateway administrativo, el catálogo y el vencimiento de la aprobación quedan en la arquitectura; sin revisión humana |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
 | Alcance | Autorización por ruta y método, separación de rutas administrativas, reautenticación para operaciones sensibles y límites a flujos de negocio |
@@ -169,7 +169,7 @@ El mismo recorrido, por zonas de confianza. El catálogo de rutas y la decisión
 <!-- atlas:arquitectura -->
 **1. Una petición y su decisión**
 
-El Gateway comprueba que la ruta y el método están en el catálogo (F01) y consulta la decisión (F02). Solo si se permite llega al servicio con contexto verificado (F03).
+El catálogo vigente entra al gateway (F08). El gateway general solo acepta rutas y métodos de ese catálogo (F01) y consulta la decisión (F02). Lo administrativo entra por su propio gateway (F07). Solo si se permite llega al servicio con contexto verificado (F03).
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
@@ -179,6 +179,8 @@ flowchart LR
  end
  subgraph EDGE["Borde<br/>&nbsp;"]
   G["🚪 Gateway<br/>catálogo de rutas y límites"]
+  AG["🚪 Gateway administrativo<br/>solo /v1/admin"]
+  CAT[/"📒 Catálogo de rutas"/]
  end
  subgraph IAM["Autorización<br/>&nbsp;"]
   P["⚖️ Servicio de autorización<br/>roles y permisos"]
@@ -190,6 +192,8 @@ flowchart LR
  G -->|"F02 · consulta de decisión 🔒"| P
  G -->|"F03 · petición con contexto verificado 🔒"| A
  G -->|"F06 · límite de negocio"| G
+ U -->|"F07 · función administrativa 🔒"| AG
+ CAT -->|"F08 · catálogo vigente"| G
  style USR fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
  style EDGE fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
  style IAM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
@@ -198,6 +202,8 @@ flowchart LR
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#2563eb,stroke-width:1.6px
  linkStyle 3 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 4 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 5 stroke:#2563eb,stroke-width:1.6px
 ```
 
 **Qué viaja en estos flujos**
@@ -208,10 +214,12 @@ flowchart LR
 | F02 | Gateway → Servicio de autorización | Llamada autenticada interna | sujeto, roles verificados, ruta, método, contexto | 🔒 identidad | Los roles salen del token verificado; si no hay decisión, se deniega. |
 | F03 | Gateway → Servicio de aplicación | HTTPS autenticado interno | sujeto, rol, request_id y cuerpo validado | 🔒 identidad | El servicio no confía en cabeceras de identidad enviadas por el cliente. |
 | F06 | Gateway → Gateway | Contador interno por usuario | contador diario por flujo sensible | ✅ integridad | Contar por usuario y flujo y bloquear al superar el límite. |
+| F07 | Usuario o cliente → Gateway administrativo | HTTPS · solo el prefijo administrativo | ruta, método y token | interno | Las funciones administrativas no se publican en el gateway general. |
+| F08 | Catálogo de rutas → Gateway | Publicación del catálogo hacia el gateway | rutas y métodos permitidos | interno | El gateway solo acepta lo que el catálogo lista. Una ruta retirada deja de estar. |
 
 **2. Operaciones sensibles**
 
-Las operaciones críticas exigen autenticación reciente y una segunda aprobación antes de ejecutarse (F05).
+Las operaciones críticas exigen autenticación reciente y una segunda aprobación (F05). Esa aprobación vence (F09): pasada la hora, no alcanza para ejecutar.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
@@ -220,9 +228,15 @@ flowchart LR
   P["⚖️ Servicio de autorización<br/>roles y permisos"]
   AP{{"✅ Aprobación dual"}}
  end
+ subgraph APP["Zona de aplicación<br/>&nbsp;"]
+  A["⚙️ Servicio de aplicación"]
+ end
  P -->|"F05 · operación sensible 🔒"| AP
+ AP -->|"F09 · aprobación vigente"| A
  style IAM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style APP fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
 ```
 
 **Qué viaja en estos flujos**
@@ -230,6 +244,7 @@ flowchart LR
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F05 | Servicio de autorización → Aprobación dual | Flujo de aprobación interno | operación, solicitante, antigüedad de la autenticación, aprobador | 🔒 identidad | Autenticación reciente y aprobación de otra persona antes de ejecutar. |
+| F09 | Aprobación dual → Servicio de aplicación | Decisión de la segunda aprobación, con vencimiento | aprobador, sujeto, operación y vencimiento | interno | Una aprobación más vieja que el plazo no autoriza la operación. |
 
 **3. Qué queda registrado**
 
@@ -256,7 +271,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | F04 | Gateway → Colector y SIEM | Canal de telemetría autenticado | timestamp (UTC), request_id, sujeto, ruta, método, estado, decisión, reason_code, policy_version | evento sin secretos | Nunca token ni cuerpo; verificar cobertura e integridad. |
 
-_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F09 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
@@ -296,9 +311,7 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 <!-- atlas:stride -->
 | Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |
 |---|---|---|---|---|---|---|
-| F01 | E · Elevación de privilegios | Acceso a rutas administrativas o de depuración olvidadas, o no documentadas | Catálogo explícito de rutas y métodos | Catálogo de rutas | [V03](Validacion.md#v03) | escrito, no ejecutado |
 | F01 | T · Manipulación | Uso de un método no previsto (DELETE en una ruta de lectura) | Rechazar métodos no catalogados con 405 | Catálogo de rutas | [V04](Validacion.md#v04) | escrito, no ejecutado |
-| F01 | E · Elevación de privilegios | Una función administrativa fuera del prefijo queda al alcance de un usuario común | Separar la superficie administrativa y exigir el rol en cada función | Rutas administrativas separadas | [V13](Validacion.md#v13) | escrito en parte, no ejecutado |
 | F02 | E · Elevación de privilegios | El usuario se asigna un rol en el cuerpo de la petición | Ignorar los roles del cuerpo | Rol del cuerpo ignorado | [V02](Validacion.md#v02) | escrito, no ejecutado |
 | F02 | E · Elevación de privilegios | Sin regla definida, la ruta queda abierta | Denegación por defecto | Decisión por defecto | [V01](Validacion.md#v01) | escrito, no ejecutado |
 | F02 | E · Elevación de privilegios | Un permiso retirado sigue vigente por la caché de la decisión | Vigencia acotada de la decisión | Caché de decisiones | [V10](Validacion.md#v10) | guía manual, no ejecutado |
@@ -308,6 +321,9 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | F05 | E · Elevación de privilegios | Sesión robada o abandonada ejecuta una operación crítica | Autenticación reciente (step-up) medida con auth_time | Antigüedad de la autenticación | [V05](Validacion.md#v05) | escrito, no ejecutado |
 | F05 | R · Repudio | Un solo actor aprueba y ejecuta | Separación de funciones: quien solicita no aprueba | Aprobación dual | [V06](Validacion.md#v06) | guía manual, no ejecutado |
 | F06 | D · Denegación de servicio | Abuso automatizado de un flujo de negocio legítimo | Límite diario por usuario y flujo sensible | Límite del flujo sensible | [V07](Validacion.md#v07) | escrito en parte, no ejecutado |
+| F07 | E · Elevación de privilegios | Una función administrativa fuera del prefijo queda al alcance de un usuario común | Separar la superficie administrativa y exigir el rol en cada función | Rutas administrativas separadas | [V13](Validacion.md#v13) | escrito en parte, no ejecutado |
+| F08 | E · Elevación de privilegios | Acceso a rutas administrativas o de depuración olvidadas, o no documentadas | Catálogo explícito de rutas y métodos | Catálogo de rutas | [V03](Validacion.md#v03) | escrito, no ejecutado |
+| F09 | E · Elevación de privilegios | Una aprobación vencida igual ejecuta la operación sensible | Plazo de aprobación; vencido, hay que pedirla de nuevo | Plazo de aprobación | [V14](Validacion.md#v14) | guía manual, no ejecutado |
 <!-- /atlas:stride -->
 
 **Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** F01 (usuario a gateway), F02 (gateway a servicio de autorización), F03 (gateway a aplicación) y F04 (gateway a telemetría) cruzan límites de zona. F05 (servicio de autorización a aprobación dual) tiene ambos extremos en la zona «Autorización» y se analiza por un criterio distinto del cruce: toca identidad y es administrativo (operaciones críticas y quién las aprueba). F06 (el gateway contra sí mismo, contador diario del flujo sensible) no cruza límite ni toca identidad o secretos: se mantiene como excepción declarada del patrón porque protege un flujo de negocio sensible (API6). Ningún flujo queda sin análisis STRIDE.
@@ -327,6 +343,9 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | F04 | Gateway → Colector y SIEM | Canal de telemetría autenticado | timestamp (UTC), request_id, sujeto, ruta, método, estado, decisión, reason_code, policy_version | evento sin secretos | Nunca token ni cuerpo; verificar cobertura e integridad. |
 | F05 | Servicio de autorización → Aprobación dual | Flujo de aprobación interno | operación, solicitante, antigüedad de la autenticación, aprobador | 🔒 identidad | Autenticación reciente y aprobación de otra persona antes de ejecutar. |
 | F06 | Gateway → Gateway | Contador interno por usuario | contador diario por flujo sensible | ✅ integridad | Contar por usuario y flujo y bloquear al superar el límite. |
+| F07 | Usuario o cliente → Gateway administrativo | HTTPS · solo el prefijo administrativo | ruta, método y token | interno | Las funciones administrativas no se publican en el gateway general. |
+| F08 | Catálogo de rutas → Gateway | Publicación del catálogo hacia el gateway | rutas y métodos permitidos | interno | El gateway solo acepta lo que el catálogo lista. Una ruta retirada deja de estar. |
+| F09 | Aprobación dual → Servicio de aplicación | Decisión de la segunda aprobación, con vencimiento | aprobador, sujeto, operación y vencimiento | interno | Una aprobación más vieja que el plazo no autoriza la operación. |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético de operación administrativa (los valores son ficticios):
@@ -358,6 +377,7 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Límite del flujo sensible | `5 por usuario y día` | Gateway | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/) · API6:2023 Unrestricted Access to Sensitive Business Flows: «How To Prevent»: la planificación tiene dos capas, identificar los flujos de negocio que pueden dañar al negocio si se usan en exceso y elegir los mecanismos de protección; la lista de mecanismos incluye huella de dispositivo, detección de humanos, patrones no humanos, bloqueo de Tor y proteger las APIs de máquinas. No nombra un límite diario por usuario ni da valores: el límite y el 5 son criterio del patrón (contrastada con el texto fuente de OWASP, leído el 2026-12-22) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V07 |
 | Datos excluidos de la telemetría | `token, cuerpo y cabecera de autorización` | Telemetría y SIEM | [OWASP Cheat Sheet Series, Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) · «Data to exclude»: «The following should usually not be recorded directly in the logs, but instead should be removed, masked, sanitized, hashed, or encrypted», con access tokens, authentication passwords y encryption keys and other primary secrets entre los datos listados. La hoja no nombra el cuerpo de la petición en general, dice «usually» y el patrón lo exige siempre (contrastada con el texto fuente de OWASP, leído el 2026-12-22) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V09 |
 | Campos del evento de decisión | `marca de tiempo, request_id, sujeto, ruta, método, estado, decisión, motivo y versión de política` | Telemetría y SIEM | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AU-3 Content of Audit Records: el registro debe establecer qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de sujetos u objetos asociados. Los campos del patrón cubren cuándo, quién, qué ruta y método, resultado y motivo; request_id y la versión de política son criterio del patrón y AU-3 no los nombra (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V12 |
+| Plazo de aprobación | `60 min` | Aprobación dual | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V14 |
 <!-- /atlas:parametros -->
 
 ### Parámetros sin fundamento normativo
@@ -396,6 +416,7 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 | Límite del flujo sensible | `5 por usuario y día` | identificar los flujos sensibles y proteger cada uno con mecanismos acordes; un límite por usuario es una opción, no la única ni suficiente contra varias cuentas | Un script agota el flujo (stock, cupones, reservas) en minutos. | Un límite bajo bloquea a usuarios legítimos con mucho uso; el valor depende de cada flujo. | V07 |
 | Datos excluidos de la telemetría | `token, cuerpo y cabecera de autorización` | nunca registrar token ni cuerpo de la petición | La telemetría guarda secretos o datos del usuario y se convierte en otra fuente de fuga. | Menos detalle para investigar; se compensa con identificadores. | V09 |
 | Campos del evento de decisión | `marca de tiempo, request_id, sujeto, ruta, método, estado, decisión, motivo y versión de política` | cada decisión, permitida o denegada, deja un evento con los nueve campos | No se puede atribuir ni reconstruir una decisión de autorización. | Más volumen de telemetría; se acota con retención. | V12 |
+| Plazo de aprobación | `60 min` | la segunda aprobación vence; el plazo lo fija el dueño de la operación sensible | Una aprobación vieja se ejecuta cuando el contexto ya cambió. | Una operación legítima vence y hay que pedir la aprobación otra vez. | V14 |
 <!-- /atlas:riesgos -->
 
 ### Ingeniería: componentes, artefactos y pruebas
@@ -442,7 +463,7 @@ LAB_BASE_URL=... python3 -m pytest pruebas/lab -v   # solo laboratorio autorizad
 - **El prefijo administrativo no basta:** API5 advierte que las funciones administrativas aparecen fuera del prefijo; la comprobación de rol por función es la defensa, y el prefijo y el gateway propio solo reducen superficie (V13).
 - **Dos hipótesis declaradas:** «Origen de los roles» y «Caché de decisiones» no tienen cláusula en las fuentes registradas.
 - **Límites de negocio:** el valor depende de cada flujo; un límite por usuario no frena a un atacante con varias cuentas y API6 propone otros mecanismos (huella de dispositivo, detección de humanos, patrones no humanos) que el patrón no parametriza.
-- **Plazo de aprobación:** `approval_timeout_minutes: 60` es hipótesis de laboratorio sin parámetro, caso ni cita.
+- **Plazo de aprobación:** `approval_timeout_minutes` es hipótesis de laboratorio. El parámetro y el caso son V14; no hay cláusula que fije los 60 minutos.
 - **Qué mide el desafío de reautenticación:** el RFC 9470 define el desafío y los claims; cómo el servidor de recursos decide que la autenticación es insuficiente está fuera de su alcance (lo dice la sección 3). El patrón lo decide con `max_auth_age_seconds`.
 - **Supuestos:** los roles se asignan en un sistema de identidad confiable y el token no es manipulable.
 - **`Baseline.md` y `contrato.json`:** este patrón no los tiene.

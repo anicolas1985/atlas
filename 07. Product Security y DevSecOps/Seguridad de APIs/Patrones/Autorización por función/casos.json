@@ -39,7 +39,8 @@
       "evidencia": "Evento de decisión",
       "modo": "automatizado",
       "parametros": [
-        "Origen de los roles"
+        "Origen de los roles",
+        "Rol del cuerpo ignorado"
       ],
       "peticiones": [
         {
@@ -275,6 +276,23 @@
         "Esperado: no se atiende (404).",
         "Pedirla al gateway administrativo con un administrador.",
         "Esperado: se atiende."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Aprobación vencida",
+      "preparacion": "Una operación sensible con la segunda aprobación emitida hace más que el plazo configurado.",
+      "criterio": "No se ejecuta. Hay que pedir la aprobación de nuevo.",
+      "evidencia": "Registro de la aprobación y de la decisión, sin el token.",
+      "modo": "manual",
+      "parametros": [
+        "Plazo de aprobación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Emitir una aprobación dual de laboratorio y esperar, o adelantar el reloj, más que approval_timeout_minutes.",
+        "Intentar la operación sensible con esa aprobación.",
+        "Esperado: se rechaza y queda el pedido de una aprobación nueva."
       ]
     }
   ]

@@ -20,6 +20,7 @@ Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecut
 | <a id="v11"></a>V11 | Un usuario común envía una cabecera de rol o de identidad (por ejemplo X-User-Role: admin) en una petición a una ruta administrativa | 403: la cabecera del cliente se descarta y los roles salen del token verificado | Registro de la decisión | Automatizado (Postman y pytest) |
 | <a id="v12"></a>V12 | Ejecutar una petición permitida y una denegada y revisar los eventos de decisión | Cada evento tiene marca de tiempo, request_id, sujeto, ruta, método, estado, decisión, motivo y versión de política; los request_id son distintos | Muestra de la telemetría | Manual (guía en la colección y aquí) |
 | <a id="v13"></a>V13 | Pedir una ruta /v1/admin al gateway público y al administrativo; llamar con un usuario común a una función administrativa publicada fuera del prefijo (por ejemplo una exportación de usuarios) | Las rutas /v1/admin no se atienden en el gateway público; la función administrativa fuera del prefijo responde 403 al usuario común y 200 al administrador | Registro del gateway | Parcial (requiere Runner o SIEM) |
+| <a id="v14"></a>V14 | Una operación sensible con la segunda aprobación emitida hace más que el plazo configurado. | No se ejecuta. Hay que pedir la aprobación de nuevo. | Registro de la aprobación y de la decisión, sin el token. | Manual (guía en la colección y aquí) |
 <!-- /atlas:casos -->
 
 No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.
