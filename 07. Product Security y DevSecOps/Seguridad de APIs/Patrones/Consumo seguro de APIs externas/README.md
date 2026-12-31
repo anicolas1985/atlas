@@ -10,8 +10,8 @@
 |---|---|
 | Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
-| Versión | 0.1 (borrador) |
-| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente (tanda 5 de la ola 1); revisión independiente aprobada (v3, 2026-12-22; [revisión](../../../../.atlas/decisiones/evidencia/ola-07/revisiones/2026-12-22-031103-review.md)); sin revisión humana |
+| Versión | 0.2 (borrador) |
+| Última revisión | 2026-12-31, el resolver y la credencial del almacén quedan como flujos propios; sin revisión humana |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
 | Alcance | Peticiones salientes iniciadas por el servidor hacia destinos indicados por el usuario o por terceros, y consumo de sus respuestas |
@@ -168,7 +168,7 @@ El mismo recorrido por zonas de confianza. El destino indicado por el usuario y 
 <!-- atlas:arquitectura -->
 **1. Antes de salir: validar el destino**
 
-El usuario indica un destino (F01). El validador comprueba esquema, host y dirección resuelta y fija la IP (F02) antes de que el servidor salga.
+El usuario indica un destino (F01). El validador comprueba esquema y host (F02), el resolver obtiene la dirección y descarta rangos internos (F08) y el proxy recibe esa IP fijada (F09) antes de conectar.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
@@ -179,13 +179,22 @@ flowchart LR
  subgraph APP["Zona de aplicación<br/>&nbsp;"]
   A["⚙️ Servicio de aplicación"]
   V{{"🧭 Validador de destinos<br/>esquema, host, IP"}}
+  DNS["🔎 Resolver DNS<br/>antes de conectar"]
+ end
+ subgraph EGR["Salida controlada<br/>&nbsp;"]
+  E["🚧 Proxy de salida<br/>bloquea rangos privados"]
  end
  U -->|"F01 · URL de destino 🔒"| A
  A -->|"F02 · validar destino"| V
+ V -->|"F08 · resolver el nombre"| DNS
+ DNS -->|"F09 · dirección fijada"| E
  style USR fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
  style APP fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style EGR fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 3 stroke:#2563eb,stroke-width:1.6px
 ```
 
 **Qué viaja en estos flujos**
@@ -193,11 +202,13 @@ flowchart LR
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Usuario → Servicio de aplicación | HTTPS · REST | url indicada por el usuario | 🔒 dato no confiable | Tratar la URL como entrada hostil; nunca llamarla sin validar. |
-| F02 | Servicio de aplicación → Validador de destinos | Llamada interna | url, host, direcciones resueltas | ✅ integridad crítica | Esquema permitido, host en lista y dirección fuera de rangos privados; fijar la IP. |
+| F02 | Servicio de aplicación → Validador de destinos | Llamada interna | url y host, sin conectar todavía | ✅ integridad crítica | Esquema permitido y host en la lista, con comparación exacta. La dirección se resuelve después. |
+| F08 | Validador de destinos → Resolver DNS | Consulta DNS interna | nombre de host y direcciones resueltas | ✅ integridad crítica | Si alguna dirección cae en un rango bloqueado, no se conecta. |
+| F09 | Resolver DNS → Proxy de salida | Dirección ya validada, para una sola conexión | IP validada y nombre original para Host, SNI y certificado | ✅ integridad crítica | El proxy conecta a esa IP y no vuelve a resolver. |
 
 **2. Al volver: acotar y validar la respuesta**
 
-La petición sale por el proxy con la credencial del almacén (F03, F04). La respuesta vuelve acotada en tamaño y tiempo (F05) y se valida contra el esquema esperado.
+El proxy lee la credencial en el almacén (F07) y sale hacia la API externa sin seguir redirecciones (F03, F04). La respuesta vuelve acotada en tamaño y tiempo, y se valida antes de aceptarla (F05).
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
@@ -208,18 +219,24 @@ flowchart LR
  subgraph EGR["Salida controlada<br/>&nbsp;"]
   E["🚧 Proxy de salida<br/>bloquea rangos privados"]
  end
+ subgraph SEC["Gestión de secretos<br/>&nbsp;"]
+  SM[("🗝️ Almacén de secretos")]
+ end
  subgraph EXT["Terceros<br/>&nbsp;"]
   T["🌐 API externa"]
  end
  A -->|"F03 · petición saliente"| E
  E -->|"F04 · petición con credencial 🔒"| T
  T -->|"F05 · respuesta del tercero"| A
+ SM -->|"F07 · credencial del tercero 🔒"| E
  style APP fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
  style EGR fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style SEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
  style EXT fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 3 stroke:#2563eb,stroke-width:1.6px
 ```
 
 **Qué viaja en estos flujos**
@@ -227,8 +244,9 @@ flowchart LR
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F03 | Servicio de aplicación → Proxy de salida | HTTPS hacia la IP fijada | método, ruta, cabeceras, IP fijada | 🔒 interno | Toda salida pasa por el proxy; no hay otra ruta a Internet. |
-| F04 | Proxy de salida → API externa | HTTPS · API del tercero | petición y credencial del tercero | 🔒 credencial del tercero | Credencial desde el almacén de secretos; sin redirecciones. |
+| F04 | Proxy de salida → API externa | HTTPS · API del tercero | petición y credencial del tercero | 🔒 credencial del tercero | Sin redirecciones. La credencial llega del almacén por F07 y la dirección, fijada, por F09. |
 | F05 | API externa → Servicio de aplicación | HTTPS · JSON | respuesta del tercero | 🔒 dato no confiable | Acotar tiempo y tamaño y validar contra el esquema esperado. |
+| F07 | Almacén de secretos → Proxy de salida | Lectura de secreto por el proxy, con identidad de la carga | credencial del tercero, nunca el cuerpo de la respuesta | 🔒 credencial del tercero | Solo el proxy de salida lee la credencial. No vive en el código ni en la configuración. |
 
 **3. Qué queda registrado**
 
@@ -255,7 +273,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | F06 | Servicio de aplicación → Colector y SIEM | Canal de telemetría autenticado | timestamp (UTC), request_id, host de destino, estado, decisión, reason_code, policy_version | evento sin secretos | Nunca credenciales ni cuerpo de la respuesta; verificar cobertura. |
 
-_Zonas: 🟥 Zona no confiable · 🟩 Aplicación · 🟧 Borde · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟩 Aplicación · 🟧 Borde · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F09 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
@@ -298,15 +316,15 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 |---|---|---|---|---|---|---|
 | F01 | T · Manipulación | URL manipulada hacia un destino interno | Validar el esquema de la URL antes de usarla | Esquemas permitidos | [V02](Validacion.md#v02) | escrito, no ejecutado |
 | F02 | E · Elevación de privilegios | SSRF hacia un host no previsto, incluido el de metadatos de la nube | Lista de hosts con comparación exacta | Hosts permitidos | [V03](Validacion.md#v03) | escrito, no ejecutado |
-| F02 | E · Elevación de privilegios | Un host permitido resuelve a una dirección interna, de metadatos o equivalente | Bloquear rangos privados, loopback, enlace local y sus equivalentes IPv6 | Rangos bloqueados | [V11](Validacion.md#v11) | guía manual, no ejecutado |
-| F02 | S · Suplantación | DNS rebinding entre la validación y el uso | Conectar solo a la IP validada | IP fijada | [V05](Validacion.md#v05) | guía manual, no ejecutado |
 | F03 | E · Elevación de privilegios | Salida directa que evita el proxy | Salida solo vía proxy de salida | Salida por proxy | [V10](Validacion.md#v10) | guía manual, no ejecutado |
-| F04 | I · Divulgación de información | Credencial del tercero en el código o la configuración | Almacén de secretos | Almacenamiento de credenciales | [V08](Validacion.md#v08) | guía manual, no ejecutado |
 | F04 | E · Elevación de privilegios | Redirección hacia un destino interno | No seguir redirecciones | Redirecciones | [V04](Validacion.md#v04) | escrito, no ejecutado |
 | F05 | D · Denegación de servicio | Respuesta enorme o lenta que agota recursos | Timeout y tamaño máximo | Timeout de salida; Tamaño máximo de respuesta | [V06](Validacion.md#v06) | escrito, no ejecutado |
 | F05 | T · Manipulación | Datos manipulados aceptados sin validar | Validar contra el esquema esperado | Validación de la respuesta | [V07](Validacion.md#v07) | escrito, no ejecutado |
 | F06 | R · Repudio | Salidas sin atribución | Evento con destino, decisión y motivo en cada salida | Campos del evento de salida | [V12](Validacion.md#v12) | guía manual, no ejecutado |
 | F06 | I · Divulgación de información | El evento guarda credenciales o el cuerpo de la respuesta del tercero | Excluir credenciales y cuerpo de la telemetría | Datos excluidos de la telemetría | [V09](Validacion.md#v09) | guía manual, no ejecutado |
+| F07 | I · Divulgación de información | Credencial del tercero en el código o la configuración (T-API-008) | Almacén de secretos, leído por el proxy | Almacenamiento de credenciales | [V08](Validacion.md#v08) | guía manual, no ejecutado |
+| F08 | E · Elevación de privilegios | Un host permitido resuelve a una dirección interna o de metadatos (T-API-007) | Bloquear rangos privados, loopback, enlace local y sus equivalentes IPv6 | Rangos bloqueados | [V11](Validacion.md#v11) | guía manual, no ejecutado |
+| F09 | S · Suplantación | Una segunda resolución, entre la validación y el uso, apunta a una dirección interna (T-API-007) | Conectar solo a la IP ya validada | IP fijada | [V05](Validacion.md#v05) | guía manual, no ejecutado |
 <!-- /atlas:stride -->
 
 **Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** F01 (usuario a servicio), F03 (servicio a proxy de salida), F04 (proxy a tercero), F05 (tercero a servicio) y F06 (servicio a telemetría) cruzan límites de zona. F02 (servicio a validador de destinos) tiene ambos extremos en la zona «Zona de aplicación» y no cruza límite; se analiza como excepción declarada del patrón: es el punto de control que decide si F03 y F04 cruzan hacia un destino no confiable, y lleva una URL no confiable y las direcciones resueltas. Ningún flujo queda sin análisis STRIDE.
@@ -323,11 +341,14 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Usuario → Servicio de aplicación | HTTPS · REST | url indicada por el usuario | 🔒 dato no confiable | Tratar la URL como entrada hostil; nunca llamarla sin validar. |
-| F02 | Servicio de aplicación → Validador de destinos | Llamada interna | url, host, direcciones resueltas | ✅ integridad crítica | Esquema permitido, host en lista y dirección fuera de rangos privados; fijar la IP. |
+| F02 | Servicio de aplicación → Validador de destinos | Llamada interna | url y host, sin conectar todavía | ✅ integridad crítica | Esquema permitido y host en la lista, con comparación exacta. La dirección se resuelve después. |
 | F03 | Servicio de aplicación → Proxy de salida | HTTPS hacia la IP fijada | método, ruta, cabeceras, IP fijada | 🔒 interno | Toda salida pasa por el proxy; no hay otra ruta a Internet. |
-| F04 | Proxy de salida → API externa | HTTPS · API del tercero | petición y credencial del tercero | 🔒 credencial del tercero | Credencial desde el almacén de secretos; sin redirecciones. |
+| F04 | Proxy de salida → API externa | HTTPS · API del tercero | petición y credencial del tercero | 🔒 credencial del tercero | Sin redirecciones. La credencial llega del almacén por F07 y la dirección, fijada, por F09. |
 | F05 | API externa → Servicio de aplicación | HTTPS · JSON | respuesta del tercero | 🔒 dato no confiable | Acotar tiempo y tamaño y validar contra el esquema esperado. |
 | F06 | Servicio de aplicación → Colector y SIEM | Canal de telemetría autenticado | timestamp (UTC), request_id, host de destino, estado, decisión, reason_code, policy_version | evento sin secretos | Nunca credenciales ni cuerpo de la respuesta; verificar cobertura. |
+| F07 | Almacén de secretos → Proxy de salida | Lectura de secreto por el proxy, con identidad de la carga | credencial del tercero, nunca el cuerpo de la respuesta | 🔒 credencial del tercero | Solo el proxy de salida lee la credencial. No vive en el código ni en la configuración. |
+| F08 | Validador de destinos → Resolver DNS | Consulta DNS interna | nombre de host y direcciones resueltas | ✅ integridad crítica | Si alguna dirección cae en un rango bloqueado, no se conecta. |
+| F09 | Resolver DNS → Proxy de salida | Dirección ya validada, para una sola conexión | IP validada y nombre original para Host, SNI y certificado | ✅ integridad crítica | El proxy conecta a esa IP y no vuelve a resolver. |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético de petición que intenta SSRF (los valores son ficticios):
@@ -451,7 +472,7 @@ LAB_BASE_URL=... python3 -m pytest pruebas/lab -v   # solo laboratorio autorizad
 - **Puertos y analizador de URL:** API7 pide listas de esquemas y puertos y un analizador de URL probado; el patrón no parametriza puertos ni elige analizador.
 - **Redirecciones legítimas:** API10 admite una lista de ubicaciones a las que un tercero puede redirigir; el patrón no las sigue nunca. No hay forma parametrizada de admitir una excepción.
 - **Rotación:** `credentials.rotation_days: 90` es hipótesis de laboratorio sin fuente ni caso.
-- **Entrega de la credencial:** el flujo del servicio al almacén de secretos no está modelado (ver «Modelo de amenazas»).
+- **Entrega de la credencial:** el proxy la lee del almacén (F07). No hay un segundo camino modelado desde el servicio de aplicación.
 - **Respuesta al usuario:** API7 pide no devolver respuestas crudas al cliente; el patrón no modela el flujo de vuelta al usuario.
 - **Dependencia de dominio:** la evaluación del tercero (postura de seguridad del proveedor, contrato) es del dominio 03 «Seguridad de Terceros»; este patrón no la cubre y no se editó ese dominio.
 - **Supuestos:** el proxy de salida es el único camino a Internet y los rangos privados están bien enumerados.

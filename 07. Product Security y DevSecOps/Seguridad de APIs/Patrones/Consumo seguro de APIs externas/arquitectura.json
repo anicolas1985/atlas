@@ -25,6 +25,10 @@
           "id": "V",
           "nombre": "🧭 Validador de destinos<br/>esquema, host, IP",
           "forma": "decision"
+        },
+        {
+          "id": "DNS",
+          "nombre": "🔎 Resolver DNS<br/>antes de conectar"
         }
       ]
     },
@@ -106,9 +110,9 @@
       "etiqueta": "validar destino",
       "vista": "salida",
       "interfaz": "Llamada interna",
-      "campos": "url, host, direcciones resueltas",
+      "campos": "url y host, sin conectar todavía",
       "clasificacion": "✅ integridad crítica",
-      "validacion": "Esquema permitido, host en lista y dirección fuera de rangos privados; fijar la IP.",
+      "validacion": "Esquema permitido y host en la lista, con comparación exacta. La dirección se resuelve después.",
       "confidencial": false,
       "stride": [
         {
@@ -119,24 +123,6 @@
             "Hosts permitidos"
           ],
           "caso": "V03"
-        },
-        {
-          "categoria": "E",
-          "amenaza": "Un host permitido resuelve a una dirección interna, de metadatos o equivalente",
-          "mitigacion": "Bloquear rangos privados, loopback, enlace local y sus equivalentes IPv6",
-          "parametros": [
-            "Rangos bloqueados"
-          ],
-          "caso": "V11"
-        },
-        {
-          "categoria": "S",
-          "amenaza": "DNS rebinding entre la validación y el uso",
-          "mitigacion": "Conectar solo a la IP validada",
-          "parametros": [
-            "IP fijada"
-          ],
-          "caso": "V05"
         }
       ]
     },
@@ -172,18 +158,9 @@
       "interfaz": "HTTPS · API del tercero",
       "campos": "petición y credencial del tercero",
       "clasificacion": "🔒 credencial del tercero",
-      "validacion": "Credencial desde el almacén de secretos; sin redirecciones.",
+      "validacion": "Sin redirecciones. La credencial llega del almacén por F07 y la dirección, fijada, por F09.",
       "confidencial": true,
       "stride": [
-        {
-          "categoria": "I",
-          "amenaza": "Credencial del tercero en el código o la configuración",
-          "mitigacion": "Almacén de secretos",
-          "parametros": [
-            "Almacenamiento de credenciales"
-          ],
-          "caso": "V08"
-        },
         {
           "categoria": "E",
           "amenaza": "Redirección hacia un destino interno",
@@ -260,18 +237,87 @@
           "caso": "V09"
         }
       ]
+    },
+    {
+      "id": "F07",
+      "de": "SM",
+      "a": "E",
+      "etiqueta": "credencial del tercero",
+      "vista": "respuesta",
+      "interfaz": "Lectura de secreto por el proxy, con identidad de la carga",
+      "campos": "credencial del tercero, nunca el cuerpo de la respuesta",
+      "clasificacion": "🔒 credencial del tercero",
+      "confidencial": true,
+      "validacion": "Solo el proxy de salida lee la credencial. No vive en el código ni en la configuración.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Credencial del tercero en el código o la configuración (T-API-008)",
+          "mitigacion": "Almacén de secretos, leído por el proxy",
+          "parametros": [
+            "Almacenamiento de credenciales"
+          ],
+          "caso": "V08"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "de": "V",
+      "a": "DNS",
+      "etiqueta": "resolver el nombre",
+      "vista": "salida",
+      "interfaz": "Consulta DNS interna",
+      "campos": "nombre de host y direcciones resueltas",
+      "clasificacion": "✅ integridad crítica",
+      "confidencial": false,
+      "validacion": "Si alguna dirección cae en un rango bloqueado, no se conecta.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un host permitido resuelve a una dirección interna o de metadatos (T-API-007)",
+          "mitigacion": "Bloquear rangos privados, loopback, enlace local y sus equivalentes IPv6",
+          "parametros": [
+            "Rangos bloqueados"
+          ],
+          "caso": "V11"
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "de": "DNS",
+      "a": "E",
+      "etiqueta": "dirección fijada",
+      "vista": "salida",
+      "interfaz": "Dirección ya validada, para una sola conexión",
+      "campos": "IP validada y nombre original para Host, SNI y certificado",
+      "clasificacion": "✅ integridad crítica",
+      "confidencial": false,
+      "validacion": "El proxy conecta a esa IP y no vuelve a resolver.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Una segunda resolución, entre la validación y el uso, apunta a una dirección interna (T-API-007)",
+          "mitigacion": "Conectar solo a la IP ya validada",
+          "parametros": [
+            "IP fijada"
+          ],
+          "caso": "V05"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "salida",
       "titulo": "1. Antes de salir: validar el destino",
-      "texto": "El usuario indica un destino (F01). El validador comprueba esquema, host y dirección resuelta y fija la IP (F02) antes de que el servidor salga."
+      "texto": "El usuario indica un destino (F01). El validador comprueba esquema y host (F02), el resolver obtiene la dirección y descarta rangos internos (F08) y el proxy recibe esa IP fijada (F09) antes de conectar."
     },
     {
       "id": "respuesta",
       "titulo": "2. Al volver: acotar y validar la respuesta",
-      "texto": "La petición sale por el proxy con la credencial del almacén (F03, F04). La respuesta vuelve acotada en tamaño y tiempo (F05) y se valida contra el esquema esperado."
+      "texto": "El proxy lee la credencial en el almacén (F07) y sale hacia la API externa sin seguir redirecciones (F03, F04). La respuesta vuelve acotada en tamaño y tiempo, y se valida antes de aceptarla (F05)."
     },
     {
       "id": "telemetria",
