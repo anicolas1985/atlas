@@ -11,18 +11,20 @@
 
 ## Decisión
 
-1. API REST sigue siendo la referencia. El umbral numérico de ADR-002 no se sube a sus conteos (31 parámetros, 24 casos).
-2. El censo vigente es la salida de `medir_profundidad.py`. La tabla commiteada es [profundidad-medida.md](../visual/profundidad-medida.md). Pasar a nivel A no iguala a la referencia.
-3. Dos reglas extra, exigidas hoy solo a la referencia y comprobadas en `pruebas/test_politica_config.py` de API REST. No se aplican a los otros 93: exigirlas en bloque empujaría a rellenar.
+1. API REST es la referencia de detalle, no el texto que los demás copian. El umbral numérico de ADR-002 no se sube a sus conteos (31 parámetros, 24 casos). Igualar esos conteos no es el objetivo.
+2. El censo vigente es la salida de `medir_profundidad.py`. La tabla commiteada es [profundidad-medida.md](../visual/profundidad-medida.md). Pasar el umbral no iguala el detalle de la referencia.
+3. Cada patrón llega al mismo nivel semántico y al mismo detalle, con su propia información. El detalle son las capas, no los hechos de API REST: recorrido con problema e idea, zonas de confianza, fila STRIDE cuyo caso observa esa mitigación, parámetro con fundamento o hipótesis declarada y riesgo en los dos sentidos, caso con preparación, estímulo, criterio, evidencia y modo honesto, contrato formal solo si ese patrón tiene una interfaz de ese tipo, y pruebas generadas desde `casos.json` cuando la petición es reproducible. No se copian amenazas, parámetros, casos ni el OpenAPI de API REST. Si un patrón no necesita 12 casos, declara la excepción en lugar de inventar filas.
+   En cada ola se comprueba, sobre la información de ese patrón:
    - Cada fila STRIDE cita un caso cuyos parámetros incluyen los de esa fila. Si el caso no observa la mitigación, la fila se parte.
-   - Si la interfaz es HTTP, el contrato formal nombra los estados que afirman los casos parciales o automatizados.
-4. Un caso sale de `manual` solo si el estímulo es una petición reproducible. V16 sigue manual: este contrato no tiene cuerpo ni listado, y no se inventa un 413 sobre el GET. Siguen manuales V07, V09, V10, V11, V14, V15 y V20 a V23.
+   - Si la interfaz es HTTP, el contrato formal nombra los estados que afirman los casos parciales o automatizados. Si no hay esa interfaz, no se escribe un OpenAPI para parecerse a la referencia.
+4. Un caso sale de `manual` solo si el estímulo es una petición reproducible. En la referencia, V16 sigue manual: ese contrato no tiene cuerpo ni listado, y no se inventa un 413 sobre el GET. Siguen manuales V07, V09, V10, V11, V14, V15 y V20 a V23. La misma regla vale para los demás: lo que depende del SIEM, de la red, de la base o de leer código no se marca automatizado.
 5. La colección de Postman se genera desde `casos.json` (`build_pruebas.py`). Incluye las peticiones al API y las cuatro de V24 contra el Authorization Server. El entorno de ejemplo queda vacío; los codes son de un solo uso y no se versionan.
 6. No se absorben API5, API6, API7 ni API10. No se inventa una cita para las tres hipótesis que [ADR-009](ADR-009-decisiones-abiertas.md) deja abiertas: vigencia 300 s, caché JWKS 300 s y tolerancia de reloj 30 s.
 7. Nada de esto es validación operativa. [ADR-005](ADR-005-alcance-de-pruebas.md) sigue vigente: las pruebas de comportamiento están escritas y no se ejecutaron contra un entorno.
 
 ## Alternativas consideradas
 
+- **Copiar la información de API REST en los demás patrones.** Iguala el texto y no el detalle. Un patrón de respaldo no tiene BOLA ni JWT.
 - **Subir el umbral a los números de API REST.** Obliga a inventar parámetros y casos en patrones más simples. ADR-002 ya la descartó.
 - **Dejar el caso vecino como prueba de la fila STRIDE.** El 404 de otro tenant no demuestra la consulta parametrizada ni el rol de la base.
 - **Marcar V16 automatizado con un estímulo que el contrato no tiene.** Parecería más riguroso y afirmaría un control que esta API no expone.
@@ -32,7 +34,7 @@
 
 - Referencia al 2026-12-31: 5 zonas, 9 nodos, 11 flujos, 31 parámetros, 24 casos, 54 % parcial o automatizado. Puntaje de rigor 8,5 (3 hipótesis y 11 casos manuales), antes 10.
 - OpenAPI 0.4.0. La colección tiene 13 carpetas y 24 peticiones.
-- Los otros patrones no heredan las dos reglas del punto 3 hasta una decisión posterior.
+- Los otros 93 llegan a ese detalle en las olas de ADR-007, cada uno con su información. No heredan los hechos de API REST ni se los empuja a 31 parámetros.
 - ADR-002 y ADR-009 siguen vigentes. Este ADR no los reemplaza.
 
 Ver también: [ADR-002](ADR-002-rubrica-de-rigor.md), [ADR-005](ADR-005-alcance-de-pruebas.md), [ADR-009](ADR-009-decisiones-abiertas.md), [Estándar de profundidad](../visual/Estandar-de-profundidad.md), [índice](README.md).
